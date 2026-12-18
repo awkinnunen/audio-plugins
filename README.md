@@ -1,2 +1,18 @@
-# audio-plugins
-Audio plug-ins by awkinnunen for MOD Dwarf and desktop. Screenshots, sound examples, downloads and source code.
+# Audio plug-ins
+
+[Open the catalog](https://awkinnunen.github.io/audio-plugins/) to compare the sound demos, explore the panels and download the format for your system.
+
+| Project | MOD Dwarf | Desktop |
+| --- | --- | --- |
+| [Overglint](https://github.com/awkinnunen/Overglint) | Stereo LV2 | [LV2, VST3, AU and JSFX](https://github.com/awkinnunen/Overglint/releases/tag/v1.2.1) |
+| [Deusva](https://github.com/awkinnunen/Deusva) | Mono LV2 | LV2, VST3 and AU |
+| [Helm Bass Synth Suite](https://github.com/awkinnunen/Helm-Bass-Synth-Suite) | JTBAssMIDI CV and Helm Synth for bass | Dwarf only |
+| [Octo Xros](https://github.com/awkinnunen/PunkXros_LSTM/tree/codex/octo-xros) | Mono LV2 | Original and ST editions in LV2, VST3 and AU |
+| [Shimmizita Fast](https://github.com/awkinnunen/Shimmizita-Fast) | Stereo LV2 | LV2, VST3 and AU |
+| [ZaMultiCompX2 Extended](https://github.com/awkinnunen/ZaMultiCompX2-Extended) | Stereo LV2 | LV2, VST3 and AU |
+
+The [desktop collection](https://github.com/awkinnunen/audio-plugins/releases) includes Linux x86-64 LV2 and VST3, Windows x64 VST3, and universal macOS VST3 and AU. See the [build instructions](desktop/README.md) and [third-party notices](desktop/NOTICES.md). Use Desktop-source.zip for the full source including the pinned dependencies.
+
+The [optimized plug-ins](https://awkinnunen.github.io/audio-plugins/#optimized) section includes measurements and credits for the original projects. [Bass Prism Stereo](https://github.com/danimourinho/bass-prism) is a recommendation with upstream downloads.
+
+The site is served from [docs](docs) with GitHub Pages. Preview it with `python3 -m http.server --directory docs --bind 127.0.0.1`. See [credits and licenses](https://awkinnunen.github.io/audio-plugins/credits.html) for the code, panels, patches, sample library and fonts.
