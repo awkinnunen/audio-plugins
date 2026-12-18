@@ -60,7 +60,6 @@ h2{font-size:clamp(29px,2.4vw,36px);line-height:1.18;letter-spacing:-.05em}
 .card{--glow:75,208,190;--accent:#82e7d0;display:flex;flex-direction:column;min-width:0;position:relative;overflow:hidden;border-radius:18px;background:var(--panel);border:1px solid #292d35}
 #deusva{--glow:225,160,91;--accent:#fac184}
 #helm{--glow:131,132,236;--accent:#b4adff}
-#octo{--glow:114,165,216;--accent:#a9d2fa}
 #fast{--glow:145,131,238;--accent:#b7aff9}
 #zam{--glow:76,198,181;--accent:#87e8d2}
 #prism{--glow:225,150,84;--accent:#ffbd80}
@@ -111,11 +110,6 @@ details[open] summary svg{transform:rotate(0)}
 summary strong{color:var(--accent)}
 details p{padding:10px 0 0}
 details a,.sources a,.files>a,.legal a:not(.brand){color:var(--mint)}
-.reduced .horizontal{display:flex;grid-column:auto}
-.reduced .horizontal .stage{min-height:0;height:clamp(227px,20vw,291px)}
-.reduced .horizontal .copy{padding:23px 24px 24px}
-.reduced .horizontal h3{font-size:clamp(23px,1.88vw,28px)}
-.reduced .demos{margin-top:auto}
 footer.wrap{border-top:1px solid var(--line);padding:30px 0 40px;gap:30px;font-size:14px;color:var(--soft)}
 footer .brand{font-size:19px;color:var(--fg)}
 #mini{position:fixed;bottom:22px;gap:16px;left:50%;transform:translateX(-50%);z-index:4;padding:9px 13px 9px 9px;border-radius:20px;box-shadow:0 5px 35px #0009;background:#191e26;border:1px solid #3a434c;font-weight:600;font-size:14px;white-space:nowrap}
@@ -144,16 +138,18 @@ dialog h2{font-size:27px;margin:0 36px 18px 0}
 .legal strong{color:white}
 .legal a:hover{text-decoration:underline}
 @media(min-width:1800px){.hero{min-height:430px}}
+@media(min-width:1001px){
+  .reduced .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:1150px){
   .wrap{width:91%}.cards{gap:16px}.actions{gap:15px}.copy{padding:19px}.transport{gap:10px;width:99%}
   .hero p{max-width:94%}.stage{height:22vw}.filters button{padding:7px 10px}.bar{gap:28px}
 }
 @media(max-width:1000px){
   .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .horizontal,.reduced .horizontal{display:flex;grid-column:auto}
   #prism{grid-column:1/-1;display:grid;grid-template-columns:38% auto}
-  .stage,.horizontal .stage,.reduced .horizontal .stage,#optimized .stage{height:31vw;min-height:0;border-right:0}
-  .horizontal .copy,.reduced .horizontal .copy,#optimized .copy{padding:22px}
+  .stage,.horizontal .stage,#optimized .stage{height:31vw;min-height:0;border-right:0}
+  .horizontal .copy,#optimized .copy{padding:22px}
   .horizontal .demos{margin-top:auto}
   .horizontal h3{font-size:24px}
   #prism .stage{height:100%;min-height:320px}
@@ -171,16 +167,16 @@ dialog h2{font-size:27px;margin:0 36px 18px 0}
   .transport{max-width:520px;justify-self:center;gap:12px}.section{margin:30px 0 50px}
   .cards,#optimized .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .filters button{font-size:13px;padding:7px 8px}.filters{gap:3px}
-  .copy,.horizontal .copy,.reduced .horizontal .copy,#optimized .copy{padding:17px}
+  .copy,.horizontal .copy,#optimized .copy{padding:17px}
   .actions{gap:12px 16px;font-size:13px}.download{padding:10px 13px}
   .intro{font-size:16px}.expand{top:8px;right:8px;width:26px;height:26px}
   .horizontal .stage{height:32vw}
 }
 @media(max-width:650px){
   .cards,#optimized .cards,#prism{display:grid;grid-template-columns:100%;gap:18px}
-  .stage,.horizontal .stage,.reduced .horizontal .stage,#optimized .stage,#prism .stage{height:min(64vw,320px);min-height:0}
+  .stage,.horizontal .stage,#optimized .stage,#prism .stage{height:min(64vw,320px);min-height:0}
   #prism{gap:0}#prism .stage{height:310px}
-  .copy,.horizontal .copy,.reduced .horizontal .copy,#optimized .copy{padding:22px}
+  .copy,.horizontal .copy,#optimized .copy{padding:22px}
   .section-head{margin-bottom:19px;gap:14px}
   .filters{max-width:100%}.filters button{gap:4px;font-size:13px;padding:6px 9px}
   .filters svg{display:none}
@@ -196,7 +192,7 @@ dialog h2{font-size:27px;margin:0 36px 18px 0}
   .wrap{width:91%}nav{gap:18px;font-size:13px}.hero p{font-size:15px}h1{font-size:12vw}
   .filters{gap:1px}.filters button{padding:6px 5px;font-size:12px}
   .transport{gap:7px}.select,select{min-width:0;max-width:109px}
-  .copy,.horizontal .copy,.reduced .horizontal .copy,#optimized .copy{padding:18px}
+  .copy,.horizontal .copy,#optimized .copy{padding:18px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 @media(max-width:790px){#wave{left:-3%;width:106%;height:80%}}

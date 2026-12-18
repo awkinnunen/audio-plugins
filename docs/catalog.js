@@ -33,13 +33,6 @@ const plugins = [
     demos:['filtered','arp','stutter'], version:'1.0.0', dwarf:helm+'Helm-Bass-Synth-Suite.zip',
     source:helm+'Source.zip', release:'v1.0.0-docs.1'
   },{
-    id:'octo', name:'Octo Xros', type:'Split-band drive', repo:mine+'PunkXros_LSTM', branch:'/tree/codex/octo-xros',
-    art:[['octo.png','Dwarf'],['octo-st.png','ST · MOD Desktop'],['octo-desktop.png','Desktop'],['octost-desktop.png','ST · desktop']],
-    text:'Drive the highs and keep the bottom end under control. A neural B3K model shapes the upper band. Peak and Squash tame transients and sustain in the lows.',
-    info:'Based on Guillermo Moñino Cánovas’s PunkXros_LSTM. The Dwarf build is mono. The desktop download also includes Octo Xros-ST with independent left and right processing. Existing projects keep the Punk Xros filenames.',
-    demos:['octo'], pkg:'OctoXros', version:'1.0.0', dwarf:mine+'PunkXros_LSTM/releases/download/octo-v1.0.0/OctoXros-Dwarf.lv2.tar.gz',
-    source:mine+'PunkXros_LSTM/archive/refs/tags/octo-v1.0.0-neon.zip', release:'octo-v1.0.0-neon'
-  },{
     id:'fast', name:'Shimmizita Fast', type:'Stereo shimmer reverb', repo:mine+'Shimmizita-Fast',
     section:'optimized', art:[['fast.png','MOD Dwarf'],['shimmer-desktop.png','Desktop'],['gx.png','Original Guitarix Gxshimmizita']],
     text:'An optimized version of Guitarix’s Gxshimmizita. Blend pitch-shifted reflections with the dry signal and dial in separate decay times for the lows and highs.',
@@ -70,7 +63,7 @@ const plugins = [
 ]
 const tracks = {
   overglint:'Overglint', deusva:'Deusva', filtered:'Helm · Filtered', arp:'Helm · Arp', stutter:'Helm · Stutter',
-  octo:'Octo Xros', fast:'Shimmizita Fast', zam:'ZaMultiCompX2'
+  fast:'Shimmizita Fast', zam:'ZaMultiCompX2'
 }
 const demos = {filtered:'Filtered bass',arp:'Kleer arp',stutter:'Soft stutter'}
 const platforms = {all:'All',dwarf:'MOD Dwarf',linux:'Linux',win:'Windows',mac:'macOS',jsfx:'JSFX'}
@@ -83,15 +76,14 @@ const desktop = {
   mac:[['VST3','macOS-VST3','macOS-VST3.zip'],['AU','macOS-AU','macOS-AU.zip']]
 }
 const icons = {all:'grid',dwarf:'dwarf',linux:'linux',win:'win',mac:'mac'}
-const repo = p => p.repo+(p.branch||'')
 const paths = p => p.id==='overglint' ? ['dwarf','linux','win','mac','jsfx'] : p.pkg ? ['dwarf','linux','win','mac'] : ['dwarf']
 const play = (p,k) => '<button class="demo" data-demo="'+k+'" aria-label="Play '+(demos[k]||p.name)+' demo">'+svg('play')+(demos[k]||'Listen')+'</button>'
 function download(p) {
   return '<button class="download" data-files="'+p.id+'" aria-label="Downloads for '+p.name+'">'+svg('get')+(p.recipe?'Get recipes':'Download')+'</button>'
 }
 function card(p) {
-  const horizontal = ['octo','prism'].includes(p.id)
-  const shots = p.art.slice(0,['octo','helm'].includes(p.id)?2:1)
+  const horizontal = p.id==='prism'
+  const shots = p.art.slice(0,p.id==='helm'?2:1)
       .map(([src,title])=>'<img alt="'+title+' panel" loading="'+(p.section?'lazy':'eager')+'" src="img/'+src+'">').join('')
   return '<article id="'+p.id+'" class="card'+(horizontal?' horizontal':'')+'">'+
       '<button class="stage" data-zoom="'+p.id+'" aria-label="Enlarge '+p.name+' screenshots"><span class="shots">'+shots+'</span><span class="expand">'+svg('expand')+'</span></button>'+
@@ -99,9 +91,8 @@ function card(p) {
       (p.test?'<details><summary>'+svg('down')+'<strong>'+p.test+'</strong> · '+p.machine+'</summary><p>'+p.measurement+' '+link(p.benchmark,'Test details')+'</p></details>':'')+
       (p.id==='helm'?'<details><summary>'+svg('down')+'<strong>How JT tracks a note</strong></summary><p>You hear the string through Helm’s filter while JT finds the pitch. On a clean pluck, three consistent readings from the absolute difference function (ADF) can lock a low note early. For a hard attack, JT cross-checks YIN estimates over 6 and 15 ms. Pitch CV follows slides and bends as the synth fades in. '+link(p.repo+'#bass-tracking-improvements','Tracking and wiring')+'</p></details>':'')+
       (p.id==='prism'?'<p class="origin">'+link(upstream+'/pull/2','Stereo contribution merged upstream')+'</p>':'')+
-      (p.id==='octo'?'<p class="origin">Mono on Dwarf · Mono and ST on desktop</p>':'')+
       '<div class="demos">'+p.demos.map(k=>play(p,k)).join('')+'</div>'+
-      '<div class="actions">'+download(p)+'<a href="'+repo(p)+'" aria-label="'+p.name+' repository">'+svg('github')+'Repository</a>'+
+      '<div class="actions">'+download(p)+'<a href="'+p.repo+'" aria-label="'+p.name+' repository">'+svg('github')+'Repository</a>'+
       (p.origin?link(p.origin,'Original'):'')+'</div></div></article>'
 }
 const groups=['plugins','optimized','recommended']
