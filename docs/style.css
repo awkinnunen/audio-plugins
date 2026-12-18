@@ -201,3 +201,6 @@ dialog h2{font-size:27px;margin:0 36px 18px 0}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 @media(max-width:790px){#wave{left:-3%;width:106%;height:80%}}
 @media(max-width:360px){.transport{gap:6px;padding:7px}.select,select{max-width:90px}.pair button{padding:5px 6px;min-width:32px}.filters{justify-content:space-between;width:100%}}
+.sound{grid-template-columns:minmax(0,1fr)}
+.transport{min-width:0}
+@media(max-width:360px){.filters button{font-size:11px;padding:7px 3px}.transport{gap:5px}.transport .select{flex:1 1 88px}.transport #scrub{flex:1 1 42px;min-width:28px}.transport select{width:100%}.transport .pair button{font-size:12px;padding:5px 4px}.pair{flex-shrink:0}}

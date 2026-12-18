@@ -120,7 +120,7 @@ function stop(reset=false){
 }
 function tick(id,now){
   if(!playing||id!==generation)return
-  position=context.currentTime-start
+  position=Math.max(0,context.currentTime-start)
   if(position>=duration){stop(true);return}
   progress()
   if(inView&&!reduced.matches&&now-last>39){
@@ -156,7 +156,7 @@ async function startPlaying(){
     voices=clips.map((buf,i)=>{
       const src=context.createBufferSource(),gain=context.createGain()
       src.buffer=buf
-      gain.gain.value=(i===1)===(side==='fx')?.85:0
+      gain.gain.value=(i===1)===(side==='fx') ? .85 : 0
       src.connect(gain);gain.connect(analyser)
       src.start(instant,position)
       return [src,gain]
@@ -180,7 +180,7 @@ document.addEventListener('click',e=>{
   if(!b)return
   if(b.dataset.side){
     side=b.dataset.side
-    voices.forEach(([,gain],i)=>gain.gain.setTargetAtTime((i===1)===(side==='fx')?.85:0,context.currentTime,.008))
+    voices.forEach(([,gain],i)=>gain.gain.setTargetAtTime((i===1)===(side==='fx') ? .85 : 0,context.currentTime,.008))
     updateButtons()
   }
   if(b.dataset.demo){
