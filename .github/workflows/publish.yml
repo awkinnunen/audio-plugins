@@ -1,0 +1,38 @@
+name: Publish tested desktop bundles
+on:
+  push:
+    branches: [main]
+    paths: ['publishing/**', '.github/workflows/publish.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  publish:
+    if: contains(github.event.head_commit.message, '[desktop-2026-12-18]')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: '50339513428'
+      REVISION: '1186d1c6c02e723eec62667c6ecf3fb0af9be184'
+      TAG: desktop-2026-12-18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" > "$RUNNER_TEMP/desktop.json"
+          jq -e --arg rev "$REVISION" '.conclusion=="success" and .head_sha==$rev and .event=="push" and .head_branch=="main" and .path==".github/workflows/desktop.yml"' "$RUNNER_TEMP/desktop.json"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50343056743" --jq .conclusion)" = success
+          gh run download "$RUN" --pattern 'desktop-*' --dir candidates
+          mkdir bundles
+          mv candidates/desktop-*/*.zip bundles/
+          python3 publishing/check.py bundles
+          echo '8e4ac32e74fd292b9fa7cb534bcc77b9b3703ab3dfd821c9741c7e03cc195d07  bundles/SHA256SUMS' | sha256sum --check
+          (cd bundles && sha256sum --check SHA256SUMS)
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "Desktop plug-ins · December 2026" --notes-file publishing/desktop.md bundles/*.zip bundles/SHA256SUMS
+          gh release download "$TAG" --dir verified
+          (cd verified && sha256sum --check SHA256SUMS)
