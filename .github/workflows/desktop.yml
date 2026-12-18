@@ -35,7 +35,8 @@ jobs:
         run: cmake -S desktop -B build/native -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build/native --config Release --parallel 2
       - run: python desktop/tools/package.py
-      - run: python -m pip install --only-binary=:all: numpy==2.2.6 pedalboard==0.9.26 pillow==11.3.0 rdflib==7.1.4
+      - run: >-
+          python -m pip install --only-binary=:all: numpy==2.2.6 pedalboard==0.9.26 pillow==11.3.0 rdflib==7.1.4
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |
