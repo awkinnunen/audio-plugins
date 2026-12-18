@@ -56,8 +56,8 @@ class Face final : public Component {
         block(g,20,65,287,63,8,0x0c191e);
         const char* status[]={"Mute strings","Learning...","Ready","No signal","Unstable noise","Too loud"};
         int n=jlimit(0,5,roundToInt(v[8]));
-        String second="Press Learn · 2 seconds";
-        if(n==1)second=String(v[9],0)+"%  ·  Keep strings muted";
+        String second="Tap Learn, then wait 2 seconds";
+        if(n==1)second=String(v[9],0)+"%  /  Keep strings muted";
         if(n==2)second=String(v[10],1)+" dBFS"+(v[11]>0?String("   ")+String(v[11],0)+" Hz":"");
         if(n>=3)second="Mute strings and try again";
         txt(g,status[n],35,73,262,24,18,mint,true,Justification::centredLeft);
@@ -65,7 +65,7 @@ class Face final : public Component {
         if(n==1||v[2]>.5f){block(g,318,66,109,60,8,mint); txt(g,"LEARN",318,66,109,60,18,ink,true);}
         for(int i=0;i<4;i++){
             int k=3+i; float x=59+i*110.f;
-            g.setColour(col(0x1c2b32));g.fillRect(x-48,164.f,96.f,111.f);
+            g.setColour(col(0x1c2b32));g.fillRect(x-48,165.f,96.f,111.f);
             turn(g,k,x,205,38,mint);
             txt(g,String(v[k],1)+" "+param(k).units,x-46,245,92,24,16,mint);
         }
@@ -170,7 +170,7 @@ public:
             for(int i=0;i<9;i++){float r=i<4?26.f:16.f;add(oct[i]+(i>=6?offST:0),ox[i]-r,oy[i]-r,2*r,2*r);}
             add(8,51,230,78,79,2);add(8,72,151,36,37,2);
         }else{
-            add(40,258,10,99,31,3);add(30,412,10,122,31,2);
+            add(40,361,10,105,31,3);add(30,568,10,137,31,2);
             add(41,94,52,80,40,2);
             for(int i=0;i<3;i++){
                 float x=49+220.f*i;
@@ -207,12 +207,12 @@ inline void Face::paintMulti(Graphics& g) {
         block(g,x,y,w,23,4,active?tint:0x26343d);
         txt(g,s,x,y,w,23,14,active?ink:0xc2ced2,true);
     };
-    txt(g,"ZaMultiCompX2 Extended",40,11,190,30,17,white,true);
-    txt(g,"Detector",200,12,60,28,13);
-    key(modes[jlimit(0,2,roundToInt(v[40]))],262,14,90,false);
+    txt(g,"ZaMultiCompX2 Extended",44,11,211,30,17,white,true);
+    txt(g,"Detector",294,12,64,28,13);
+    key(modes[jlimit(0,2,roundToInt(v[40]))],364,14,99,false);
     if(v[40]<1.5f){
-        txt(g,"Link source",353,12,64,28,13);
-        key(v[30]>.5?"Louder channel":"L/R average",418,14,110,false);
+        txt(g,"Link source",477,12,91,28,13);
+        key(v[30]>.5?"Louder channel":"L/R average",570,14,131,false);
     }
     const char* bands[]={"Low","Mid","High"};
     const char* names[]={"Thr","Ratio","Atk","Rel","Knee","Gain"};

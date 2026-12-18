@@ -34,3 +34,42 @@ jobs:
       - if: runner.os != 'macOS'
         run: cmake -S desktop -B build/native -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build/native --config Release --parallel 2
+      - run: python desktop/tools/package.py
+      - run: python -m pip install --only-binary=:all: numpy==2.2.6 pedalboard==0.9.26 pillow==11.3.0 rdflib==7.1.4
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build/validator | Out-Null
+          Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip -OutFile build/validator.zip
+          if ((Get-FileHash build/validator.zip).Hash -ne 'c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab') { throw 'pluginval checksum mismatch' }
+          Expand-Archive build/validator.zip build/validator
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a -s "-screen 0 1240x920x24" sh -ec 'export TEST_XVFB=1; openbox & xsettingsd -c /dev/null & sleep 2; python desktop/tests/check.py'
+      - if: runner.os != 'Linux'
+        run: python desktop/tests/check.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: desktop-${{ runner.os }}
+          path: build/packages/*.zip
+          compression-level: 0
+          if-no-files-found: error
+  silicon:
+    needs: build
+    if: success()
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: desktop-macOS
+          path: build/packages
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: |
+          test "$(uname -m)" = arm64
+          python -m pip install --only-binary=:all: numpy==2.2.6 pedalboard==0.9.26 pillow==11.3.0
+          python desktop/tests/check.py
