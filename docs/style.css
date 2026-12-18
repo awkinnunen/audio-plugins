@@ -204,3 +204,4 @@ dialog h2{font-size:27px;margin:0 36px 18px 0}
 .sound{grid-template-columns:minmax(0,1fr)}
 .transport{min-width:0}
 @media(max-width:360px){.filters button{font-size:11px;padding:7px 3px}.transport{gap:5px}.transport .select{flex:1 1 88px}.transport #scrub{flex:1 1 42px;min-width:28px}.transport select{width:100%}.transport .pair button{font-size:12px;padding:5px 4px}.pair{flex-shrink:0}}
+.fine a{color:var(--mint)}

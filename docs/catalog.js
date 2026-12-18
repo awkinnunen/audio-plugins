@@ -141,7 +141,7 @@ function files(p) {
       html+='<div class="row'+(active===key?' selected':'')+'"><div><strong>'+formats[key][0]+'</strong><small>'+formats[key][1]+'</small></div>'+choices+'</div>'
     }
     const pack=p.pkg&&p.id!=='overglint'
-    if(pack)html+='<p class="fine">VST3, AU and Linux LV2 include native panels. macOS builds are ad hoc signed and unnotarized.</p>'
+    if(pack)html+='<p class="fine">Linux editors require glibc 2.38 and GLIBCXX_3.4.32 or newer. Windows uses the '+link('https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170','Visual C++ x64 runtime')+'. Mac builds are ad hoc signed and unnotarized.</p>'
     html+='<div class="sources">'+link(p.repo+'/releases/tag/'+p.release,'Dwarf release')+link(p.source,'Dwarf source')+
         (p.pkg?link(pack?native+'tag/'+tag:p.repo+'/releases/tag/'+p.release,'Desktop release')+link(pack?builds+'Desktop-source.zip':over+'source.zip','Desktop source'):'')+'</div>'
   }

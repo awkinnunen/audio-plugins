@@ -1,0 +1,31 @@
+name: Universal downloads on macOS 26
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/macos26.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  silicon:
+    runs-on: macos-26
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 1186d1c6c02e723eec62667c6ecf3fb0af9be184
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: desktop-macOS
+          path: build/packages
+          github-token: ${{ github.token }}
+          run-id: '50339513428'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: |
+          test "$(uname -m)" = arm64
+          shasum -a 256 build/packages/*.zip
+          python -m pip install --only-binary=:all: numpy==2.2.6 pedalboard==0.9.26 pillow==11.3.0
+          python desktop/tests/check.py
