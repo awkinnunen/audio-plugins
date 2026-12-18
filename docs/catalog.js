@@ -26,10 +26,10 @@ const plugins = [
     demos:['deusva'], pkg:'Deusva', version:'1.0.0', dwarf:mine+'Deusva/raw/v1.0.0/downloads/Deusva-dwarf.tar.gz',
     source:mine+'Deusva/raw/v1.0.0/downloads/Deusva-1.0.0-source.zip', release:'v1.0.0'
   },{
-    id:'helm', name:'Helm Bass Synth Suite', type:'Pitch tracker + synth', repo:mine+'Helm-Bass-Synth-Suite',
+    id:'helm', name:'Helm Bass Synth Suite', type:'Bass-to-CV tracker + synth', repo:mine+'Helm-Bass-Synth-Suite',
     art:[['helm.jpg','Helm Synth for bass'],['jt.png','JTBAssMIDI CV']],
-    text:'Play a synth with your bass. JT follows the pitch and dynamics of one note at a time. Helm filters the pluck and fades in the synth as the string decays.',
-    info:'Two plug-ins, 48 presets and a CV connection that follows slides and bends. Adapted from Jonas Temple’s JTBassMIDI and Matt Tytel’s Helm. The full download includes both effects, the installer and source.',
+    text:'JT drives Helm over four CV connections for pitch, dynamics, note triggers and synth fade. A new ADF pitch detector works alongside YIN to catch low notes early.',
+    info:'Play one bass note at a time. You hear the pluck through Helm’s filter while JT finds the pitch. The synth then fades in and follows your slides and bends. The suite includes both plug-ins, 48 presets, the installer and source.',
     demos:['filtered','arp','stutter'], version:'1.0.0', dwarf:helm+'Helm-Bass-Synth-Suite.zip',
     source:helm+'Source.zip', release:'v1.0.0-docs.1'
   },{
@@ -97,6 +97,7 @@ function card(p) {
       '<button class="stage" data-zoom="'+p.id+'" aria-label="Enlarge '+p.name+' screenshots"><span class="shots">'+shots+'</span><span class="expand">'+svg('expand')+'</span></button>'+
       '<div class="copy"><div class="type">'+p.type+'</div><h3>'+p.name+'</h3><p>'+p.text+'</p>'+
       (p.test?'<details><summary>'+svg('down')+'<strong>'+p.test+'</strong> · '+p.machine+'</summary><p>'+p.measurement+' '+link(p.benchmark,'Test details')+'</p></details>':'')+
+      (p.id==='helm'?'<details><summary>'+svg('down')+'<strong>How JT tracks a note</strong></summary><p>You hear the string through Helm’s filter while JT finds the pitch. On a clean pluck, three consistent readings from the absolute difference function (ADF) can lock a low note early. For a hard attack, JT cross-checks YIN estimates over 6 and 15 ms. Pitch CV follows slides and bends as the synth fades in. '+link(p.repo+'#bass-tracking-improvements','Tracking and wiring')+'</p></details>':'')+
       (p.id==='prism'?'<p class="origin">'+link(upstream+'/pull/2','Stereo contribution merged upstream')+'</p>':'')+
       (p.id==='octo'?'<p class="origin">Mono on Dwarf · Mono and ST on desktop</p>':'')+
       '<div class="demos">'+p.demos.map(k=>play(p,k)).join('')+'</div>'+
