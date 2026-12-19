@@ -201,3 +201,20 @@ dialog h2{font-size:27px;margin:0 36px 18px 0}
 .transport{min-width:0}
 @media(max-width:360px){.filters button{font-size:11px;padding:7px 3px}.transport{gap:5px}.transport .select{flex:1 1 88px}.transport #scrub{flex:1 1 42px;min-width:28px}.transport select{width:100%}.transport .pair button{font-size:12px;padding:5px 4px}.pair{flex-shrink:0}}
 .fine a{color:var(--mint)}
+
+/* Live Double Tracker panel */
+.tracker{grid-column:1/-1;display:grid;grid-template-columns:minmax(320px, .86fr) minmax(0,1.42fr);align-items:center;scroll-margin-top:24px}
+.tracker .copy{padding:clamp(24px,3vw,48px);min-width:0}
+.tracker h3{font-size:clamp(28px,3.2vw,45px);line-height:1.08;letter-spacing:-.04em}
+.tracker .try{margin:18px 0 0}
+.tracker .try strong{color:var(--accent);display:block;margin-bottom:5px}
+.tracker iframe{display:block;width:100%;border:0;background:#0b0d11;min-width:0}
+.tracker .demos{margin:20px 0 8px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tracker .demos a{font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.tracker .demos a svg{width:14px;height:14px}
+@media(max-width:890px){
+  .tracker{grid-template-columns:100%}
+  .tracker .copy{padding:22px}
+  .tracker .try{margin-top:10px}
+  .tracker .demos{margin-top:12px}
+}

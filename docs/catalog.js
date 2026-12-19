@@ -10,7 +10,15 @@ const over = mine+'Overglint/releases/download/v1.2.1/Overglint-1.2.1-'
 const helm = mine+'Helm-Bass-Synth-Suite/raw/01c11dede3cd5e0444f81faf361e705f80206886/downloads/'
 const upstream = git+'danimourinho/bass-prism'
 const link = (url,text) => '<a href="'+url+'">'+text+' '+svg('external')+'</a>'
+const trackerFiles=mine+'Double-Tracker/releases/download/v0.2.0/'
 const plugins = [
+  {
+    id:'double-tracker', name:'Double Tracker', type:'Bass & guitar doubler', repo:mine+'Double-Tracker',
+    text:'Turn one performance into two. A second voice follows your attack with small changes in timing, pitch and touch. Keep the low notes centred and let the upper strings spread out.',
+    info:'Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
+    demos:['double-tracker'], pkg:'DoubleTracker', version:'0.2.0', dwarf:trackerFiles+'DoubleTracker-0.2-dwarf.tar.gz',
+    source:trackerFiles+'DoubleTracker-0.2.0-source.zip', release:'v0.2.0'
+  },
   {
     id:'overglint', name:'Overglint', type:'Stereo enhancer', repo:mine+'Overglint',
     art:[['overglint.png','Desktop'],['overglint-mod.png','MOD Dwarf']],
@@ -63,7 +71,7 @@ const plugins = [
 ]
 const tracks = {
   overglint:'Overglint', deusva:'Deusva', filtered:'Helm · Filtered', arp:'Helm · Arp', stutter:'Helm · Stutter',
-  fast:'Shimmizita Fast', zam:'ZaMultiCompX2'
+  fast:'Shimmizita Fast', zam:'ZaMultiCompX2', 'double-tracker':'Double Tracker · Bright Pick'
 }
 const demos = {filtered:'Filtered bass',arp:'Kleer arp',stutter:'Soft stutter'}
 const platforms = {all:'All',dwarf:'MOD Dwarf',linux:'Linux',win:'Windows',mac:'macOS',jsfx:'JSFX'}
@@ -82,6 +90,17 @@ function download(p) {
   return '<button class="download" data-files="'+p.id+'" aria-label="Downloads for '+p.name+'">'+svg('get')+(p.recipe?'Get recipes':'Download')+'</button>'
 }
 function card(p) {
+  if(p.id==='double-tracker')return `<article id="double-tracker" class="card tracker">
+    <div class="copy">
+      <div class="type">${p.type}</div><h3>${p.name}</h3>
+      <p>${p.text}</p>
+      <p class="try"><strong>Try Bright Pick</strong> Play the loop and drag Timing up. Bring it back, then lower Bass Mono and hold Mono Check to hear what changes.</p>
+      <div class="demos"><button class="demo" data-demo="double-tracker">${svg('play')}Dry / FX</button>
+      <a href="double-tracker.html">Open full size ${svg('external')}</a></div>
+      <div class="actions">${download(p)}<a href="${p.repo}">${svg('github')}Repository</a></div>
+    </div>
+    <iframe title="Double Tracker interactive Bright Pick demo" src="double-tracker.html" height="680"></iframe>
+  </article>`
   const horizontal = p.id==='prism'
   const shots = p.art.slice(0,p.id==='helm'?2:1)
       .map(([src,title])=>'<img alt="'+title+' panel" loading="'+(p.section?'lazy':'eager')+'" src="img/'+src+'">').join('')
@@ -104,6 +123,7 @@ function filter(key) {
   document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===key))
   for(const p of plugins) $('#'+p.id).hidden=key!=='all'&&!paths(p).includes(key)
   for(const id of groups.slice(1)) $('#'+id).hidden=!$('#'+id+' .card:not([hidden])')
+  if($('#double-tracker').hidden)stopTracker()
   $('#plugins').classList.toggle('reduced',!['all','dwarf'].includes(key))
 }
 const dialog=$('dialog')
@@ -129,8 +149,12 @@ function files(p) {
       let choices=''
       if(key==='dwarf')choices=getfile(p.dwarf,p.id==='helm'?'Suite ZIP':'LV2')
       else if(key==='jsfx')choices=getfile(over+'JSFX.zip','JSFX')
-      else for(const [fmt,suffix,old] of desktop[key]) choices+=getfile(p.id==='overglint'?over+old:builds+p.pkg+'-'+suffix+'.zip',fmt)
+      else for(const [fmt,suffix,old] of desktop[key]) choices+=getfile(p.id==='double-tracker'?trackerFiles+'DoubleTracker-0.2.0-'+suffix+'.zip':p.id==='overglint'?over+old:builds+p.pkg+'-'+suffix+'.zip',fmt)
       html+='<div class="row'+(active===key?' selected':'')+'"><div><strong>'+formats[key][0]+'</strong><small>'+formats[key][1]+'</small></div>'+choices+'</div>'
+    }
+    if(p.id==='double-tracker'){
+      html+='<div class="sources">'+link(p.repo+'/releases/tag/'+p.release,'Release 0.2.0')+link(p.source,'Complete source')+link(trackerFiles+'SHA256SUMS','Checksums')+'</div>'
+      return modal('files',html)
     }
     const pack=p.pkg&&p.id!=='overglint'
     if(pack)html+='<p class="fine">Linux editors require glibc 2.38 and GLIBCXX_3.4.32 or newer. Windows uses the '+link('https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170','Visual C++ x64 runtime')+'. Mac builds are ad hoc signed and unnotarized.</p>'

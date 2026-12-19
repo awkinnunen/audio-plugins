@@ -76,6 +76,7 @@ const requestedDemo=new URLSearchParams(location.search).get('demo')
 if(Object.hasOwn(tracks,requestedDemo))track.value=requestedDemo
 // Use the nominal length when seeking before the first decode. Playback uses the buffer length.
 const comparisons={
+  'double-tracker':{input:'double-tracker-dry',seconds:4},
   overglint:{input:'overglint-dry',seconds:9},
   stutter:{input:'stutter-dry',seconds:10},
   fast:{input:'fast-dry',seconds:12},
@@ -146,7 +147,32 @@ function tick(id,now){
   }
   requestAnimationFrame(time=>tick(id,time))
 }
+const trackerFrame=$('#double-tracker iframe')
+function stopTracker(){
+  if(!trackerFrame.contentDocument)return
+  const view=trackerFrame.contentWindow
+  if(view && typeof view.stopTrackerDemo==='function')view.stopTrackerDemo()
+}
+function wireTracker(){
+  if(!trackerFrame.contentDocument)return
+  const view=trackerFrame.contentWindow
+  const area=view.document.querySelector('main')
+  if(!area || view.stopTrackerDemo)return
+  const fit=()=>{
+    if(area.offsetHeight)trackerFrame.height=Math.ceil(area.getBoundingClientRect().height+26)
+  }
+  new ResizeObserver(fit).observe(area)
+  fit()
+  const transport=view.document.querySelector('#play')
+  view.stopTrackerDemo=()=>{
+    if(transport.textContent.includes('Pause'))transport.click()
+  }
+  transport.addEventListener('click',()=>{if(playing)stop()},true)
+}
+trackerFrame.addEventListener('load',wireTracker)
+if(trackerFrame.contentDocument?.readyState==='complete')wireTracker()
 async function startPlaying(){
+  stopTracker()
   stop()
   const id=generation
   $('#error').textContent=''
