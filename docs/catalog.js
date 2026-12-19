@@ -89,25 +89,37 @@ const play = (p,k) => '<button class="demo" data-demo="'+k+'" aria-label="Play '
 function download(p) {
   return '<button class="download" data-files="'+p.id+'" aria-label="Downloads for '+p.name+'">'+svg('get')+(p.recipe?'Get recipes':'Download')+'</button>'
 }
+const interactive={
+  'double-tracker':['Try Bright Pick','Adjust Timing, then hold Mono Check. At 55:45, Mix gives you 55% original and 45% double.',690],
+  overglint:['Try Swansong','Move Dyno from Post to Pre and listen to the guitar attack. Follow the green and amber meters to see which bands change.',845],
+  deusva:['Try a recorded bass','The Dwarf noise profile is ready. Loop the pause and use the footswitch to compare. Learn uses a quiet part of the same recording.',690],
+  zam:['Try the crossover preview','Solo a band, then drag the red or blue handle. The triangles mark 160 Hz and 1,400 Hz. The downloads still have the original crossover controls.',740]
+}
 function card(p) {
-  if(p.id==='double-tracker')return `<article id="double-tracker" class="card tracker">
-    <div class="copy">
-      <div class="type">${p.type}</div><h3>${p.name}</h3>
-      <p>${p.text}</p>
-      <p class="try"><strong>Try Bright Pick</strong> Play the loop and drag Timing up. Bring it back, then lower Bass Mono and hold Mono Check to hear what changes.</p>
-      <div class="demos"><button class="demo" data-demo="double-tracker">${svg('play')}Dry / FX</button>
-      <a href="double-tracker.html">Open full size ${svg('external')}</a></div>
-      <div class="actions">${download(p)}<a href="${p.repo}">${svg('github')}Repository</a></div>
-    </div>
-    <iframe title="Double Tracker interactive Bright Pick demo" src="double-tracker.html" height="680"></iframe>
-  </article>`
-  const horizontal = p.id==='prism'
+  const stats=p.test?'<details><summary>'+svg('down')+'<strong>'+p.test+'</strong> · '+p.machine+'</summary><p>'+p.measurement+' '+link(p.benchmark,'Test details')+'</p></details>':''
+  if(interactive[p.id]){
+    const [title,tip,height]=interactive[p.id]
+    const path=p.id+'.html?v=4'
+    return `<article id="${p.id}" class="card tracker">
+      <div class="copy">
+        <div class="type">${p.type}</div><h3>${p.name}</h3>
+        <p>${p.text}</p>${stats}
+        <p class="try"><strong>${title}</strong>${tip}</p>
+        <div class="demos"><button class="demo" data-demo="${p.id}">${svg('play')}Dry / FX</button>
+        <a href="${path}">Open full size ${svg('external')}</a>
+        ${p.art?'<button class="demo" data-zoom="'+p.id+'">'+svg('expand')+'Panels</button>':''}</div>
+        <div class="actions">${download(p)}<a href="${p.repo}">${svg('github')}Repository</a>${p.origin?link(p.origin,'Original'):''}</div>
+      </div>
+      <iframe title="${p.name} interactive demo" loading="${p.id==='double-tracker'?'eager':'lazy'}" src="${path}" height="${height}"></iframe>
+    </article>`
+  }
+  const horizontal = ['prism','helm','fast'].includes(p.id)
   const shots = p.art.slice(0,p.id==='helm'?2:1)
       .map(([src,title])=>'<img alt="'+title+' panel" loading="'+(p.section?'lazy':'eager')+'" src="img/'+src+'">').join('')
   return '<article id="'+p.id+'" class="card'+(horizontal?' horizontal':'')+'">'+
       '<button class="stage" data-zoom="'+p.id+'" aria-label="Enlarge '+p.name+' screenshots"><span class="shots">'+shots+'</span><span class="expand">'+svg('expand')+'</span></button>'+
       '<div class="copy"><div class="type">'+p.type+'</div><h3>'+p.name+'</h3><p>'+p.text+'</p>'+
-      (p.test?'<details><summary>'+svg('down')+'<strong>'+p.test+'</strong> · '+p.machine+'</summary><p>'+p.measurement+' '+link(p.benchmark,'Test details')+'</p></details>':'')+
+      stats+
       (p.id==='helm'?'<details><summary>'+svg('down')+'<strong>How JT tracks a note</strong></summary><p>You hear the string through Helm’s filter while JT finds the pitch. On a clean pluck, three consistent readings from the absolute difference function (ADF) can lock a low note early. For a hard attack, JT cross-checks YIN estimates over 6 and 15 ms. Pitch CV follows slides and bends as the synth fades in. '+link(p.repo+'#bass-tracking-improvements','Tracking and wiring')+'</p></details>':'')+
       (p.id==='prism'?'<p class="origin">'+link(upstream+'/pull/2','Stereo contribution merged upstream')+'</p>':'')+
       '<div class="demos">'+p.demos.map(k=>play(p,k)).join('')+'</div>'+
@@ -123,7 +135,7 @@ function filter(key) {
   document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===key))
   for(const p of plugins) $('#'+p.id).hidden=key!=='all'&&!paths(p).includes(key)
   for(const id of groups.slice(1)) $('#'+id).hidden=!$('#'+id+' .card:not([hidden])')
-  if($('#double-tracker').hidden)stopTracker()
+  for(const frame of document.querySelectorAll('.tracker[hidden] iframe'))stopDemoFrame(frame)
   $('#plugins').classList.toggle('reduced',!['all','dwarf'].includes(key))
 }
 const dialog=$('dialog')

@@ -1,0 +1,247 @@
+diff --git a/modgui/dynamics.js b/modgui/dynamics.js
+index 45ce7d4..9eee30b 100644
+--- a/modgui/dynamics.js
++++ b/modgui/dynamics.js
+@@ -1,4 +1,4 @@
+-function (event) {
++function (event, funcs) {
+     var state = event.data;
+     if (event.type === "start") {
+         var canvas = event.icon.find(".za-plot canvas")[0];
+@@ -20,6 +20,124 @@ function (event) {
+         Object.keys(readings).forEach(function (symbol) {
+             state.updateReading(symbol, state.values[symbol]);
+         });
++        // Keep the original MOD widgets as a fallback and for the host's address/disable state.
++        if (funcs && funcs.set_port_value) {
++            var group = event.icon.find(".za-cross")[0];
++            var rail = group.querySelector(".za-rail");
++            var handles = rail.querySelectorAll(".za-handle");
++            var outputs = group.querySelectorAll("output");
++            var widgets = event.icon.find(".za-fallback [mod-port-symbol]").toArray();
++            var names = ["xover1", "xover2"], defaults = [160, 1400];
++            var drag = null;
++            function position(hz) { return Math.log(hz / 20) / Math.log(14000 / 20); }
++            function frequency(at) { return 20 * Math.pow(14000 / 20, at); }
++            function disabled(i) { return widgets[i].classList.contains("disabled"); }
++            function cross(i) {
++                var v = state.values;
++                return i ? Math.max(v.xover1, v.xover2) : Math.min(v.xover1, v.xover2);
++            }
++            function writeHz(i, hz) {
++                var name = names[i];
++                if (state.values[name] === hz) return;
++                state.values[name] = hz;
++                state.updateReading(name, hz);
++                funcs.set_port_value(name, hz);
++            }
++            function setHz(i, hz) {
++                var other = 1 - i, before = cross(i), next = cross(other);
++                hz = Math.max(20, Math.min(14000, Math.round(hz)));
++                if (disabled(i) || hz === before) return;
++                // 4:3 is one grip width on this log scale. Push only during approach.
++                // At the two end stops the grips can share a frequency.
++                if (disabled(other)) {
++                    if (state.values.xover1 > state.values.xover2) return;
++                    hz = i ? Math.max(hz, next) : Math.min(hz, next);
++                } else if (i === 0 && hz > before) {
++                    next = Math.max(next, Math.min(14000, Math.ceil(hz * 4 / 3)));
++                } else if (i === 1 && hz < before) {
++                    next = Math.min(next, Math.max(20, Math.floor(hz * 3 / 4)));
++                }
++                // Move the neighbour first so the intermediate pair stays ordered.
++                writeHz(other, next);
++                writeHz(i, hz);
++                state.updateCross();
++            }
++            state.updateCross = function () {
++                var span = (position(cross(1)) - position(cross(0))) * 466;
++                rail.classList.toggle("za-close", span < 20);
++                rail.classList.toggle("za-near", span < 32);
++                names.forEach(function (name, i) {
++                    var hz = cross(i), at = 100 * position(hz) + "%";
++                    var label = Math.round(hz) + " Hz";
++                    rail.style.setProperty(i ? "--high" : "--low", at);
++                    handles[i].style.left = at;
++                    handles[i].setAttribute("aria-valuenow", hz);
++                    handles[i].setAttribute("aria-valuetext", label);
++                    outputs[i].textContent = label;
++                });
++            };
++            [20, 50, 100, 160, 300, 500, 1000, 1400, 3000, 5000, 10000, 14000].forEach(function (hz) {
++                var tick = document.createElement("small");
++                tick.style.left = 100 * position(hz) + "%";
++                tick.textContent = hz >= 1000 ? hz / 1000 + "k" : hz;
++                if (defaults.includes(hz)) {
++                    tick.className = hz === defaults[0] ? "za-low" : "za-high";
++                    tick.title = "Default " + hz + " Hz";
++                }
++                rail.appendChild(tick);
++            });
++            handles.forEach(function (handle, i) {
++                handle.title = "Double-click to reset to " + defaults[i] + " Hz. Shift for fine adjustment.";
++                function step(fine, direction) {
++                    var hz = cross(i);
++                    setHz(i, hz + direction * (fine ? 1 : Math.max(1, Math.round(hz * .01))));
++                }
++                handle.onkeydown = function (e) {
++                    if (e.key === "Home") setHz(i, 20);
++                    else if (e.key === "End") setHz(i, 14000);
++                    else if (e.key === "ArrowRight" || e.key === "ArrowUp") step(e.shiftKey, 1);
++                    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") step(e.shiftKey, -1);
++                    else return;
++                    e.preventDefault(); e.stopPropagation();
++                };
++                handle.onwheel = function (e) {
++                    if (e.ctrlKey || !e.deltaY) return;
++                    e.preventDefault(); e.stopPropagation();
++                    step(e.shiftKey, -Math.sign(e.deltaY));
++                };
++                handle.ondblclick = function () { setHz(i, defaults[i]); };
++            });
++            ["mousedown", "touchstart", "click", "dblclick"].forEach(function (type) {
++                rail.addEventListener(type, function (e) { e.stopPropagation(); });
++            });
++            rail.onpointerdown = function (e) {
++                if (e.button !== 0 || drag) return;
++                e.preventDefault(); e.stopPropagation();
++                var box = rail.getBoundingClientRect();
++                var at = (e.clientX - box.left) / box.width;
++                var i = e.target === handles[0] ? 0 : e.target === handles[1] ? 1 :
++                    Number(at >= (position(cross(0)) + position(cross(1))) / 2);
++                if (disabled(i)) return;
++                var handle = handles[i];
++                if (e.target !== handle && !e.shiftKey) setHz(i, frequency(at));
++                handle.focus({preventScroll:true});
++                handle.classList.add("za-grab");
++                drag = {id:e.pointerId, i:i, x:e.clientX, width:box.width, start:position(cross(i))};
++                handle.setPointerCapture(e.pointerId);
++            };
++            rail.onpointermove = function (e) {
++                if (!drag || drag.id !== e.pointerId) return;
++                var delta = (e.clientX - drag.x) / drag.width;
++                setHz(drag.i, frequency(drag.start + delta / (e.shiftKey ? 8 : 1)));
++            };
++            rail.onpointerup = rail.onpointercancel = rail.onlostpointercapture = function (e) {
++                if (!drag || drag.id !== e.pointerId) return;
++                handles[drag.i].classList.remove("za-grab");
++                drag = null;
++            };
++            state.updateCross();
++            group.classList.add("za-ready");
++        }
+         var detector = event.icon.find('[mod-port-symbol="stereodet"]')[0];
+         [["linked", ".za-detector"], ["bassmono", ".za-bass-mono"]].forEach(function (item) {
+             var wrapper = event.icon.find(item[1])[0];
+@@ -31,7 +149,7 @@ function (event) {
+         var colors = rows.map(function (row) { return row.style.getPropertyValue("--band"); });
+         var levels = ["outlo", "outmed", "outhi"];
+         // The native 4.2 display maps both axes from -56 to -1 dB.
+-        var left = 34, top = 7, width = 178, height = 132;
++        var left = 34, top = 6, width = 220, height = 84;
+         function x(db) { return left + (db + 56) * width / 55; }
+         function y(db) { return top + (-1 - db) * height / 55; }
+         function transfer(input, threshold, ratio, knee) {
+@@ -50,16 +168,16 @@ function (event) {
+             });
+             detector.parentElement.hidden = v.linked === 2;
+             ctx.setTransform(2, 0, 0, 2, 0, 0);
+-            ctx.clearRect(0, 0, 220, 170);
++            ctx.clearRect(0, 0, canvas.width / 2, canvas.height / 2);
+             ctx.font = "10px Arial"; ctx.lineWidth = 0.7;
+             [-48, -36, -24, -12].forEach(function (db) {
+                 ctx.strokeStyle = "#46565d"; ctx.beginPath();
+                 ctx.moveTo(x(db), top); ctx.lineTo(x(db), top + height);
+                 ctx.moveTo(left, y(db)); ctx.lineTo(left + width, y(db)); ctx.stroke();
+-                ctx.fillStyle = "#afbec4"; ctx.textAlign = "center"; ctx.fillText(db, x(db), 151);
++                ctx.fillStyle = "#afbec4"; ctx.textAlign = "center"; ctx.fillText(db, x(db), 102);
+                 ctx.textAlign = "right"; ctx.fillText(db, left - 3, y(db) + 3);
+             });
+-            ctx.textAlign = "center"; ctx.fillText("Input (dB)", left + width / 2, 166);
++            ctx.textAlign = "center"; ctx.fillText("Input (dB)", left + width / 2, 116);
+             ctx.save(); ctx.translate(9, top + height / 2); ctx.rotate(-Math.PI / 2);
+             ctx.fillText("Output (dB)", 0, 0); ctx.restore();
+             ctx.strokeStyle = "#78888d"; ctx.strokeRect(left, top, width, height);
+@@ -98,6 +216,7 @@ function (event) {
+     } else if (event.type === "change" && state.draw && Number.isFinite(event.value) && event.symbol) {
+         state.updateReading(event.symbol, event.value);
+         state.values[event.symbol] = event.value;
++        if (state.updateCross && (event.symbol === "xover1" || event.symbol === "xover2")) state.updateCross();
+         state.received[event.symbol] = true;
+         if (!state.pending) {
+             state.pending = true;
+diff --git a/modgui/icon-zamulticompx2.html b/modgui/icon-zamulticompx2.html
+index 8f4aa6d..0c08f03 100644
+--- a/modgui/icon-zamulticompx2.html
++++ b/modgui/icon-zamulticompx2.html
+@@ -79,13 +79,22 @@
+             <div class="za-slider-image" mod-role="input-control-port" mod-port-symbol="mak3" title="Makeup"></div>
+             <span class="za-reading" data-symbol="mak3"></span>
+         </div></div></section></div>
++    <div class="za-cross" role="group" aria-label="Crossover frequencies">
++        <div class="za-low">Low / Mid<output>160 Hz</output></div>
++        <div class="za-rail">
++            <div class="za-line"></div>
++            <div class="za-handle za-low" role="slider" tabindex="0" aria-label="Low / Mid crossover" aria-valuemin="20" aria-valuemax="14000" aria-valuenow="160"></div>
++            <div class="za-handle za-high" role="slider" tabindex="0" aria-label="Mid / High crossover" aria-valuemin="20" aria-valuemax="14000" aria-valuenow="1400"></div>
++        </div>
++        <div class="za-high">Mid / High<output>1400 Hz</output></div>
++    </div>
+     <div class="za-bottom">
+-    <div class="za-plot"><h3>Transfer curve</h3><canvas width="440" height="340" aria-label="Input versus output level in decibels"></canvas></div>
+-    <div class="za-reduction"><h3>Gain reduction</h3><div class="za-band" style="--band:#ff8170"><span>Low</span><b>0.0 dB</b><div class="za-track"><i></i></div></div><div class="za-band" style="--band:#a5df86"><span>Mid</span><b>0.0 dB</b><div class="za-track"><i></i></div></div><div class="za-band" style="--band:#82baff"><span>High</span><b>0.0 dB</b><div class="za-track"><i></i></div></div></div><div class="za-global"><div class="za-faders"><div class="za-fader" mod-role="icon-button" mod-button-type="slider">
++    <div class="za-plot"><h3>Transfer curve</h3><canvas width="524" height="240" aria-label="Input versus output level in decibels"></canvas></div>
++    <div class="za-reduction"><h3>Gain reduction</h3><div class="za-band" style="--band:#ff8170"><span>Low</span><b>0.0 dB</b><div class="za-track"><i></i></div></div><div class="za-band" style="--band:#a5df86"><span>Mid</span><b>0.0 dB</b><div class="za-track"><i></i></div></div><div class="za-band" style="--band:#82baff"><span>High</span><b>0.0 dB</b><div class="za-track"><i></i></div></div></div><div class="za-global"><div class="za-faders"><div class="za-fader za-fallback" mod-role="icon-button" mod-button-type="slider">
+             <label>Low/Mid<small>Hz</small></label>
+             <div class="za-slider-image" mod-role="input-control-port" mod-port-symbol="xover1" title="Low/Mid"></div>
+             <span class="za-reading" data-symbol="xover1"></span>
+-        </div><div class="za-fader" mod-role="icon-button" mod-button-type="slider">
++        </div><div class="za-fader za-fallback" mod-role="icon-button" mod-button-type="slider">
+             <label>Mid/High<small>Hz</small></label>
+             <div class="za-slider-image" mod-role="input-control-port" mod-port-symbol="xover2" title="Mid/High"></div>
+             <span class="za-reading" data-symbol="xover2"></span>
+diff --git a/modgui/stylesheet-zamulticompx2.css b/modgui/stylesheet-zamulticompx2.css
+index da75210..3831c91 100644
+--- a/modgui/stylesheet-zamulticompx2.css
++++ b/modgui/stylesheet-zamulticompx2.css
+@@ -16,10 +16,10 @@
+ .za-multi{{{cns}}} .za-fader small {min-height:11px;color:#516067;font:10px/11px Arial}
+ .za-multi{{{cns}}} .za-slider-image {width:36px;height:90px;margin:0 auto;background-image:url(/resources/slider.png{{{ns}}});background-repeat:no-repeat;background-size:auto 90px;cursor:ns-resize}
+ .za-multi{{{cns}}} .za-reading {font:600 11px/15px Arial;font-variant-numeric:tabular-nums}
+-.za-multi{{{cns}}} .za-bottom {margin-top:8px;padding:6px 11px;gap:20px;border-radius:6px;background:#10181c;align-items:flex-start}
+-.za-multi{{{cns}}} canvas {width:220px;height:170px;display:block}
++.za-multi{{{cns}}} .za-bottom {margin-top:6px;padding:6px 11px;gap:16px;border-radius:6px;background:#10181c;align-items:flex-start}
++.za-multi{{{cns}}} canvas {width:262px;height:120px;display:block}
+ .za-multi{{{cns}}} .za-reduction {width:137px}
+-.za-multi{{{cns}}} .za-band {color:var(--band);margin:18px 0;font:600 12px/14px Arial}
++.za-multi{{{cns}}} .za-band {color:var(--band);margin:14px 0 0;font:600 12px/14px Arial}
+ .za-multi{{{cns}}} .za-band b {float:right;color:#e3e9ec;font:12px/14px monospace}
+ .za-multi{{{cns}}} .za-track {height:5px;margin-top:5px;border-radius:2px;overflow:hidden;background:#35434c}
+ .za-multi{{{cns}}} .za-track i {display:block;height:100%;width:0;background:var(--band)}
+@@ -30,3 +30,26 @@
+ .za-multi{{{cns}}} .za-mode select {font:600 12px Arial;background:#263137;color:#edf2f4;border:1px solid #63717a;border-radius:4px;padding:3px;cursor:pointer}
+ .za-multi{{{cns}}} .za-mode {cursor:default}
+ .za-multi{{{cns}}} .za-global {margin-left:auto}
++.za-multi{{{cns}}} .za-cross {display:none;margin-top:6px;border-radius:6px;background:#10181c;height:48px;grid-template-columns:96px 1fr 96px;align-items:center;text-align:center;font:600 12px/16px Arial;user-select:none}
++.za-multi{{{cns}}} .za-cross.za-ready {display:grid}
++.za-multi{{{cns}}} .za-cross .za-low {--tint:#ff8170}
++.za-multi{{{cns}}} .za-cross .za-high {--tint:#82baff}
++.za-multi{{{cns}}} .za-cross output {display:block;font:700 15px/18px Arial;font-variant-numeric:tabular-nums;color:var(--tint)}
++.za-multi{{{cns}}} .za-rail {position:relative;height:100%;cursor:ew-resize;touch-action:none}
++.za-multi{{{cns}}} .za-line {position:absolute;inset:16px 0 auto;height:6px;border-radius:3px;background:linear-gradient(to right,#ff8170 var(--low),#a5df86 var(--low),#a5df86 var(--high),#82baff var(--high))}
++.za-multi{{{cns}}} .za-rail small {position:absolute;top:31px;transform:translateX(-50%);color:#bfced4;font:11px/13px Arial}
++.za-multi{{{cns}}} .za-rail small::before {content:"";position:absolute;bottom:100%;left:50%;width:1px;height:4px;background:#819099}
++.za-multi{{{cns}}} .za-handle {position:absolute;top:19px;width:32px;height:34px;transform:translate(-50%,-50%);display:grid;place-items:center;outline:none}
++.za-multi{{{cns}}} .za-handle::before {content:"";width:18px;height:18px;border:4px solid var(--tint);box-shadow:0 0 0 2px #10181c;background:#19242a;border-radius:50%}
++.za-multi{{{cns}}} .za-handle:focus-visible::before, .za-multi{{{cns}}} .za-handle:hover::before, .za-multi{{{cns}}} .za-handle.za-grab::before {background:#fff}
++.za-multi{{{cns}}} .za-near .za-handle {width:20px}
++.za-multi{{{cns}}} .za-close .za-handle {height:20px}
++.za-multi{{{cns}}} .za-close .za-low {top:9px}
++.za-multi{{{cns}}} .za-close .za-high {top:29px}
++.za-multi{{{cns}}} .za-cross.za-ready + .za-bottom .za-fallback {position:absolute;visibility:hidden;pointer-events:none}
++.za-multi{{{cns}}} .za-cross.za-ready + .za-bottom .za-global {width:62px}
++.za-multi{{{cns}}} .za-cross.za-ready + .za-bottom .za-reduction {width:222px}
++.za-multi{{{cns}}} .za-plot {margin-right:auto}
++.za-multi{{{cns}}} .za-rail small[class] {color:var(--tint);font-weight:bold}
++.za-multi{{{cns}}} .za-rail small[class]::before {left:calc(50% - 5px);bottom:auto;top:-29px;border:5px solid transparent;border-bottom:0;border-top:6px solid currentColor;width:0;height:0;background:none}
++.za-multi{{{cns}}} .za-rail small {pointer-events:none}

@@ -202,7 +202,7 @@ dialog h2{font-size:27px;margin:0 36px 18px 0}
 @media(max-width:360px){.filters button{font-size:11px;padding:7px 3px}.transport{gap:5px}.transport .select{flex:1 1 88px}.transport #scrub{flex:1 1 42px;min-width:28px}.transport select{width:100%}.transport .pair button{font-size:12px;padding:5px 4px}.pair{flex-shrink:0}}
 .fine a{color:var(--mint)}
 
-/* Live Double Tracker panel */
+/* Inline players share a full-width row with their plug-in description. */
 .tracker{grid-column:1/-1;display:grid;grid-template-columns:minmax(320px, .86fr) minmax(0,1.42fr);align-items:center;scroll-margin-top:24px}
 .tracker .copy{padding:clamp(24px,3vw,48px);min-width:0}
 .tracker h3{font-size:clamp(28px,3.2vw,45px);line-height:1.08;letter-spacing:-.04em}
@@ -217,4 +217,23 @@ dialog h2{font-size:27px;margin:0 36px 18px 0}
   .tracker .copy{padding:22px}
   .tracker .try{margin-top:10px}
   .tracker .demos{margin-top:12px}
+}
+.tracker h3{overflow-wrap:anywhere}
+.tracker .demos button[data-zoom]{font-weight:500;font-size:13px;color:var(--soft)}
+.tracker .demos button[data-zoom]:hover{color:var(--mint)}
+.tracker .demos button[data-zoom] svg{width:14px;height:14px}
+#zam h3{font-size:clamp(24px,2.4vw,36px)}
+#optimized #fast .stage{height:100%}
+@media(min-width:891px){
+  #deusva.tracker{grid-template-columns:1fr minmax(468px,1fr)}
+  #helm.horizontal,#fast.horizontal{grid-template-columns:1fr 1fr}
+}
+@media(max-width:890px){
+  #helm.horizontal,#fast.horizontal{grid-template-columns:100%}
+  #helm.horizontal .stage,#optimized #fast .stage{height:min(58vw,350px);min-height:0;border-bottom:1px solid var(--line);border-right:0}
+}
+
+@media(min-width:891px) and (max-width:1180px){
+  #overglint.tracker,#zam.tracker{grid-template-columns:100%}
+  #overglint.tracker .copy,#zam.tracker .copy{padding-bottom:22px}
 }

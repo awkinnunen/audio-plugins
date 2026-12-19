@@ -17,3 +17,5 @@ The [desktop collection](https://github.com/awkinnunen/audio-plugins/releases) i
 The [optimized plug-ins](https://awkinnunen.github.io/audio-plugins/#optimized) section includes measurements and credits for the original projects. [Bass Prism Stereo](https://github.com/danimourinho/bass-prism) is a recommendation with upstream downloads.
 
 The site is served from [docs](docs) with GitHub Pages. Preview it with `python3 -m http.server --directory docs --bind 127.0.0.1`. See [credits and licenses](https://awkinnunen.github.io/audio-plugins/credits.html) for the code, panels, patches, sample library and fonts.
+
+The [interactive players](web/README.md) run in the browser. Scroll through the catalog to try [Overglint](https://awkinnunen.github.io/audio-plugins/#overglint), [ZaMultiCompX2 Extended](https://awkinnunen.github.io/audio-plugins/#zam) and [Deusva](https://awkinnunen.github.io/audio-plugins/#deusva).

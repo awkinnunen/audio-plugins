@@ -1,0 +1,32 @@
+/* The centre strip uses the MOD panel's red, green and blue band colours. */
+.za-multi-web .za-cross.za-ready{height:74px;margin-top:8px;grid-template-columns:104px minmax(0,1fr) 104px}
+.za-multi-web .za-cross output{margin-top:3px;font-size:16px}
+.za-multi-web .za-rail{height:72px}
+.za-multi-web .za-line{top:27px}
+.za-multi-web .za-rail small{top:53px;white-space:nowrap;font-size:11px}
+.za-multi-web .za-rail small::before{height:5px;bottom:calc(100% + 2px)}
+.za-multi-web .za-rail small[class]::before{top:-49px}
+.za-multi-web .za-handle{top:30px;width:36px;height:40px;z-index:1}
+.za-multi-web .za-handle::before{width:19px;height:19px;pointer-events:none}
+.za-multi-web .za-handle:focus-visible::before{box-shadow:0 0 0 2px #10181c,0 0 0 4px white}
+.za-multi-web .za-near .za-handle{width:20px}
+.za-multi-web .za-close .za-handle{height:24px;width:36px}
+.za-multi-web .za-close .za-low{top:18px}
+.za-multi-web .za-close .za-high{top:42px}
+.za-multi-web .za-cross.za-ready + .za-bottom{display:grid;grid-template-columns:minmax(0,262px) minmax(140px,1fr) 68px;margin-top:8px;gap:clamp(16px,5vw,56px);align-items:center}
+.za-multi-web .za-bottom .za-plot{margin:0}
+.za-multi-web .za-cross.za-ready + .za-bottom .za-reduction{width:100%;max-width:none}
+.za-multi-web .za-bottom .za-band{margin:13px 0}
+.za-multi-web .za-bottom .za-band:last-child{margin-bottom:0}
+.za-multi-web .za-bottom .za-slider-image{height:98px}
+.za-multi-web .za-cross.za-ready + .za-bottom .za-global{width:100%;margin:0}
+@media(max-width:660px){
+  .za-multi-web .za-cross.za-ready{height:auto;grid-template-columns:1fr 1fr;padding:12px 21px 2px;gap:5px}
+  .za-multi-web .za-cross>.za-low,.za-multi-web .za-cross>.za-high{display:flex;flex-direction:column;align-items:flex-start}
+  .za-multi-web .za-cross>.za-high{align-items:flex-end}
+  .za-multi-web .za-rail{grid-row:2;grid-column:1/-1}
+  .za-multi-web .za-cross.za-ready + .za-bottom{grid-template-columns:minmax(0,1fr) 62px;gap:12px 20px;padding:12px 16px}
+  .za-multi-web .za-bottom .za-plot{grid-column:1/-1;display:grid;justify-items:center}
+  .za-multi-web .za-bottom .za-plot h3{justify-self:start}
+  .za-multi-web .za-bottom .za-band b{font-size:12px}
+}

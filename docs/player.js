@@ -80,14 +80,14 @@ const comparisons={
   overglint:{input:'overglint-dry',seconds:9},
   stutter:{input:'stutter-dry',seconds:10},
   fast:{input:'fast-dry',seconds:12},
-  deusva:{input:'noise',seconds:5}
+  deusva:{input:'noise',seconds:11.5}
 }
 const comparison=()=>comparisons[track.value]||{input:'bass',seconds:5}
 let context,analyser,levelData,voices=[],side='fx',playing=false,generation=0,position=0,duration=comparison().seconds,start=0,inView=true,last=0
 const buffers=new Map()
 async function read(id){
   if(!buffers.has(id)){
-    const r=await fetch('audio/'+id+'.mp3?v=2')
+    const r=await fetch('audio/'+id+'.mp3?v=4')
     if(!r.ok)throw Error('Missing clip')
     buffers.set(id,await context.decodeAudioData(await r.arrayBuffer()))
   }
@@ -147,32 +147,27 @@ function tick(id,now){
   }
   requestAnimationFrame(time=>tick(id,time))
 }
-const trackerFrame=$('#double-tracker iframe')
-function stopTracker(){
-  if(!trackerFrame.contentDocument)return
-  const view=trackerFrame.contentWindow
-  if(view && typeof view.stopTrackerDemo==='function')view.stopTrackerDemo()
+const demoFrames=[...document.querySelectorAll('.tracker iframe')]
+function stopDemoFrame(frame){
+  frame.contentWindow?.postMessage({type:'demo-stop'},'*')
 }
-function wireTracker(){
-  if(!trackerFrame.contentDocument)return
-  const view=trackerFrame.contentWindow
-  const area=view.document.querySelector('main')
-  if(!area || view.stopTrackerDemo)return
-  const fit=()=>{
-    if(area.offsetHeight)trackerFrame.height=Math.ceil(area.getBoundingClientRect().height+26)
-  }
-  new ResizeObserver(fit).observe(area)
-  fit()
-  const transport=view.document.querySelector('#play')
-  view.stopTrackerDemo=()=>{
-    if(transport.textContent.includes('Pause'))transport.click()
-  }
-  transport.addEventListener('click',()=>{if(playing)stop()},true)
+function stopDemos(except){
+  for(const frame of demoFrames)if(frame!==except)stopDemoFrame(frame)
 }
-trackerFrame.addEventListener('load',wireTracker)
-if(trackerFrame.contentDocument?.readyState==='complete')wireTracker()
+window.addEventListener('message',event=>{
+  const frame=demoFrames.find(item=>item.contentWindow===event.source)
+  if(!frame||event.data?.id!==frame.parentElement.id)return
+  if(event.origin!==location.origin)return
+  if(event.data.type==='demo-fit'&&Number.isFinite(event.data.height)){
+    frame.height=Math.min(2400,Math.max(180,event.data.height))
+  }else if(event.data.type==='demo-play'){
+    if(playing)stop()
+    stopDemos(frame)
+  }
+})
+window.addEventListener('pagehide',()=>{stopDemos();stop()})
 async function startPlaying(){
-  stopTracker()
+  stopDemos()
   stop()
   const id=generation
   $('#error').textContent=''

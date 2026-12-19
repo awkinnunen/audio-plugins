@@ -1,0 +1,283 @@
+// Executed only by test.py inside an isolated, muted browser.
+const check=(condition,text)=>{if(!condition)throw Error(text)}
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+async function until(fn,why){
+  for(let n=0;n<600;n++){if(fn())return;await wait(15)}
+  throw Error(why)
+}
+async function hash(buf){
+  const digest=await crypto.subtle.digest('SHA-256',buf)
+  return Array.from(new Uint8Array(digest),c=>c.toString(16).padStart(2,'0')).join('')
+}
+function measure(doc,width,why){
+  check(doc.documentElement.scrollWidth<=width+1,why+' layout '+doc.documentElement.scrollWidth+'/'+width)
+  check(!/NaN|undefined|Infinity/.test(doc.body.innerText),why+' values')
+}
+async function player(){
+  const ready=async()=>{
+    await until(()=>!scheduled&&!pending&&!loading&&!calibration&&!!clip&&!play.disabled||!$('#error').hidden,'render')
+    check($('#error').hidden,$('#error').textContent)
+    await wait(35)
+  }
+  await ready()
+  const readback=[]
+  const original=clip
+  const key=(el,key)=>el.dispatchEvent(new KeyboardEvent('keydown',{key}))
+  check(!session&&!context,'autoplay')
+  check(await hash(clip.wet.buffer)===expected[id][0],id+' default audio and meter hash')
+  measure(document,innerWidth,id)
+  check(loop.buffer.numberOfChannels===2&&loop.buffer.sampleRate===48000,'buffer')
+  const h=await hash(loop.buffer.getChannelData(0).buffer)
+  play.click()
+  await until(()=>session&&position()>.04,'start')
+  power.click()
+  check(bypass,'bypass switch')
+  for(let c=0;c<2;c++){
+    const buffer=new Float32Array(frames)
+    loop.buffer.copyFromChannel(buffer,c)
+    const dry=clip.dry.subarray(Math.min(c,channels-1)*frames)
+    // Brave can apply a small constant gain to Web Audio readback. Test all
+    // samples for a single scale factor. The WASM hash above stays exact.
+    let gain=1
+    if(allowScaledReadback){
+      let xy=0,xx=0
+      for(let i=0;i<frames;i++){xy+=buffer[i]*dry[i];xx+=dry[i]*dry[i]}
+      gain=xy/xx
+      check(Math.abs(gain-1)<.00101,'browser readback gain '+gain)
+    }
+    let delta=0
+    for(let i=0;i<frames;i++)delta=Math.max(delta,Math.abs(buffer[i]-gain*dry[i]))
+    check(delta<=(allowScaledReadback?1e-7:0),'dry error '+delta+' gain '+gain)
+    readback.push(gain)
+  }
+  power.click()
+  check(!bypass&&h===await hash(loop.buffer.getChannelData(0).buffer),'return to wet')
+  pos.value='1.34';pos.dispatchEvent(new Event('input'))
+  check(position()>=1.33,'seek')
+  if(!isNoise){
+    $('#mono').click();check(fold.channelCount===1,'mono')
+    $('#mono').click();check(fold.channelCount===2,'stereo')
+  }
+  if(id==='deusva'){
+    const dialDefaults=()=>{
+      const expected={reduction:[18,'18 dB'],sensitivity:[3,'+3 dB'],release:[40,'40 ms'],hum:[0,'Off']}
+      for(const [name,[v,label]] of Object.entries(expected)){
+        const dial=$('[data-uv="'+name+'"]')
+        check(values[name]===v&&+dial.getAttribute('aria-valuenow')===v&&
+              dial.querySelector('b').textContent===label,'Deusva default '+name)
+      }
+    }
+    dialDefaults()
+    for(const dial of surface.querySelectorAll('[data-uv]')){
+      key(dial,'ArrowUp')
+      dial.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))
+      dialDefaults()
+      key(dial,'ArrowUp')
+      key(dial,'Home')
+      dialDefaults()
+    }
+    await ready()
+    const floor=()=>clip.wet[2*frames+meters.indexOf('floor_db')]
+    check(Math.abs(floor()+68.32894135)<0.0001,'saved floor')
+    check($('.uv-display strong').textContent==='Profile ready','profile ready')
+    $('#quiet').click()
+    check(noiseOnly&&loop.buffer.length===141600&&loop.offset===405600,'pause region')
+    check(loop.gain>20,'pause listening gain')
+    $('.uv-listen').click()
+    await ready()
+    check(values.listen===1&&$('.uv-listen').getAttribute('aria-pressed')==='true','listen')
+    $('.uv-listen').click()
+    key($('[data-uv="reduction"]'),'ArrowUp')
+    await ready()
+    check(values.reduction===19&&values.listen===0,'reduction')
+    $('#quiet').click()
+    check(!noiseOnly&&loop.gain<1&&loop.buffer.length===frames,'safe gain after pause')
+    $('#match').click()
+    await ready();check(clip.inputGain===1,'recorded level')
+    $('.uv-learn').click()
+    await until(()=>calibration&&surface.inert,'calibration')
+    await ready()
+    check(Math.abs(floor()+65.904)<.01,'learned noise '+floor())
+    const learned=floor()
+    $('#match').click()
+    key($('[data-uv="release"]'),'ArrowUp')
+    await ready()
+    check(values.release===50&&floor()===learned,'profile persists')
+    $('.uv-learn').click()
+    await ready()
+    check(Math.abs(floor()+83.904)<.01,'matched calibration '+floor())
+    $('.uv-learn').click()
+    $('#restore').click()
+    await ready()
+    check(!surface.inert&&Math.abs(floor()+68.32894)<.001,'reset during learn')
+    dialDefaults()
+  }else if(id==='overglint'){
+    const levels=()=>[...document.querySelectorAll('.meter')].some(m=>parseFloat(m.style.getPropertyValue('--level'))>0)
+    await until(levels,'band meters')
+    const mix=$('[data-k="mix"]')
+    mix.value=0;mix.dispatchEvent(new Event('input'))
+    $('[data-on="U1"]').click()
+    $('.og-matrix nav button').click()
+    await ready()
+    check(values.mix===0&&values.dyno_route===0&&values.enable_mid===0,'mix/routing')
+    check(await hash(loop.buffer.getChannelData(0).buffer)!==h,'audible change')
+    $('[data-all="U"]').click()
+    await ready()
+    check(values.mode===0&&values.enable_low===-1,'all bands')
+    for(let i=0;i<20;i++){mix.value=5*i;mix.dispatchEvent(new Event('input'))}
+    await ready()
+    check(values.mix===95,'coalescing')
+  }else{
+    const rows=[...document.querySelectorAll('.za-band b')]
+    await until(()=>rows.some(el=>parseFloat(el.textContent)>0),'reduction meters')
+    const [lo,hi]=document.querySelectorAll('.za-handle')
+    const centre=node=>{
+      const box=node.getBoundingClientRect()
+      return [box.x+box.width/2,box.y+box.height/2]
+    }
+    const scale=hz=>Math.log(hz/20)/Math.log(700)
+    const verify=(a,b)=>{
+      check(values.xover1===a&&values.xover2===b,'splits '+values.xover1+'/'+values.xover2)
+      const rect=rail.getBoundingClientRect()
+      for(const [el,hz] of [[lo,a],[hi,b]]){
+        const [x,y]=centre(el)
+        check(document.elementFromPoint(x,y)===el,'handle covered at '+hz)
+        check(Math.abs((x-rect.left)/rect.width-scale(hz))<.003,'log scale')
+        check(el.getAttribute('aria-valuetext')===hz+' Hz','split readout')
+      }
+    }
+    function drag(el,hz){
+      const [x,y]=centre(el), box=rail.getBoundingClientRect()
+      el.setPointerCapture=()=>{} // Synthetic events have no OS pointer.
+      for(const [type,clientX] of [['pointerdown',x],['pointermove',box.left+scale(hz)*box.width],['pointerup',box.left+scale(hz)*box.width]]){
+        el.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:6,clientX,clientY:y}))
+      }
+      delete el.setPointerCapture
+    }
+    verify(160,1400)
+    check(rail.querySelectorAll('small[class]:not([hidden])').length===2,'default markers')
+    const labels=[...rail.querySelectorAll('small:not([hidden])')].map(el=>el.getBoundingClientRect())
+    check(labels.every((r,i)=>!i||r.left>labels[i-1].right),'tick overlap')
+    check([...document.querySelectorAll('.za-fallback')].every(el=>!el.offsetHeight),'old faders hidden')
+    drag(lo,3200)
+    check(Math.abs(values.xover1-3200)<=1,'drag past old range')
+    const pushed=Math.ceil(values.xover1*4/3)
+    verify(values.xover1,pushed)
+    await ready()
+    check(await hash(clip.wet.buffer)!==await hash(original.wet.buffer),'crossover changed DSP')
+    drag(lo,160)
+    verify(160,pushed)
+    drag(hi,80)
+    verify(60,80)
+    key(hi,'Home');verify(20,20)
+    key(lo,'End');verify(14000,14000)
+    for(const el of [lo,hi])el.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))
+    verify(160,1400)
+    hi.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',shiftKey:true}))
+    verify(160,1401)
+    lo.dispatchEvent(new WheelEvent('wheel',{deltaY:10,shiftKey:true}))
+    verify(159,1401)
+    $('#restore').click()
+    await ready()
+    verify(160,1400)
+    check(await hash(clip.wet.buffer)===await hash(original.wet.buffer),'reset splits')
+    const fader=$('[mod-port-symbol="thr1"] input')
+    fader.value=250;fader.dispatchEvent(new Event('input'))
+    $('[mod-port-symbol="listen1"]').click()
+    await ready()
+    check(values.thr1===-45&&values.listen1===1,'threshold and solo')
+    check(await hash(loop.buffer.getChannelData(0).buffer)!==h,'changed audio')
+    const source=$('#source')
+    source.value=1;source.dispatchEvent(new Event('change'))
+    $('#restore').click()
+    await ready()
+    check(track===1&&await hash(clip.wet.buffer)===expected.zam[1],'stereo track')
+    $('[mod-port-symbol="bassmono"]').click()
+    const mode=$('[mod-port-symbol="linked"]')
+    mode.value=2;mode.dispatchEvent(new Event('change'))
+    await ready()
+    check(values.bassmono===1&&values.linked===2,'bass mono and dual mono control values')
+    await until(()=>$('.za-link-source').hidden,'hide link source after dual mono redraw')
+    source.value=0;source.dispatchEvent(new Event('change'))
+  }
+  $('#restore').click()
+  await ready()
+  check(await hash(clip.wet.buffer)===await hash(original.wet.buffer),'reset output')
+  check(JSON.stringify(values)===JSON.stringify(defaults),'reset controls')
+  check(!!session,'still playing')
+  play.click()
+  check(!session&&cursor>0,'pause')
+  measure(document,innerWidth,id)
+  return {id,width:innerWidth,height:document.querySelector('main').offsetHeight,readback}
+}
+async function catalog(){
+  const frames=[...document.querySelectorAll('.tracker iframe')]
+  check(frames.length===4,'four testers')
+  const stacked=()=>{
+    let bottom=-Infinity
+    for(const card of document.querySelectorAll('.cards > article')){
+      const box=card.getBoundingClientRect()
+      check(box.height>0&&box.width>=card.parentElement.clientWidth-1&&box.top>=bottom-1,'stacked card '+card.id)
+      bottom=box.bottom
+    }
+  }
+  stacked()
+  for(const frame of frames){
+    frame.loading='eager'
+    frame.scrollIntoView({behavior:'instant'})
+    const button=()=>frame.contentDocument?.querySelector('#play')
+    await until(()=>button()&&!button().disabled,'wait for '+frame.title)
+    await wait(100)
+    check(!button().textContent.includes('Pause'),'catalog autoplay')
+    button().click()
+    await until(()=>button().textContent.includes('Pause'),'play '+frame.title)
+    await wait(130)
+    const doc=frame.contentDocument
+    if(frame.parentElement.id==='double-tracker'){
+      const mix=doc.querySelector('[data-knob="mix"]')
+      const ratio=(dry,wet)=>{
+        check(mix.querySelector('output').textContent===dry+':'+wet,'Mix ratio '+dry+':'+wet)
+        check(mix.getAttribute('aria-valuetext')===dry+'% original, '+wet+'% double','Mix accessibility')
+      }
+      const key=key=>mix.dispatchEvent(new KeyboardEvent('keydown',{key,shiftKey:true}))
+      ratio(55,45)
+      key('Home');ratio(100,0)
+      key('End');ratio(0,100)
+      for(let n=0;n<50;n++)key('ArrowDown')
+      ratio(50,50)
+      mix.dispatchEvent(new MouseEvent('dblclick'))
+      ratio(55,45)
+    }
+    check(doc.documentElement.scrollHeight<=frame.clientHeight+3,'height '+frame.title+' '+doc.documentElement.scrollHeight+'/'+frame.clientHeight)
+    measure(doc,frame.clientWidth,frame.title)
+    for(const other of frames){
+      if(frame!==other)check(!other.contentDocument?.querySelector('#play')?.textContent.includes('Pause'),'other demo stopped')
+    }
+    const detail=doc.querySelector('details')
+    if(detail){
+      detail.open=true
+      await wait(100)
+      check(doc.documentElement.scrollHeight<=frame.clientHeight+3,'fit details')
+      detail.open=false
+    }
+  }
+  document.querySelector('[data-demo="deusva"]').click()
+  await until(()=>playing&&voices.length===2,'catalog pair '+document.querySelector('#error').textContent)
+  check(Math.abs(duration-11.5)<.05,'Deusva comparison duration '+duration)
+  check(frames.every(frame=>!frame.contentDocument.querySelector('#play').textContent.includes('Pause')),'pair stops previews')
+  const button=frames[0].contentDocument.querySelector('#play')
+  button.click()
+  await until(()=>!playing&&button.textContent.includes('Pause'),'tester stops comparison')
+  filter('jsfx')
+  await until(()=>!button.textContent.includes('Pause'),'hidden player stopped')
+  filter('all')
+  stacked()
+  for(const id of ['deusva','zam','overglint']){
+    document.querySelector('[data-zoom="'+id+'"]').click()
+    check(dialog.open,'gallery');dialog.close()
+    document.querySelector('[data-files="'+id+'"]').click()
+    check(dialog.open,'download');dialog.close()
+  }
+  measure(document,innerWidth,'catalog')
+  return {id:'catalog',width:innerWidth}
+}

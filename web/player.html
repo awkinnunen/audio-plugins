@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__NAME__ · Interactive demo</title>
+<style>
+__MODCSS__
+__CSS__
+</style>
+</head>
+<body class="__ID__">
+<main>
+<div class="cap"><span class="live"><i></i> Interactive demo</span>__TRACK__</div>
+<div class="transport">
+  <button id="play" disabled>▶ Play</button>
+  <input id="pos" type="range" min="0" max="1" step=".001" value="0" aria-label="Playback position">
+  <span id="time">0.0 s</span>
+  __MONO__
+  <button id="restore" title="Restore the demo settings">Reset</button>
+</div>
+<div id="error" role="alert" hidden></div>
+<div id="surface">__PANEL__</div>
+__EXTRA__
+<div id="notice" role="status" hidden></div>
+<footer>__TIP__</footer>
+<details class="credits"><summary>About this demo</summary><p>__ABOUT__</p><p>Processing runs locally at 48 kHz. Each edit renders the loop again and crossfades at the current position. Playback gain is reduced if the signal would overload.</p><p>__CREDIT__ · <a href="credits.html" target="_blank" rel="noopener">Credits and licenses</a></p></details>
+</main>
+<script id="material" type="application/json">__MATERIAL__</script>
+<script id="dsp" type="application/octet-stream">__WASM__</script>
+<script id="worker" type="text/plain">
+__WORKER__
+</script>
+<script>
+'use strict'
+const cfg=__CONFIG__
+const editor=(__EDITOR__)
+__PLAYER__
+</script>
+</body></html>

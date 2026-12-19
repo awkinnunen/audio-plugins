@@ -111,7 +111,7 @@ header span,footer{color:#aab1bf}
 .transport button:hover{border-color:#78f3ca}
 </style>
 <main>
-<header><h1>Bright pick</h1><span>Double Tracker 0.1 · Interactive demo · 48 kHz</span></header>
+<header><h1>Bright pick</h1><span>Double Tracker 0.2 · Interactive demo · 48 kHz</span></header>
 <div id="space"><div id="sport"><div class="mod-pedal dt-panel_preview">
   <div class="dt-face">
     <div class="dt-heading">
@@ -284,7 +284,7 @@ header span,footer{color:#aab1bf}
 <span id="status">Loading…</span>
 <button id="restore">Reset</button>
 </div>
-<footer>Drag a knob up or down. Double-click to reset it. Hold Mono Check to listen in mono. Use the power switch to compare with the dry pick.</footer>
+<footer>Drag a knob up or down. Double-click to reset it. Mix shows original : double. Hold Mono Check to listen in mono. Use the power switch to compare with the dry pick.</footer>
 </main>
 <script>
 // The preview sends one render at a time and coalesces changes while rendering.
@@ -544,14 +544,16 @@ const callback=function (event, funcs) {
         const {control,lo,hi,unit} = knobs[key];
         v = Math.max(lo,Math.min(hi,v));
         const sign = ["variation","detune"].includes(key) ? "±" : key==="output" && v>0 ? "+" : "";
-        const label = sign+v.toFixed(key==="output"||Math.abs(v-Math.round(v))>.01 ? 1:0)+" "+unit;
+        const label = key==="mix" ? (100-Math.round(v))+":"+Math.round(v) :
+            sign+v.toFixed(key==="output"||Math.abs(v-Math.round(v))>.01 ? 1:0)+" "+unit;
         values[key]=v;
         const part = (v-lo)/(hi-lo);
         control.querySelector(".dt-sweep").setAttribute("stroke-dasharray",(100*part)+" 100");
         control.querySelector(".dt-wheel").style.setProperty("--angle",(part*252-126)+"deg");
         control.querySelector("output").textContent=label;
         control.setAttribute("aria-valuenow",v);
-        control.setAttribute("aria-valuetext",label);
+        control.setAttribute("aria-valuetext",key==="mix" ?
+            (100-Math.round(v))+"% original, "+Math.round(v)+"% double" : label);
     }
     function change(key,n) {
         if (!Number.isFinite(n)) return;
@@ -581,6 +583,7 @@ const callback=function (event, funcs) {
     for (const [key,label,lo,init,hi,unit,step] of defs) {
         const control = q('[data-knob="'+key+'"]');
         knobs[key]={control,lo,hi,unit:units[unit]};
+        if (key==="mix") control.title="Original : Double. "+control.title;
         setDial(key,init);
         isolate(control);
         function adjust(n) {
@@ -692,7 +695,9 @@ function display(){
     }
 }
 function tick(){if(session){display();requestAnimationFrame(tick)}}
+let playRequest=0;
 function stop(){
+    ++playRequest;
     if(!session)return;
     const t=context.currentTime;
     cursor=now();
@@ -761,9 +766,18 @@ play.onclick=async()=>{
         fold.channelCount=state.mono_check?1:2;
         fold.connect(context.destination);
     }
+    const request=++playRequest;
+    if(parent!==window)parent.postMessage({type:'demo-play',id:'double-tracker'},'*');
     await context.resume();
-    start(cursor);
+    if(request===playRequest)start(cursor);
 };
+window.addEventListener('pagehide',stop);
+window.addEventListener('message',e=>{
+    if(e.source===parent&&e.data?.type==='demo-stop')stop();
+});
+if(parent!==window)new ResizeObserver(()=>{
+    parent.postMessage({type:'demo-fit',id:'double-tracker',height:Math.ceil($('main').getBoundingClientRect().height+26)},'*');
+}).observe($('main'));
 refresh();
 </script>
 </html>
