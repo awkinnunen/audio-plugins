@@ -15,7 +15,7 @@ const plugins = [
     id:'overglint', name:'Overglint', type:'Stereo enhancer', repo:mine+'Overglint',
     art:[['overglint.png','Desktop'],['overglint-mod.png','MOD Dwarf']],
     text:'Lift quiet details, add touch-sensitive saturation and bring out upper harmonics. Route Dyno before, alongside or after upward compression in four bands.',
-    info:'Compare the two meters in each band to see what the compressor lifts and where Dyno adds grit. The Exciter has its own mix. No added latency.',
+    info:'Listen to the guitar attack and vocal consonants in Josh Woodward’s “Swansong”. Dyno follows Upward Comp on Presence and Air. Each band has two meters. The Exciter has its own mix. No added latency.',
     demos:['overglint'], pkg:'Overglint', version:'1.2.1', dwarf:over+'Dwarf-LV2.tar.gz',
     source:over+'LV2-source.zip', release:'v1.2.1'
   },{
@@ -39,7 +39,7 @@ const plugins = [
     test:'73–80% less CPU time', machine:'MOD Dwarf',
     measurement:'At 48 kHz with 256-frame blocks, a single instance used 17.7% of one core before optimization and 3.6% after at pitch 0. At +5 semitones the figures were 34.1% and 9.2%. Medians of six runs against Gxshimmizita 28.3.',
     benchmark:mine+'Shimmizita-Fast#dwarf-performance', origin:git+'brummer10/guitarix/tree/master/trunk/src/LV2/gx_shimmizita.lv2',
-    info:'Fast keeps the twelve original controls and double-precision delay lines. Its own identifier lets it run alongside the original. The web demo uses +5 semitones.',
+    info:'Listen for the upper notes of the bass arpeggio ringing into the next chord. Pitch Shift is set to +5 semitones, with a longer decay for the highs. Fast keeps all twelve controls and double-precision delay lines. Its own identifier lets it run alongside the original.',
     demos:['fast'], pkg:'ShimmizitaFast', version:'Fast', dwarf:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-18/ShimmizitaFast-Dwarf.tar.gz',
     source:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-18/ShimmizitaFast-source.zip', release:'dwarf-fast-2026-12-18'
   },{

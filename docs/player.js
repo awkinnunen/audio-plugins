@@ -72,11 +72,21 @@ resizeWave()
 
 const track=$('#track'), listen=$('#listen'),scrub=$('#scrub'),mini=$('#mini')
 track.innerHTML=Object.entries(tracks).map(([k,label])=>'<option value="'+k+'">'+label+'</option>').join('')
-let context,analyser,levelData,voices=[],side='fx',playing=false,generation=0,position=0,duration=5,start=0,inView=true,last=0
+const requestedDemo=new URLSearchParams(location.search).get('demo')
+if(Object.hasOwn(tracks,requestedDemo))track.value=requestedDemo
+// Use the nominal length when seeking before the first decode. Playback uses the buffer length.
+const comparisons={
+  overglint:{input:'overglint-dry',seconds:9},
+  stutter:{input:'stutter-dry',seconds:10},
+  fast:{input:'fast-dry',seconds:12},
+  deusva:{input:'noise',seconds:5}
+}
+const comparison=()=>comparisons[track.value]||{input:'bass',seconds:5}
+let context,analyser,levelData,voices=[],side='fx',playing=false,generation=0,position=0,duration=comparison().seconds,start=0,inView=true,last=0
 const buffers=new Map()
 async function read(id){
   if(!buffers.has(id)){
-    const r=await fetch('audio/'+id+'.mp3')
+    const r=await fetch('audio/'+id+'.mp3?v=2')
     if(!r.ok)throw Error('Missing clip')
     buffers.set(id,await context.decodeAudioData(await r.arrayBuffer()))
   }
@@ -102,7 +112,8 @@ function progress(){
   const ratio=Math.max(0,Math.min(position/duration,1))
   scrub.value=Math.round(ratio*1000)
   scrub.style.setProperty('--percent',ratio*100+'%')
-  $('#time').textContent='0:0'+Math.floor(position+.001)
+  const seconds=Math.floor(position+.001)
+  $('#time').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
   scrub.setAttribute('aria-valuetext',position.toFixed(1)+' seconds')
 }
 function stop(reset=false){
@@ -113,7 +124,10 @@ function stop(reset=false){
   }
   voices=[]
   playing=false
-  if(reset)position=0
+  if(reset){
+    position=0
+    duration=buffers.get(track.value)?.duration||comparison().seconds
+  }
   updateButtons()
   progress()
   draw()
@@ -147,8 +161,10 @@ async function startPlaying(){
       analyser.connect(context.destination)
     }
     await context.resume()
-    const clips=await Promise.all([read(track.value==='deusva'?'noise':'bass'),read(track.value)])
     if(generation!==id)return
+    const clips=await Promise.all([read(comparison().input),read(track.value)])
+    if(generation!==id)return
+    if(clips[0].length!==clips[1].length)throw Error('Mismatched audio pair')
     duration=clips[1].duration
     if(position>=duration-.03)position=0
     const instant=context.currentTime+.012
