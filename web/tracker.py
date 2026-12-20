@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Embed the tagged Double Tracker editor, loop and streaming LV2 host."""
-from build import web, site, projects, work
+from build import web, site, projects, work, with_hearing_notice
 from pathlib import Path
 import base64, os, re, subprocess as sp, tarfile, tempfile
 
@@ -67,5 +67,5 @@ audition=installSources({
 });
 refresh();
 </script>""")
-    (site/'double-tracker.html').write_text(html)
+    (site/'double-tracker.html').write_text(with_hearing_notice(html))
 if __name__=='__main__':build_tracker()

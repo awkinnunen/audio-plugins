@@ -14,6 +14,10 @@ def check(path,product,fmt):
     path.mkdir()
     with zipfile.ZipFile(z) as f:
         assert not f.testzip()
+        if product=='Deusva':
+            assert f.read('DISCLAIMER.txt')==(here.parent/'Deusva-DISCLAIMER.txt').read_bytes()
+        else:
+            assert 'DISCLAIMER.txt' not in f.namelist()
         assert f.read('COPYING')==(here.parent/'COPYING').read_bytes()
         assert f.read('NOTICES.md')==(here.parent/'NOTICES.md').read_bytes()
         assert len([p for p in f.namelist() if p.startswith('licenses/')])>=14

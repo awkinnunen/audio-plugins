@@ -6,18 +6,23 @@ const mine = git+'awkinnunen/'
 const native = mine+'audio-plugins/releases/'
 const tag = 'desktop-2026-12-18'
 const zamFiles=mine+'ZaMultiCompX2-Extended/releases/download/v1.0.2/ZaMultiCompX2-Extended-1.0.2-'
-const over = mine+'Overglint/releases/download/v1.2.1/Overglint-1.2.1-'
+const overTag='v1.2.1-docs.1'
+const trackerTag='v0.2.1-docs.1'
+const deusvaTag='v1.0.0-docs.1'
+const overFiles=mine+'Overglint/releases/download/'+overTag+'/'
+const over=overFiles+'Overglint-1.2.1-'
+const deusvaFiles=mine+'Deusva/releases/download/'+deusvaTag+'/'
 const helm = mine+'Helm-Bass-Synth-Suite/raw/01c11dede3cd5e0444f81faf361e705f80206886/downloads/'
 const upstream = git+'danimourinho/bass-prism'
 const link = (url,text) => '<a href="'+url+'">'+text+' '+svg('external')+'</a>'
-const trackerFiles=mine+'Double-Tracker/releases/download/v0.2.1/'
+const trackerFiles=mine+'Double-Tracker/releases/download/'+trackerTag+'/'
 const plugins = [
   {
     id:'double-tracker', name:'Double Tracker', type:'Bass & guitar doubler', repo:mine+'Double-Tracker',
     text:'Turn one performance into two. A second voice follows your attack with small changes in timing, pitch and touch. Keep the low notes centred and let the upper strings spread out.',
     info:'Version 0.2.1 displays Mix as original:double. Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
     demos:['double-tracker'], pkg:'DoubleTracker', version:'0.2.1', dwarf:trackerFiles+'DoubleTracker-0.2.1-dwarf.tar.gz',
-    source:trackerFiles+'DoubleTracker-0.2.1-source.zip', release:'v0.2.1'
+    source:trackerFiles+'DoubleTracker-0.2.1-source.zip', release:trackerTag, packages:trackerFiles
   },
   {
     id:'overglint', name:'Overglint', type:'Stereo enhancer', repo:mine+'Overglint',
@@ -25,14 +30,14 @@ const plugins = [
     text:'Lift quiet details, add touch-sensitive saturation and bring out upper harmonics. Route Dyno before, alongside or after upward compression in four bands.',
     info:'Listen to the guitar attack and vocal consonants in Josh Woodward’s “Swansong”. Dyno follows Upward Comp on Presence and Air. Each band has two meters. The Exciter has its own mix. No added latency.',
     demos:['overglint'], pkg:'Overglint', version:'1.2.1', dwarf:over+'Dwarf-LV2.tar.gz',
-    source:over+'LV2-source.zip', release:'v1.2.1'
+    source:over+'LV2-source.zip', release:overTag, packages:overFiles, desktopSource:over+'source.zip'
   },{
     id:'deusva', name:'Deusva', type:'Adaptive noise reduction', repo:mine+'Deusva',
     art:[['deusva.png','MOD Dwarf'],['deusva-desktop.png','Desktop']],
     text:'Mute the strings and tap Learn. In two seconds Deusva learns your rig’s noise, so it can turn down hiss and mains hum while a low note still rings.',
     info:'Listen lets you hear what is being removed. The learned profile is saved with the session. Use it on a mono track. The LV2 bundle keeps its original Usva name for compatibility.',
-    demos:['deusva'], pkg:'Deusva', version:'1.0.0', dwarf:mine+'Deusva/raw/v1.0.0/downloads/Deusva-dwarf.tar.gz',
-    source:mine+'Deusva/raw/v1.0.0/downloads/Deusva-1.0.0-source.zip', release:'v1.0.0'
+    demos:['deusva'], pkg:'Deusva', version:'1.0.0', dwarf:deusvaFiles+'Deusva-dwarf.tar.gz',
+    source:deusvaFiles+'Deusva-1.0.0-source.zip', release:deusvaTag, packages:deusvaFiles, desktopSource:deusvaFiles+'Deusva-desktop-source.zip'
   },{
     id:'zam', name:'ZaMultiCompX2 Extended', type:'Three-band compressor', repo:mine+'ZaMultiCompX2-Extended',
     art:[['zam.png?v=5','MOD Dwarf'],['zam-desktop.png?v=5','Desktop']],
@@ -99,13 +104,13 @@ function card(p) {
   const stats=p.test?'<details><summary>'+svg('down')+'<strong>'+p.test+'</strong> · '+p.machine+'</summary><p>'+p.measurement+' '+link(p.benchmark,'Test details')+'</p></details>':''
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v=5'
+    const path=p.id+'.html?v='+(p.packages?6:5)
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         <div class="type">${p.type}</div><h3>${p.name}</h3>
         <p>${p.text}</p>${stats}
         <p class="try"><strong>${title}</strong>${tip}</p>
-        <div class="demos"><button class="demo" data-demo="${p.id}">${svg('play')}Dry / FX</button>
+        <div class="demos"><button class="demo" data-demo="${p.id}" aria-describedby="listen-safety">${svg('play')}Dry / FX</button>
         <a href="${path}">Open full size ${svg('external')}</a>
         ${p.art?'<button class="demo" data-zoom="'+p.id+'">'+svg('expand')+'Panels</button>':''}</div>
         <div class="actions">${download(p)}<a href="${p.repo}">${svg('github')}Repository</a>${p.origin?link(p.origin,'Original'):''}</div>
@@ -154,8 +159,9 @@ function zoom(p,n=0) {
 const getfile=(url,label)=>'<a class="get" href="'+url+'">'+svg('get')+label+'</a>'
 function files(p) {
   const desktopTag=p.desktopTag||tag
-  const builds=native+'download/'+desktopTag+'/'
+  const builds=p.packages||native+'download/'+desktopTag+'/'
   let html='<h2 id="modal-title">'+p.name+'</h2><p>'+p.info+'</p>'
+  if(p.packages)html+=$('#download-notice').innerHTML
   if (p.recipe) {
     html+='<div class="row"><strong>MOD Builder</strong>'+getfile(p.recipe,'Stereo .mk')+getfile(upstream+'/raw/main/bass-prism.mk','Mono .mk')+'</div><p>These are build recipes. Use the upstream project for installation instructions.</p>'+link(p.repo,'HLG Audio Labs repository')
   } else {
@@ -167,15 +173,17 @@ function files(p) {
       html+='<div class="row'+(active===key?' selected':'')+'"><div><strong>'+formats[key][0]+'</strong><small>'+formats[key][1]+'</small></div>'+choices+'</div>'
     }
     if(p.modDesktop)html+='<div class="row"><div><strong>MOD Desktop</strong><small>Linux x86-64</small></div>'+getfile(p.modDesktop,'LV2')+'</div>'
-    if(p.id==='double-tracker'){
-      html+='<div class="sources">'+link(p.repo+'/releases/tag/'+p.release,'Release 0.2.1')+link(p.source,'Complete source')+link(trackerFiles+'SHA256SUMS','Checksums')+'</div>'
-      return modal('files',html)
-    }
-    const pack=p.pkg&&p.id!=='overglint'
+    const pack=p.pkg&&p.id!=='overglint'&&p.id!=='double-tracker'
     if(p.desktopTag)html+='<div class="sources">'+link(p.repo+'/releases/download/'+p.release+'/SHA256SUMS','MOD checksums')+link(builds+'SHA256SUMS','Desktop checksums')+'</div>'
     if(pack)html+='<p class="fine">Linux editors require glibc 2.38 and GLIBCXX_3.4.32 or newer. Windows uses the '+link('https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170','Visual C++ x64 runtime')+'. Mac builds are ad hoc signed and unnotarized.</p>'
-    html+='<div class="sources">'+link(p.repo+'/releases/tag/'+p.release,'Dwarf release')+link(p.source,'Dwarf source')+
-        (p.pkg?link(pack?native+'tag/'+desktopTag:p.repo+'/releases/tag/'+p.release,'Desktop release')+link(pack?builds+'Desktop-source.zip':over+'source.zip','Desktop source'):'')+'</div>'
+    if(p.packages){
+      html+='<div class="sources">'+link(p.repo+'/releases/tag/'+p.release,'Release '+p.version)+
+        link(p.source,p.desktopSource?'LV2 source':'Complete source')+(p.desktopSource?link(p.desktopSource,'Desktop source'):'')+
+        link(builds+'SHA256SUMS','Checksums')+'</div>'
+    }else{
+      html+='<div class="sources">'+link(p.repo+'/releases/tag/'+p.release,'Dwarf release')+link(p.source,'Dwarf source')+
+        (p.pkg?link(native+'tag/'+desktopTag,'Desktop release')+link(builds+'Desktop-source.zip','Desktop source'):'')+'</div>'
+    }
   }
   modal('files',html)
 }

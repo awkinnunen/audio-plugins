@@ -256,8 +256,7 @@ async function catalog(){
     const detail=doc.querySelector('details')
     if(detail){
       detail.open=true
-      await wait(100)
-      check(doc.documentElement.scrollHeight<=frame.clientHeight+3,'fit details')
+      await until(()=>doc.documentElement.scrollHeight<=frame.clientHeight+3,'fit details '+frame.title)
       detail.open=false
     }
   }
@@ -275,8 +274,28 @@ async function catalog(){
   for(const id of ['deusva','zam','overglint']){
     document.querySelector('[data-zoom="'+id+'"]').click()
     check(dialog.open,'gallery');dialog.close()
-    document.querySelector('[data-files="'+id+'"]').click()
-    check(dialog.open,'download');dialog.close()
+  }
+  check($('#listen-safety').offsetHeight>0,'catalog hearing warning')
+  for(const p of plugins){
+    const own=['deusva','overglint','double-tracker'].includes(p.id)
+    const frame=document.querySelector('#'+p.id+' iframe')
+    if(frame){
+      const warning=frame.contentDocument.querySelector('#hearing')
+      check(!!warning===own,p.id+' hearing warning scope')
+      if(own)check(warning.offsetHeight>0&&frame.contentDocument.querySelector('#play').getAttribute('aria-describedby')===warning.id,p.id+' warning by Play')
+    }
+    document.querySelector('[data-files="'+p.id+'"]').click()
+    check(dialog.open,'download')
+    const notice=dialog.querySelector('.safety')
+    check(!!notice===own,p.id+' notice scope')
+    if(own){
+      check(notice.getBoundingClientRect().bottom<=dialog.querySelector('.get').getBoundingClientRect().top,p.id+' notice precedes downloads')
+      notice.querySelector('summary').click()
+      check(notice.querySelector('details').open&&notice.innerText.includes('Use it at your own risk.'),p.id+' expanded notice')
+      check(dialog.scrollWidth<=dialog.clientWidth+1,p.id+' notice fits')
+      check([...dialog.querySelectorAll('.get')].every(a=>a.href.startsWith(p.packages)),p.id+' release files')
+    }
+    dialog.close()
   }
   measure(document,innerWidth,'catalog')
   return {id:'catalog',width:innerWidth}

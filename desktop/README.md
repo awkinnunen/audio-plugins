@@ -4,6 +4,8 @@ This independent collection brings the MOD panels to native editors. Deusva is m
 
 The adapters and native panels are Copyright © 2026 awkinnunen, distributed under GNU GPL version 3. See [COPYING](COPYING). Original projects, models and third-party libraries keep their original notices and licenses. No warranty. The complete sources for a release include the pinned external inputs identified in [vendor.py](tools/vendor.py).
 
+[Deusva downloads](https://github.com/awkinnunen/Deusva/releases/tag/v1.0.0-docs.1) · [Deusva disclaimer and safety notice](Deusva-DISCLAIMER.txt)
+
 ## ZaMultiCompX2 Extended crossovers
 
 The centre strip spans 20 Hz to 14 kHz. Drag either handle to push the other, hold Shift for fine adjustment or double-click to return to the coloured marker. The defaults remain 160 Hz and 1,400 Hz. The LV2 ports remain 22 and 23.

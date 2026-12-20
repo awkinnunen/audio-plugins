@@ -259,8 +259,9 @@ footer{padding-top:12px}
 </div>
 <div id="fileInfo" role="status">Audio stays in your browser · First 5 min</div>
 
+<div id="hearing" style="color:#c1c9d4;font:13px/1.45 system-ui,sans-serif"><strong style="color:#ffcf86">Protect your hearing.</strong> Start with the volume low.</div>
 <div class="transport">
-  <button id="play" disabled>▶ Play</button>
+  <button id="play" aria-describedby="hearing" disabled>▶ Play</button>
   <input id="pos" type="range" min="0" max="1" step=".001" value="0" aria-label="Playback position">
   <span id="time">0.0 s</span>
 

@@ -2,11 +2,13 @@
 
 [Open the catalog](https://awkinnunen.github.io/audio-plugins/) to compare the sound demos, explore the panels and download the format for your system.
 
+**Double Tracker, Overglint and Deusva** · [Disclaimer and safety notice](desktop/Deusva-DISCLAIMER.txt). Turn down your monitoring volume before playing a demo.
+
 | Project | MOD Dwarf | Desktop |
 | --- | --- | --- |
-| [Double Tracker](https://github.com/awkinnunen/Double-Tracker) | Mono to stereo LV2 · [Interactive demo](https://awkinnunen.github.io/audio-plugins/#double-tracker) | [LV2, VST3 and AU](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1) |
-| [Overglint](https://github.com/awkinnunen/Overglint) | Stereo LV2 | [LV2, VST3, AU and JSFX](https://github.com/awkinnunen/Overglint/releases/tag/v1.2.1) |
-| [Deusva](https://github.com/awkinnunen/Deusva) | Mono LV2 | LV2, VST3 and AU |
+| [Double Tracker](https://github.com/awkinnunen/Double-Tracker) | Mono to stereo LV2 · [Interactive demo](https://awkinnunen.github.io/audio-plugins/#double-tracker) | [LV2, VST3 and AU](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1-docs.1) |
+| [Overglint](https://github.com/awkinnunen/Overglint) | Stereo LV2 | [LV2, VST3, AU and JSFX](https://github.com/awkinnunen/Overglint/releases/tag/v1.2.1-docs.1) |
+| [Deusva](https://github.com/awkinnunen/Deusva) | Mono LV2 | [LV2, VST3 and AU](https://github.com/awkinnunen/Deusva/releases/tag/v1.0.0-docs.1) |
 | [Helm Bass Synth Suite](https://github.com/awkinnunen/Helm-Bass-Synth-Suite) | JT controls Helm over four CV links with ADF and YIN pitch detection | Dwarf only |
 | [Octo Xros](https://github.com/awkinnunen/PunkXros_LSTM/tree/codex/octo-xros) | Mono LV2 | Original and ST editions in LV2, VST3 and AU |
 | [Shimmizita Fast](https://github.com/awkinnunen/Shimmizita-Fast) | Stereo LV2 | LV2, VST3 and AU |

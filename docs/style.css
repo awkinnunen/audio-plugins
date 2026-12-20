@@ -28,7 +28,7 @@ h1{font-size:clamp(48px,5.48vw,79px);letter-spacing:-.069em;line-height:1.02}
 em{font-style:normal;color:var(--mint)}
 .hero p{margin-top:22px;font-size:clamp(16px,1.3vw,19px);color:var(--soft);line-height:1.62;letter-spacing:-.02em}
 .sound{position:relative;display:grid;grid-template-rows:1fr auto;height:clamp(255px,23vw,324px);align-self:center;justify-items:center;min-width:0}
-#wave{width:112%;height:100%;min-height:0;align-self:stretch;display:block;position:absolute;inset:-1% auto 13% -5%;height:84%;pointer-events:none}
+#wave{width:112%;height:100%;min-height:0;align-self:stretch;display:block;position:absolute;inset:-1% auto 13% -5%;height:calc(84% - 28px);pointer-events:none}
 .transport{grid-row:2;align-self:end;width:min(95%,530px);gap:14px;padding:9px 13px 9px 10px;border:1px solid #303540;border-radius:14px;background:#15191fe6;box-shadow:0 12px 30px #0002,inset 0 1px #ffffff04}
 #listen,#mini>button{display:grid;place-items:center;background:var(--mint);border-radius:100%;width:40px;height:40px;flex-shrink:0;color:#09241e}
 #listen:hover,#mini>button:hover,.download:hover{background:#a2ffe0;box-shadow:0 0 20px #78f3ca1f}
@@ -46,6 +46,8 @@ select option{background:#171a22}
 .pair{padding:3px;background:#0b0e13;border:1px solid var(--line);border-radius:9px}
 .pair button{padding:4px 11px;font-size:13px;font-weight:600;min-width:41px;border-radius:6px;color:#aab1bf}
 .pair [aria-pressed=true]{color:var(--mint);background:#19362f}
+#listen-safety{grid-row:3;margin-top:10px;font-size:13px;color:#c1c9d4;text-align:center}
+#listen-safety strong,.safety strong{color:#ffcf86}
 #error{color:#ffb58f;position:absolute;bottom:-24px}
 .section{margin:40px 0 72px}
 .section-head{justify-content:space-between;margin-bottom:24px;gap:12px;flex-wrap:wrap}
@@ -125,6 +127,10 @@ dialog h2{font-size:27px;margin:0 36px 18px 0}
 .tabs [aria-pressed=true],.get{color:var(--mint);background:#19352f}
 .get:hover{color:#132a23;background:var(--mint)}
 .files p{margin-bottom:20px}
+.files .safety{border-left:2px solid #ffcf86;background:#1c1e22;padding:12px 15px;margin-bottom:20px;border-radius:0 10px 10px 0}
+.files .safety p{color:#d0d5df;font-size:14px;line-height:1.5;margin:0}
+.safety details{margin-top:7px}
+.safety summary{font-weight:600;color:var(--mint)}
 .files .fine{font-size:13px;margin:12px 0 0}
 .row{border-top:1px solid var(--line);padding:12px 0;gap:10px}
 .row>*:first-child{margin-right:auto}
@@ -195,7 +201,7 @@ dialog h2{font-size:27px;margin:0 36px 18px 0}
   .copy,.horizontal .copy,#optimized .copy{padding:18px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-@media(max-width:790px){#wave{left:-3%;width:106%;height:80%}}
+@media(max-width:790px){#wave{left:-3%;width:106%;height:calc(80% - 28px)}}
 @media(max-width:360px){.transport{gap:6px;padding:7px}.select,select{max-width:90px}.pair button{padding:5px 6px;min-width:32px}.filters{justify-content:space-between;width:100%}}
 .sound{grid-template-columns:minmax(0,1fr)}
 .transport{min-width:0}

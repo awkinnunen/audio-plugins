@@ -175,6 +175,13 @@ copy={
         'Black and Blue Basses by Karoryfer · CC0 · '+song+' · ZaMultiCompX2 Extended by Damien Zammit and awkinnunen · 1.0.2')
 }
 
+def with_hearing_notice(html):
+    transport='<div class="transport">'
+    assert html.count(transport)==1 and html.count('id="play"')==1
+    warning=('<div id="hearing" style="color:#c1c9d4;font:13px/1.45 system-ui,sans-serif">'
+             '<strong style="color:#ffcf86">Protect your hearing.</strong> Start with the volume low.</div>\n')
+    return html.replace(transport,warning+transport).replace('id="play"','id="play" aria-describedby="hearing"')
+
 def page(name):
     out=work/name
     title,tip,about,credit=copy[name]
@@ -223,6 +230,7 @@ def page(name):
         assert js.count(' * 466;')==1
         fields['EDITOR']=js.replace(' * 466;', ' * rail.clientWidth;')
     html=re.sub('__([A-Z]+)__',lambda m:fields[m[1]],(web/'player.html').read_text())
+    if name in ('deusva','overglint'):html=with_hearing_notice(html)
     assert '{{' not in html and 'fetch(' not in html and '/home/' not in html
     (site/(name+'.html')).write_text(re.sub(r'[ \t]+$', '', html, flags=re.M))
 

@@ -48,6 +48,7 @@ def notices(d):
     (n/'ISC.txt').write_text(headers([m/'juce_core/juce_core.h',m/'juce_core/zip/zlib/zlib.h']),encoding='utf-8')
 def bundle(directory,fmt,product):
     notices(directory)
+    if product=='Deusva':shutil.copy(src/'Deusva-DISCLAIMER.txt',directory/'DISCLAIMER.txt')
     for target,stem,lv2,_,_ in products[product]:
         if fmt=='LV2':p=root/'build/bundles'/(lv2+'.lv2')
         else:p=root/'build/native'/(target+'_artefacts')/'Release'/fmt/(stem+('.component' if fmt=='AU' else '.vst3'))
