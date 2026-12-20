@@ -281,3 +281,98 @@ async function catalog(){
   measure(document,innerWidth,'catalog')
   return {id:'catalog',width:innerWidth}
 }
+
+// A synthetic 301 s, 8 kHz mono WAV. No microphone or external test data.
+function longRecording(){
+  const sr=8000,n=sr*301,bytes=new ArrayBuffer(44+n*2)
+  const view=new DataView(bytes)
+  function tag(k,s){for(let i=0;i<s.length;i++)view.setUint8(k+i,s.charCodeAt(i))}
+  function u32(k,n){view.setUint32(k,n,true)}
+  function u16(k,n){view.setUint16(k,n,true)}
+  tag(0,'RIFF');u32(4,36+n*2);tag(8,'WAVEfmt ');u32(16,16);u16(20,1);u16(22,1)
+  u32(24,sr);u32(28,sr*2);u16(32,2);u16(34,16);tag(36,'data');u32(40,n*2)
+  const samples=new Int16Array(bytes,44)
+  for(let i=0;i<n;i++)samples[i]=5900*Math.sin(i*2*Math.PI*180/sr)
+  return new File([bytes],'Bass <take> & "test".wav',{type:'audio/wav'})
+}
+async function filesTest(){
+  const frames=[...document.querySelectorAll('.tracker iframe')]
+  check([...document.querySelectorAll('article')].slice(0,4).map(n=>n.id).join(',')==='double-tracker,overglint,deusva,zam','demo order')
+  for(const frame of frames)frame.loading='eager'
+  const wav=longRecording()
+  const send=(doc,file)=>{
+    const transfer=new DataTransfer()
+    transfer.items.add(file)
+    const input=doc.querySelector('#audioFile')
+    input.files=transfer.files
+    input.dispatchEvent(new Event('change'))
+  }
+  const done=[]
+  for(const frame of frames){
+    const id=frame.parentElement.id
+    frame.scrollIntoView({behavior:'instant'})
+    await until(()=>frame.contentDocument?.querySelector('#play:enabled'),id+' init')
+    const doc=frame.contentDocument,win=frame.contentWindow,q=s=>doc.querySelector(s)
+    const menu=q('#source'),play=q('#play'),pos=q('#pos'),note=q('#fileInfo')
+    function select(v){menu.value=v;menu.dispatchEvent(new Event('change'))}
+    check(menu.options.length>=5,id+' presets')
+    send(doc,new File(['This is not audio data.'],'broken.wav',{type:'audio/wav'}))
+    await until(()=>note.hasAttribute('data-error'),id+' invalid audio')
+    check(menu.value==='0'&&!play.disabled,id+' previous recording')
+    if(!done.length)send(doc,wav)
+    else select('local')
+    await until(()=>menu.value==='local'&&Number(pos.max)===300,id+' clip '+note.textContent)
+    check(menu.selectedOptions[0].textContent===wav.name,id+' file label')
+    check(note.textContent.includes('5:00'),id+' length message')
+    if(id==='deusva')check(q('#quiet').disabled,id+' no extra gain')
+    play.click()
+    await until(()=>play.textContent.includes('Pause')||note.hasAttribute('data-error'),id+' play')
+    check(!note.hasAttribute('data-error'),id+' '+note.textContent)
+    await until(()=>Number(pos.value)>.05&&win.readLevel?.()>.001,id+' audio '+note.textContent)
+    const peak=win.readLevel()
+    check(Number.isFinite(peak)&&peak<.90,id+' peak '+peak)
+    if(id==='double-tracker'){
+      q('[data-knob="mix"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Home'}))
+      await until(()=>win.readLevel()>.118,'live original signal')
+    }
+    if(id==='deusva'){
+      q('.uv-listen').click()
+      await until(()=>win.readLevel()<.025,'live removed signal')
+      q('.uv-listen').click()
+    }
+    if(id==='zam'){
+      const trim=q('[mod-port-symbol="globalgain"] input')
+      trim.value='0';trim.dispatchEvent(new Event('input'))
+      await until(()=>win.readLevel()<.050,'live trim')
+    }
+    if(id==='overglint'){
+      q('[mod-role="bypass"]').click()
+      await wait(100)
+      check(win.readLevel()>.11,'live bypass')
+    }
+    q('#restore').click()
+    await until(()=>win.readLevel()>.06,'live reset')
+    send(doc,new File(['RIFFxxxxWAVEbad header'],'invalid.wav',{type:'audio/wav'}))
+    await until(()=>note.hasAttribute('data-error'),'reject invalid WAV header')
+    check(menu.value==='local'&&play.textContent.includes('Pause'),'retain working file on failure')
+    pos.value='299.72';pos.dispatchEvent(new Event('input'))
+    await until(()=>play.textContent.includes('Play')&&+pos.value<.1,id+' stop at 5 min')
+    check(!note.textContent.includes('Playback failed'),id+' no playback error')
+    measure(doc,frame.clientWidth,id)
+    done.push([id,peak.toFixed(3)])
+  }
+  const last=frames.at(-1).contentDocument
+  last.querySelector('#forget').click()
+  for(const frame of frames){
+    const doc=frame.contentDocument
+    await until(()=>doc.querySelector('#source').value==='0'&&!doc.querySelector('#play').disabled,'remove file')
+    check(!doc.querySelector('option[value="local"]'),'stale recording')
+  }
+  const sample=last.querySelector('#source')
+  sample.value='overglint';sample.dispatchEvent(new Event('change'))
+  await until(()=>+last.querySelector('#pos').max>8.9,'switch to shared stereo')
+  last.querySelector('#play').click()
+  await until(()=>+last.querySelector('#pos').value>.05&&frames.at(-1).contentWindow.readLevel()>.001,'shared MP3 produces audio')
+  last.querySelector('#play').click()
+  return {id:'upload',width:innerWidth,players:done}
+}

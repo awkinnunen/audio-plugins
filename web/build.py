@@ -154,30 +154,30 @@ constexpr unsigned controlPorts[]={{{indices(ins)}}}, meterPorts[]={{{indices(me
         objs=['effect.o']
     run('clang++',*options,'-isystem',llvm/'include/wasm32-wasi/c++/v1','-std=c++17',
         '-fno-exceptions','-fno-rtti','-mexec-model=reactor',model,web/'host.cpp',*objs,
-        '-Wl,--export=input,--export=controls,--export=render,--strip-all','-nodefaultlibs','-lc',
+        '-Wl,--export=input,--export=controls,--export=render,--export=liveInput,--export=livePorts,--export=liveStart,--export=liveRun,--strip-all','-nodefaultlibs','-lc',
         llvm/'lib/clang/22/lib/wasi/libclang_rt.builtins-wasm32.a','-o','dsp.wasm')
     run('c++','-std=c++17','-I.','-O2',model,'-DREFERENCE',web/'host.cpp','-ldl','-o','reference')
     print(name,len(ins),'controls,',len(meters),'meters,',(out/'dsp.wasm').stat().st_size,'bytes',flush=True)
 
 song='<a href="https://freemusicarchive.org/music/Josh_Woodward/Breadcrumbs/JoshWoodward-Breadcrumbs-01-Swansong/" target="_blank" rel="noopener">Swansong by Josh Woodward</a>, edited excerpt · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>'
 copy={
-    'overglint':('Overglint','Swansong · 9 s',
+    'overglint':('Overglint',
         'Drag the dials vertically. Try Pre, Parallel and Post with Presence and Air on. Click Active to hear the original.',
         'The opening settings come from the Swansong comparison. The sliders set band offsets from each master threshold. The two meters per band show what Upward Comp and Dyno add.',
         song+' · Overglint 1.2.1'),
-    'deusva':('Deusva','Bass & pause · 11.5 s',
-        'Play the riff or loop the quiet ending. Click Active for bypass. Listen isolates the removed sound. Learn uses a separate two-second pause from this take. Reset restores the board profile.',
-        'The Dwarf profile starts at −68.33 dBFS. The recording is a mono sum of a stereo pedalboard return with Deusva bypassed. Other effects are audible. Match input applies −18 dB before processing and compensates after it. Turn it off to try the recorded level. The extra 32 dB applies only to the short pause. Learning is local to this page.',
+    'deusva':('Deusva',
+        'Play the riff or loop the quiet ending. Click Active for bypass. Listen isolates the removed sound. Learn uses a recorded pause on the default bass loop. With other sources, press Learn during two quiet seconds of playback. Reset restores the board profile.',
+        'The Dwarf profile starts at −68.33 dBFS. The recording is a mono sum of a stereo pedalboard return with Deusva bypassed. Other effects are audible. Match input applies −18 dB before processing and compensates after it. Turn it off to try the recorded level. The extra 32 dB applies only to the original short pause. Learning is local to this page.',
         'Original bass performance · Deusva 1.0.0'),
-    'zam':('ZaMultiCompX2 Extended','<select id="source" aria-label="Demo recording"><option value="0">Bass · Mono</option><option value="1">Swansong · Stereo</option></select>',
+    'zam':('ZaMultiCompX2 Extended',
         'Solo a band and drag the red or blue crossover. Hold Shift to fine-tune. Double-click a handle to return it to its triangle.',
         'Both handles cover 20 Hz to 14 kHz on a logarithmic scale. Moving one into the other pushes it along. Red splits Low and Mid at 160 Hz by default. Blue splits Mid and High at 1,400 Hz. The bass loop sends the same signal to both inputs. Swansong has independent left and right channels. Bass Mono sums only the low band. Mono checks the entire output.',
-        'Black and Blue Basses by Karoryfer · CC0 · '+song+' · ZaMultiCompX2 Extended by Damien Zammit and awkinnunen · Crossover preview')
+        'Black and Blue Basses by Karoryfer · CC0 · '+song+' · ZaMultiCompX2 Extended by Damien Zammit and awkinnunen · 1.0.2')
 }
 
 def page(name):
     out=work/name
-    title,track,tip,about,credit=copy[name]
+    title,tip,about,credit=copy[name]
     folder='lv2/modgui/' if name=='deusva' else 'modgui/'
     names=('icon-zamulticompx2.html','stylesheet-zamulticompx2.css','dynamics.js') if name=='zam' else ('icon.html','style.css','editor.js')
     panel,css,js=[source(name,folder+file).replace('{{{cns}}}','-web') for file in names]
@@ -208,12 +208,14 @@ def page(name):
         extra="""<div id="profile">Dwarf profile · Saved with the pedalboard</div>
 <div class="monitor"><button id="match" aria-pressed="true" title="Reduce the input by 18 dB and restore the listening level after processing">Match input −18 dB</button>
 <button id="quiet" aria-pressed="false" title="Loop just the pause with 32 dB of listening gain">Noise loop +32 dB</button></div>"""
-    fields=dict(NAME=title,TRACK=track,TIP=tip,ABOUT=about,CREDIT=credit,ID=name,EXTRA=extra,MONO=mono,
+    fields=dict(NAME=title,TIP=tip,ABOUT=about,CREDIT=credit,ID=name,EXTRA=extra,MONO=mono,
                 PANEL=panel,MODCSS=css,EDITOR=js,CONFIG=(out/'config.json').read_text(),
                 MATERIAL=json.dumps(material(name),separators=(',',':')),
                 WASM=base64.b64encode((out/'dsp.wasm').read_bytes()).decode(),
                 PLAYER=(web/'player.js').read_text(),WORKER=(web/'worker.js').read_text(),
-                CSS=(web/'player.css').read_text())
+                CSS=(web/'player.css').read_text()+'\n'+(web/'source.css').read_text(),
+                PICKER=(web/'source.html').read_text(),SOURCE=(web/'source.js').read_text(),
+                LIVE=(web/'live-worklet.js').read_text())
     if name=='zam':
         fields['CSS']+='\n'+(web/'zam.css').read_text()
         fields['PLAYER']+='\n'+(web/'zam.js').read_text()

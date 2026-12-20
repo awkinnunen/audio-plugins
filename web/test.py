@@ -36,7 +36,14 @@ class Handler(SimpleHTTPRequestHandler):
             super(...args)
             const real=this.destination,mute=this.createGain()
             mute.gain.value=0;mute.connect(real)
-            Object.defineProperty(this,'destination',{value:mute})
+            const analyser=this.createAnalyser()
+            analyser.connect(mute)
+            window.readLevel=()=>{
+              const x=new Float32Array(analyser.fftSize)
+              analyser.getFloatTimeDomainData(x)
+              return Math.max(...x.map(Math.abs))
+            }
+            Object.defineProperty(this,'destination',{value:analyser})
           }
         }
         </script>"""
@@ -47,7 +54,7 @@ class Handler(SimpleHTTPRequestHandler):
             window.addEventListener('error',e=>report({error:e.message+' line '+e.lineno}))
             window.addEventListener('unhandledrejection',e=>report({error:String(e.reason)}))
             </script>"""
-            run='catalog' if name=='index' else 'player'
+            run=('filesTest' if os.getenv('AUDIO_TEST') else 'catalog') if name=='index' else 'player'
             test='<script>const allowScaledReadback='+json.dumps('brave' in os.environ.get('BROWSER',''))+'; const expected='+json.dumps(hashes)+';\n'+tests+"""
             addEventListener('load',()=>"""+run+"""().then(report).catch(e=>report({error:e.message+' '+e.stack.slice(0,250)})))
             </script>"""
@@ -78,7 +85,7 @@ user_pref("network.connectivity-service.enabled",false);
                  '--user-data-dir='+prof,'--window-size='+str(w)+',1100']
         p=subprocess.Popen([*cmd,url],stdout=log,stderr=log)
         try:
-            result=results.get(timeout=32)
+            result=results.get(timeout=70 if os.getenv('AUDIO_TEST') else 32)
             print(browser,case,w,result,flush=True)
             return 'error' not in result
         finally:

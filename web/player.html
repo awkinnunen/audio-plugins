@@ -11,7 +11,7 @@ __CSS__
 </head>
 <body class="__ID__">
 <main>
-<div class="cap"><span class="live"><i></i> Interactive demo</span>__TRACK__</div>
+__PICKER__
 <div class="transport">
   <button id="play" disabled>▶ Play</button>
   <input id="pos" type="range" min="0" max="1" step=".001" value="0" aria-label="Playback position">
@@ -24,10 +24,11 @@ __CSS__
 __EXTRA__
 <div id="notice" role="status" hidden></div>
 <footer>__TIP__</footer>
-<details class="credits"><summary>About this demo</summary><p>__ABOUT__</p><p>Processing runs locally at 48 kHz. Each edit renders the loop again and crossfades at the current position. Playback gain is reduced if the signal would overload.</p><p>__CREDIT__ · <a href="credits.html" target="_blank" rel="noopener">Credits and licenses</a></p></details>
+<details class="credits"><summary>About this demo</summary><p>__ABOUT__</p><p>Processing runs locally at 48 kHz. The built-in loop rerenders when you adjust a control. Other audio streams through the same effect as you listen. Upload reads a local file in your browser and plays up to five minutes. Use × to remove it from all demos. Playback gain is reduced if the signal would overload.</p><p>__CREDIT__ · <a href="credits.html" target="_blank" rel="noopener">Credits and licenses</a></p></details>
 </main>
 <script id="material" type="application/json">__MATERIAL__</script>
 <script id="dsp" type="application/octet-stream">__WASM__</script>
+<script id="liveWorklet" type="text/plain">__LIVE__</script>
 <script id="worker" type="text/plain">
 __WORKER__
 </script>
@@ -35,6 +36,7 @@ __WORKER__
 'use strict'
 const cfg=__CONFIG__
 const editor=(__EDITOR__)
+__SOURCE__
 __PLAYER__
 </script>
 </body></html>

@@ -9,7 +9,7 @@ const pressed=(button,v)=>button.setAttribute('aria-pressed',String(!!v))
 let values={...defaults},bypass=false,mono=false,track=0,matched=true,noiseOnly=false
 let clip=null,loop=null,context,session=null,cursor=0,fold,animation
 let loading=false,pending=false,scheduled=false,worker,learnGain=0,calibration=null,requestId=0
-let generation=0
+let generation=0, audition=null
 const surface=$('#surface')
 const icon={find(selector){
   const found=Array.from(surface.querySelectorAll(selector))
@@ -36,7 +36,8 @@ const power=$('[mod-role="bypass"]')
 power.onclick=()=>{
   bypass=!bypass
   setPower()
-  if(clip)makeLoop()
+  if(audition?.active)audition.update()
+  else if(clip)makeLoop()
 }
 function setPower(){
   if(isNoise){
@@ -113,6 +114,7 @@ if(isNoise){
   }
 }
 function learn(){
+  if(audition?.active){audition.learn();return}
   if(calibration||bypass||!clip)return
   requestId++
   calibration={start:performance.now()}
@@ -153,6 +155,7 @@ function fail(error){
   loading=false
 }
 function refresh(){
+  if(audition?.active){audition.update();return}
   pending=true
   if(!scheduled){
     scheduled=true
@@ -247,6 +250,7 @@ function retire(){
   session=null
 }
 function stop(){
+  audition?.pause()
   generation++
   cursor=position()
   retire()
@@ -297,11 +301,7 @@ if(!isNoise)$('#mono').onclick=()=>{
   mono=!mono
   pressed($('#mono'),mono)
   if(fold)fold.channelCount=mono?1:2
-}
-if(isZam)$('#source').onchange=e=>{
-  track=+e.target.value
-  requestId++
-  refresh()
+  if(audition.active)audition.update()
 }
 $('#restore').onclick=()=>{
   requestId++
@@ -322,7 +322,11 @@ $('#restore').onclick=()=>{
   for(const {symbol,value} of controls())update(symbol,value)
   if(isZam)surface.querySelectorAll('[mod-role="input-control-port"]').forEach(el=>el.sync())
   setPower()
-  refresh()
+  if(audition.active){
+    if(isNoise)initialMeters.forEach(m=>update(m.symbol,m.value))
+    audition.update(true)
+  }
+  else refresh()
 }
 window.stopDemo=stop
 window.addEventListener('pagehide',stop)
@@ -338,3 +342,53 @@ try{
   setPower()
   refresh()
 }catch(e){fail(e.message)}
+
+function resetInput(){
+  requestId++
+  pending=false
+  surface.setAttribute('aria-busy','false')
+  if(!isNoise)return
+  calibration=null
+  learnGain=0
+  surface.inert=false
+  noiseOnly=false
+  $('#match').disabled=false
+  pressed($('#quiet'),false)
+  $('#profile').textContent='Dwarf profile · Saved with the pedalboard'
+  initialMeters.forEach(m=>update(m.symbol,m.value))
+  setPower()
+}
+audition=installSources({
+  id,play,pos,time,keys:ports.map(p=>p.key),meters,stop,
+  settings:()=>({values,bypass,mono,gain:inputGain()}),
+  live(){
+    resetInput()
+    $('#notice').hidden=true
+    if(isNoise){
+      $('#quiet').disabled=true
+      $('.uv-learn').title='Learn two seconds of background noise from playback'
+    }
+  },
+  stock(key){
+    resetInput()
+    if(isNoise){
+      $('#quiet').disabled=false
+      $('.uv-learn').title='Learn two seconds of background noise from this take'
+    }
+    cursor=0
+    track=key
+    play.disabled=true
+    refresh()
+  },
+  meter(readings){
+    for(let i=0;i<meters.length;i++)update(meters[i],readings[i])
+    if(isNoise){
+      const mode=readings[meters.indexOf('status')]
+      if(mode===1)$('#profile').textContent='Learning from playback…'
+      else if($('#profile').textContent.startsWith('Learning')){
+        $('#profile').textContent=mode===2?'Profile from this recording · Reset restores the Dwarf profile':'Could not learn this section. Try a quieter part.'
+        $('#fileInfo').textContent='Audio stays in your browser · First 5 min'
+      }
+    }
+  }
+})

@@ -5,19 +5,19 @@ const git = 'https://github.com/'
 const mine = git+'awkinnunen/'
 const native = mine+'audio-plugins/releases/'
 const tag = 'desktop-2026-12-18'
-const builds = native+'download/'+tag+'/'
+const zamFiles=mine+'ZaMultiCompX2-Extended/releases/download/v1.0.2/ZaMultiCompX2-Extended-1.0.2-'
 const over = mine+'Overglint/releases/download/v1.2.1/Overglint-1.2.1-'
 const helm = mine+'Helm-Bass-Synth-Suite/raw/01c11dede3cd5e0444f81faf361e705f80206886/downloads/'
 const upstream = git+'danimourinho/bass-prism'
 const link = (url,text) => '<a href="'+url+'">'+text+' '+svg('external')+'</a>'
-const trackerFiles=mine+'Double-Tracker/releases/download/v0.2.0/'
+const trackerFiles=mine+'Double-Tracker/releases/download/v0.2.1/'
 const plugins = [
   {
     id:'double-tracker', name:'Double Tracker', type:'Bass & guitar doubler', repo:mine+'Double-Tracker',
     text:'Turn one performance into two. A second voice follows your attack with small changes in timing, pitch and touch. Keep the low notes centred and let the upper strings spread out.',
-    info:'Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
-    demos:['double-tracker'], pkg:'DoubleTracker', version:'0.2.0', dwarf:trackerFiles+'DoubleTracker-0.2-dwarf.tar.gz',
-    source:trackerFiles+'DoubleTracker-0.2.0-source.zip', release:'v0.2.0'
+    info:'Version 0.2.1 displays Mix as original:double. Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
+    demos:['double-tracker'], pkg:'DoubleTracker', version:'0.2.1', dwarf:trackerFiles+'DoubleTracker-0.2.1-dwarf.tar.gz',
+    source:trackerFiles+'DoubleTracker-0.2.1-source.zip', release:'v0.2.1'
   },
   {
     id:'overglint', name:'Overglint', type:'Stereo enhancer', repo:mine+'Overglint',
@@ -33,6 +33,17 @@ const plugins = [
     info:'Listen lets you hear what is being removed. The learned profile is saved with the session. Use it on a mono track. The LV2 bundle keeps its original Usva name for compatibility.',
     demos:['deusva'], pkg:'Deusva', version:'1.0.0', dwarf:mine+'Deusva/raw/v1.0.0/downloads/Deusva-dwarf.tar.gz',
     source:mine+'Deusva/raw/v1.0.0/downloads/Deusva-1.0.0-source.zip', release:'v1.0.0'
+  },{
+    id:'zam', name:'ZaMultiCompX2 Extended', type:'Three-band compressor', repo:mine+'ZaMultiCompX2-Extended',
+    art:[['zam.png?v=5','MOD Dwarf'],['zam-desktop.png?v=5','Desktop']],
+    text:'A new panel for Damien Zammit’s stereo compressor puts all three bands, live transfer curves and gain reduction in one view. Switch detectors or sum the bass to mono.',
+    test:'30–48% less CPU time', machine:'Desktop benchmark',
+    measurement:'In the original optimization test at 48 kHz and 128 frames per block, processing 256,000 frames took 82 → 57 ms in Average and 84 → 44 ms in Max. This measures the DSP change on desktop. Dwarf results and Dual Mono load can differ.',
+    benchmark:git+'zamaudio/zam-plugins/pull/113', origin:git+'zamaudio/zam-plugins/tree/master/plugins/ZaMultiCompX2',
+    info:'Version 1.0.2 includes the red and blue crossover handles on every platform. Use Low crossover and High crossover for new automation. The legacy lanes preserve previous VST3 and AU projects.',
+    demos:['zam'], pkg:'ZaMultiCompX2-Extended', version:'1.0.2', desktopTag:'zam-1.0.2',
+    dwarf:zamFiles+'Dwarf.tar.gz', modDesktop:zamFiles+'MOD-Desktop-Linux-x86_64.tar.gz',
+    source:zamFiles+'source.tar.gz', release:'v1.0.2'
   },{
     id:'helm', name:'Helm Bass Synth Suite', type:'Bass-to-CV tracker + synth', repo:mine+'Helm-Bass-Synth-Suite',
     art:[['helm.jpg','Helm Synth for bass'],['jt.png','JTBAssMIDI CV']],
@@ -50,17 +61,6 @@ const plugins = [
     info:'Listen for the upper notes of the bass arpeggio ringing into the next chord. Pitch Shift is set to +5 semitones, with a longer decay for the highs. Fast keeps all twelve controls and double-precision delay lines. Its own identifier lets it run alongside the original.',
     demos:['fast'], pkg:'ShimmizitaFast', version:'Fast', dwarf:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-18/ShimmizitaFast-Dwarf.tar.gz',
     source:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-18/ShimmizitaFast-source.zip', release:'dwarf-fast-2026-12-18'
-  },{
-    id:'zam', name:'ZaMultiCompX2 Extended', type:'Three-band compressor', repo:mine+'ZaMultiCompX2-Extended',
-    section:'optimized', art:[['zam.png','MOD Dwarf'],['zam-desktop.png','Desktop']],
-    text:'A new panel for Damien Zammit’s stereo compressor puts all three bands, live transfer curves and gain reduction in one view. Switch detectors or sum the bass to mono.',
-    test:'30–48% less CPU time', machine:'Desktop benchmark',
-    measurement:'In the original optimization test at 48 kHz and 128 frames per block, processing 256,000 frames took 82 → 57 ms in Average and 84 → 44 ms in Max. This measures the DSP change on desktop. Dwarf results and Dual Mono load can differ.',
-    benchmark:git+'zamaudio/zam-plugins/pull/113', origin:git+'zamaudio/zam-plugins/tree/master/plugins/ZaMultiCompX2',
-    info:'Shared detector calculations and fewer meter conversions reduce CPU work. Choose Classic, Linked or Dual Mono. Solo each band to hear the crossover settings.',
-    demos:['zam'], pkg:'ZaMultiCompX2-Extended', version:'1.0.0',
-    dwarf:mine+'ZaMultiCompX2-Extended/releases/download/v1.0.0/ZaMultiCompX2-Extended-1.0.0-Dwarf.tar.gz',
-    source:mine+'ZaMultiCompX2-Extended/releases/download/v1.0.0/ZaMultiCompX2-Extended-1.0.0-source.tar.gz', release:'v1.0.0'
   },{
     id:'prism', name:'Bass Prism Stereo', type:'Three-band bass preamp', repo:upstream, section:'recommended',
     art:[['prism.png','Bass Prism Stereo by HLG Audio Labs']],
@@ -93,13 +93,13 @@ const interactive={
   'double-tracker':['Try Bright Pick','Adjust Timing, then hold Mono Check. At 55:45, Mix gives you 55% original and 45% double.',690],
   overglint:['Try Swansong','Move Dyno from Post to Pre and listen to the guitar attack. Follow the green and amber meters to see which bands change.',845],
   deusva:['Try a recorded bass','The Dwarf noise profile is ready. Loop the pause and use the footswitch to compare. Learn uses a quiet part of the same recording.',690],
-  zam:['Try the crossover preview','Solo a band, then drag the red or blue handle. The triangles mark 160 Hz and 1,400 Hz. The downloads still have the original crossover controls.',740]
+  zam:['Try the crossover strip','Solo a band, then drag the red or blue handle. The triangles mark 160 Hz and 1,400 Hz. Double-click either handle to reset it.',740]
 }
 function card(p) {
   const stats=p.test?'<details><summary>'+svg('down')+'<strong>'+p.test+'</strong> · '+p.machine+'</summary><p>'+p.measurement+' '+link(p.benchmark,'Test details')+'</p></details>':''
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v=4'
+    const path=p.id+'.html?v=5'
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         <div class="type">${p.type}</div><h3>${p.name}</h3>
@@ -153,6 +153,8 @@ function zoom(p,n=0) {
 }
 const getfile=(url,label)=>'<a class="get" href="'+url+'">'+svg('get')+label+'</a>'
 function files(p) {
+  const desktopTag=p.desktopTag||tag
+  const builds=native+'download/'+desktopTag+'/'
   let html='<h2 id="modal-title">'+p.name+'</h2><p>'+p.info+'</p>'
   if (p.recipe) {
     html+='<div class="row"><strong>MOD Builder</strong>'+getfile(p.recipe,'Stereo .mk')+getfile(upstream+'/raw/main/bass-prism.mk','Mono .mk')+'</div><p>These are build recipes. Use the upstream project for installation instructions.</p>'+link(p.repo,'HLG Audio Labs repository')
@@ -161,17 +163,19 @@ function files(p) {
       let choices=''
       if(key==='dwarf')choices=getfile(p.dwarf,p.id==='helm'?'Suite ZIP':'LV2')
       else if(key==='jsfx')choices=getfile(over+'JSFX.zip','JSFX')
-      else for(const [fmt,suffix,old] of desktop[key]) choices+=getfile(p.id==='double-tracker'?trackerFiles+'DoubleTracker-0.2.0-'+suffix+'.zip':p.id==='overglint'?over+old:builds+p.pkg+'-'+suffix+'.zip',fmt)
+      else for(const [fmt,suffix,old] of desktop[key]) choices+=getfile(p.id==='double-tracker'?trackerFiles+'DoubleTracker-0.2.1-'+suffix+'.zip':p.id==='overglint'?over+old:builds+p.pkg+'-'+suffix+'.zip',fmt)
       html+='<div class="row'+(active===key?' selected':'')+'"><div><strong>'+formats[key][0]+'</strong><small>'+formats[key][1]+'</small></div>'+choices+'</div>'
     }
+    if(p.modDesktop)html+='<div class="row"><div><strong>MOD Desktop</strong><small>Linux x86-64</small></div>'+getfile(p.modDesktop,'LV2')+'</div>'
     if(p.id==='double-tracker'){
-      html+='<div class="sources">'+link(p.repo+'/releases/tag/'+p.release,'Release 0.2.0')+link(p.source,'Complete source')+link(trackerFiles+'SHA256SUMS','Checksums')+'</div>'
+      html+='<div class="sources">'+link(p.repo+'/releases/tag/'+p.release,'Release 0.2.1')+link(p.source,'Complete source')+link(trackerFiles+'SHA256SUMS','Checksums')+'</div>'
       return modal('files',html)
     }
     const pack=p.pkg&&p.id!=='overglint'
+    if(p.desktopTag)html+='<div class="sources">'+link(p.repo+'/releases/download/'+p.release+'/SHA256SUMS','MOD checksums')+link(builds+'SHA256SUMS','Desktop checksums')+'</div>'
     if(pack)html+='<p class="fine">Linux editors require glibc 2.38 and GLIBCXX_3.4.32 or newer. Windows uses the '+link('https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170','Visual C++ x64 runtime')+'. Mac builds are ad hoc signed and unnotarized.</p>'
     html+='<div class="sources">'+link(p.repo+'/releases/tag/'+p.release,'Dwarf release')+link(p.source,'Dwarf source')+
-        (p.pkg?link(pack?native+'tag/'+tag:p.repo+'/releases/tag/'+p.release,'Desktop release')+link(pack?builds+'Desktop-source.zip':over+'source.zip','Desktop source'):'')+'</div>'
+        (p.pkg?link(pack?native+'tag/'+desktopTag:p.repo+'/releases/tag/'+p.release,'Desktop release')+link(pack?builds+'Desktop-source.zip':over+'source.zip','Desktop source'):'')+'</div>'
   }
   modal('files',html)
 }

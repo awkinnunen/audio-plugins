@@ -7,15 +7,10 @@ main{width:calc(100% - 24px);max-width:884px;margin:12px auto}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
 button,input,select,[role=button]{cursor:pointer}
 a{color:var(--mint)}
-.cap,.live,.transport,.monitor{display:flex;align-items:center;gap:10px}
-.cap{justify-content:space-between;font-size:13px;font-weight:600;min-height:28px;gap:6px;flex-wrap:wrap}
-.live{color:var(--mint);gap:7px}
-.live i{display:block;width:7px;height:7px;border-radius:50%;background:#697485}
-.playing .live i{background:var(--mint);box-shadow:0 0 8px #78f3ca77}
-.cap select,.transport button,.monitor button{border:1px solid #464d59;background:#171c24;color:var(--ink);font:600 13px/1.2 system-ui,sans-serif;padding:9px 13px;border-radius:9px;white-space:nowrap;min-height:37px}
-.cap select{min-height:30px;font-size:13px;padding:4px 8px}
+.transport,.monitor{display:flex;align-items:center;gap:10px}
+.transport button,.monitor button{border:1px solid #464d59;background:#171c24;color:var(--ink);font:600 13px/1.2 system-ui,sans-serif;padding:9px 13px;border-radius:9px;white-space:nowrap;min-height:37px}
 .transport{margin:8px 0 14px;padding:10px;border-radius:13px;background:#14181f}
-.transport button:hover,.monitor button:hover,.cap select:hover{border-color:var(--mint)}
+.transport button:hover,.monitor button:hover{border-color:var(--mint)}
 .transport button[aria-pressed=true],.monitor button[aria-pressed=true]{color:var(--mint);background:#173932;border-color:#416f64}
 #play{background:var(--mint);color:#08241b;border:0;min-width:80px}
 button:disabled,input:disabled{opacity:.55;cursor:default}
@@ -149,7 +144,6 @@ footer{padding-top:12px}
   .za-multi-web header strong{font-size:16px}
 }
 @media(max-width:390px){
-  .cap,.cap select{font-size:12px}
   .transport #time{font-size:11px}
   .og-matrix .lane>div{padding:0 5px}
   .og-matrix .band .freq{display:block}

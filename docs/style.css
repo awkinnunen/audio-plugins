@@ -203,7 +203,7 @@ dialog h2{font-size:27px;margin:0 36px 18px 0}
 .fine a{color:var(--mint)}
 
 /* Inline players share a full-width row with their plug-in description. */
-.tracker{grid-column:1/-1;display:grid;grid-template-columns:minmax(320px, .86fr) minmax(0,1.42fr);align-items:center;scroll-margin-top:24px}
+.tracker{grid-column:1/-1;display:grid;grid-template-columns:38% 62%;align-items:center;scroll-margin-top:24px}
 .tracker .copy{padding:clamp(24px,3vw,48px);min-width:0}
 .tracker h3{font-size:clamp(28px,3.2vw,45px);line-height:1.08;letter-spacing:-.04em}
 .tracker .try{margin:18px 0 0}
@@ -225,15 +225,14 @@ dialog h2{font-size:27px;margin:0 36px 18px 0}
 #zam h3{font-size:clamp(24px,2.4vw,36px)}
 #optimized #fast .stage{height:100%}
 @media(min-width:891px){
-  #deusva.tracker{grid-template-columns:1fr minmax(468px,1fr)}
-  #helm.horizontal,#fast.horizontal{grid-template-columns:1fr 1fr}
+  #helm.horizontal,#fast.horizontal,#prism.horizontal{grid-template-columns:38% 62%}
 }
 @media(max-width:890px){
-  #helm.horizontal,#fast.horizontal{grid-template-columns:100%}
+  #helm.horizontal,#fast.horizontal,#prism.horizontal{grid-template-columns:100%}
   #helm.horizontal .stage,#optimized #fast .stage{height:min(58vw,350px);min-height:0;border-bottom:1px solid var(--line);border-right:0}
 }
 
-@media(min-width:891px) and (max-width:1180px){
-  #overglint.tracker,#zam.tracker{grid-template-columns:100%}
-  #overglint.tracker .copy,#zam.tracker .copy{padding-bottom:22px}
+#optimized .intro a{color:var(--mint)}
+@media(min-width:891px) and (max-width:1100px){
+  .tracker .copy{padding:21px}
 }

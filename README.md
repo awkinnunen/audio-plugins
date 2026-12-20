@@ -4,13 +4,13 @@
 
 | Project | MOD Dwarf | Desktop |
 | --- | --- | --- |
-| [Double Tracker](https://github.com/awkinnunen/Double-Tracker) | Mono to stereo LV2 · [Interactive demo](https://awkinnunen.github.io/audio-plugins/#double-tracker) | [LV2, VST3 and AU](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.0) |
+| [Double Tracker](https://github.com/awkinnunen/Double-Tracker) | Mono to stereo LV2 · [Interactive demo](https://awkinnunen.github.io/audio-plugins/#double-tracker) | [LV2, VST3 and AU](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1) |
 | [Overglint](https://github.com/awkinnunen/Overglint) | Stereo LV2 | [LV2, VST3, AU and JSFX](https://github.com/awkinnunen/Overglint/releases/tag/v1.2.1) |
 | [Deusva](https://github.com/awkinnunen/Deusva) | Mono LV2 | LV2, VST3 and AU |
 | [Helm Bass Synth Suite](https://github.com/awkinnunen/Helm-Bass-Synth-Suite) | JT controls Helm over four CV links with ADF and YIN pitch detection | Dwarf only |
 | [Octo Xros](https://github.com/awkinnunen/PunkXros_LSTM/tree/codex/octo-xros) | Mono LV2 | Original and ST editions in LV2, VST3 and AU |
 | [Shimmizita Fast](https://github.com/awkinnunen/Shimmizita-Fast) | Stereo LV2 | LV2, VST3 and AU |
-| [ZaMultiCompX2 Extended](https://github.com/awkinnunen/ZaMultiCompX2-Extended) | Stereo LV2 | LV2, VST3 and AU |
+| [ZaMultiCompX2 Extended](https://github.com/awkinnunen/ZaMultiCompX2-Extended) | [Stereo LV2](https://github.com/awkinnunen/ZaMultiCompX2-Extended/releases/tag/v1.0.2) | [LV2, VST3 and AU](https://github.com/awkinnunen/audio-plugins/releases/tag/zam-1.0.2) |
 
 The [desktop collection](https://github.com/awkinnunen/audio-plugins/releases) includes Linux x86-64 LV2 and VST3, Windows x64 VST3, and universal macOS VST3 and AU. See the [build instructions](desktop/README.md) and [third-party notices](desktop/NOTICES.md). Use Desktop-source.zip for the full source including the pinned dependencies.
 

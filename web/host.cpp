@@ -143,3 +143,7 @@ int main(int argc,char** argv){
     return fwrite(output,sizeof output,1,stdout)==1?0:6;
 }
 #endif
+
+#ifndef REFERENCE
+#include "stream.hpp"
+#endif

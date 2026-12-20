@@ -1,0 +1,11 @@
+<div class="sample-bar">
+  <span class="sample-label"><i></i> Interactive demo</span>
+  <div class="sample-controls">
+    <select id="source" aria-label="Test recording"></select>
+    <input id="audioFile" type="file" accept=".wav,.mp3,.flac,.ogg,.opus,.m4a,.aac,.aif,.aiff" hidden>
+    <button id="upload" type="button" title="Choose local audio · First 5 minutes only" aria-describedby="fileInfo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Upload</button>
+    <button id="forget" type="button" aria-label="Remove local audio from all demos" title="Remove local audio from all demos" hidden>×</button>
+  </div>
+</div>
+<div id="fileInfo" role="status">Audio stays in your browser · First 5 min</div>
