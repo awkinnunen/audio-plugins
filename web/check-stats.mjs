@@ -13,6 +13,8 @@ function open({url=home,referrer='',navigator={},frame=false,visibilityState='vi
   const fetch=(path,options)=>{
     const url=new URL(path)
     assert.equal(url.origin+url.pathname,'https://awkinnunen.goatcounter.com/count')
+    assert.equal(options.mode,'cors')
+    assert.equal(options.redirect,'error')
     assert.equal(options.credentials,'omit')
     assert.equal(options.referrerPolicy,'origin')
     assert.equal(options.keepalive,true)

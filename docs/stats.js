@@ -38,8 +38,9 @@
     params.set('p',path)
     params.set('t',title)
     if(path!==catalog)params.set('e','1')
+    // GoatCounter allows CORS. Browsers reject no-cors with redirect: 'error'.
     fetch(endpoint+'?'+params,{
-      mode:'no-cors',credentials:'omit',cache:'no-store',keepalive:true,
+      mode:'cors',credentials:'omit',cache:'no-store',keepalive:true,
       referrerPolicy:'origin',redirect:'error'
     }).catch(()=>{}) // A blocked counter must never interrupt audio or downloads.
   }
