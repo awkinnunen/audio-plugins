@@ -2,13 +2,19 @@
 
 [Overglint](https://awkinnunen.github.io/audio-plugins/#overglint) · [ZaMultiCompX2 Extended](https://awkinnunen.github.io/audio-plugins/#zam) · [Deusva](https://awkinnunen.github.io/audio-plugins/#deusva) · [Double Tracker](https://awkinnunen.github.io/audio-plugins/#double-tracker) · [Shimmizita Fast](https://awkinnunen.github.io/audio-plugins/#fast)
 
-Choose a recording above any of the five panels. **Upload** makes one local file available in all five menus on the catalog page. Choose its name in another menu to compare effects. A new file replaces the previous one. Click **×** to remove it everywhere. Closing or reloading the page discards the selection. Nothing is sent to a server or saved to browser storage. The standalone HTML files can also open local audio. The shared MP3 library is available when served over HTTP or HTTPS.
+Choose a recording above any of the five panels. **Upload** makes one local file available in all five menus on the catalog page. Choose its name in another menu to compare effects. A new file replaces the previous one. Click **×** to remove it everywhere. Closing or reloading the page discards the selection. The recording and file name stay in memory in your browser. The standalone HTML files can also open local audio. The shared MP3 library is available when served over HTTP or HTTPS.
 
 Playback starts with **Play**. The first five minutes of a longer file are available immediately after the browser reads its metadata. Seeking is confined to this section. The source file stays intact. The browser decodes WAV, MP3, FLAC, Ogg, Opus, M4A, AAC and AIFF according to platform support. For best compatibility try PCM WAV. Stereo players retain both channels. Double Tracker and Deusva use the average of the two channels.
 
 Each page embeds its original 48 kHz loop, panel and WebAssembly module. The original loop runs in a Web Worker with crossfades at the current position. Local files and other recordings use a media element and a 48 kHz AudioWorklet. The processor keeps its state between blocks and bounds the copy into each channel to 1,024 samples. The file picker checks the extension and container signature before the browser reads metadata. Media parsing is delegated to the browser. The worklet accepts decoded PCM only, checks finite values and limits output peaks. The worklet and the media element both enforce the five-minute limit.
 
 Only one player runs at a time. Reset restores the demo controls and profile. Stereo players offer a mono check. On Deusva the boosted noise loop is available only with its original recording. On other sources, press Learn while two seconds of background noise are playing. No microphone or hardware pedalboard is needed.
+
+## Catalog statistics
+
+[The counter](../docs/stats.js) runs only on the published catalog. It sends a visit to [GoatCounter](https://www.goatcounter.com/help/pixel) once the page is visible. It counts the first play of each comparison (`listen-`) and interactive panel (`try-`) and the first click on each package link (`download-`) per page visit. It skips recipes and source links. A click does not confirm a completed download.
+
+The referrer is limited to the external domain. For a shared link such as `?utm_campaign=plugins&utm_source=mod-forum#overglint`, the catalog passes only those two campaign labels. Use up to 40 ASCII letters, digits, hyphens or underscores, starting with a letter. Local previews, embedded catalogs, standalone players and browsers signalling Global Privacy Control or Do Not Track skip the counter. See [Privacy](../docs/credits.html#privacy).
 
 ## Sources and settings
 
@@ -55,6 +61,7 @@ python3 -B web/build.py
 python3 -B web/tracker.py
 node web/check-dsp.mjs
 node web/check-live.mjs
+node web/check-stats.mjs
 AUDIO_TEST=1 WIDTHS="1280 390" python3 -B web/test.py index
 WIDTHS='1440 1024 390 320' python3 -B web/test.py
 BROWSER=brave-browser WIDTHS='1440 390' python3 -B web/test.py

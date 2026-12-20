@@ -200,6 +200,7 @@ async function startPlaying(){
       return [src,gain]
     })
     requestAnimationFrame(time=>tick(id,time))
+    window.dispatchEvent(new CustomEvent('comparison-start',{detail:track.value}))
   }catch(e){
     if(id===generation){
       stop(true)

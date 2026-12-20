@@ -157,8 +157,11 @@ function zoom(p,n=0) {
   modal('gallery','<h2 id="modal-title">'+p.name+'</h2><img src="img/'+src+'" alt="'+title+' panel">'+
     '<div class="tabs">'+p.art.map((a,i)=>'<button data-shot="'+i+'" data-id="'+p.id+'" aria-pressed="'+(i===n)+'">'+a[1]+'</button>').join('')+'</div>')
 }
-const getfile=(url,label)=>'<a class="get" href="'+url+'">'+svg('get')+label+'</a>'
 function files(p) {
+  function getfile(url,label,platform){
+    const data=platform?` data-plugin="${p.id}" data-platform="${platform}" data-format="${label}"`:''
+    return `<a class="get" href="${url}"${data}>${svg('get')}${label}</a>`
+  }
   const desktopTag=p.desktopTag||tag
   const builds=p.packages||native+'download/'+desktopTag+'/'
   let html='<h2 id="modal-title">'+p.name+'</h2><p>'+p.info+'</p>'
@@ -168,12 +171,12 @@ function files(p) {
   } else {
     for(const key of paths(p)){
       let choices=''
-      if(key==='dwarf')choices=getfile(p.dwarf,p.id==='helm'?'Suite ZIP':'LV2')
-      else if(key==='jsfx')choices=getfile(over+'JSFX.zip','JSFX')
-      else for(const [fmt,suffix,old] of desktop[key]) choices+=getfile(p.id==='double-tracker'?trackerFiles+'DoubleTracker-0.2.1-'+suffix+'.zip':p.id==='overglint'?over+old:builds+p.pkg+'-'+suffix+'.zip',fmt)
+      if(key==='dwarf')choices=getfile(p.dwarf,p.id==='helm'?'Suite ZIP':'LV2',key)
+      else if(key==='jsfx')choices=getfile(over+'JSFX.zip','JSFX',key)
+      else for(const [fmt,suffix,old] of desktop[key]) choices+=getfile(p.id==='double-tracker'?trackerFiles+'DoubleTracker-0.2.1-'+suffix+'.zip':p.id==='overglint'?over+old:builds+p.pkg+'-'+suffix+'.zip',fmt,key)
       html+='<div class="row'+(active===key?' selected':'')+'"><div><strong>'+formats[key][0]+'</strong><small>'+formats[key][1]+'</small></div>'+choices+'</div>'
     }
-    if(p.modDesktop)html+='<div class="row"><div><strong>MOD Desktop</strong><small>Linux x86-64</small></div>'+getfile(p.modDesktop,'LV2')+'</div>'
+    if(p.modDesktop)html+='<div class="row"><div><strong>MOD Desktop</strong><small>Linux x86-64</small></div>'+getfile(p.modDesktop,'LV2','mod-desktop')+'</div>'
     const pack=p.pkg&&p.id!=='overglint'&&p.id!=='double-tracker'
     if(p.desktopTag)html+='<div class="sources">'+link(p.repo+'/releases/download/'+p.release+'/SHA256SUMS','MOD checksums')+link(builds+'SHA256SUMS','Desktop checksums')+'</div>'
     if(pack)html+='<p class="fine">Linux editors require glibc 2.38 and GLIBCXX_3.4.32 or newer. Windows uses the '+link('https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170','Visual C++ x64 runtime')+'. Mac builds are ad hoc signed and unnotarized.</p>'
