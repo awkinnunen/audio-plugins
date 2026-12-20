@@ -87,7 +87,8 @@ let context,analyser,levelData,voices=[],side='fx',playing=false,generation=0,po
 const buffers=new Map()
 async function read(id){
   if(!buffers.has(id)){
-    const r=await fetch('audio/'+id+'.mp3?v=4')
+    const version=id==='fast'?5:4
+    const r=await fetch('audio/'+id+'.mp3?v='+version)
     if(!r.ok)throw Error('Missing clip')
     buffers.set(id,await context.decodeAudioData(await r.arrayBuffer()))
   }

@@ -59,11 +59,11 @@ const plugins = [
   },{
     id:'fast', name:'Shimmizita Fast', type:'Stereo shimmer reverb', repo:mine+'Shimmizita-Fast',
     section:'optimized', art:[['fast.png','MOD Dwarf'],['shimmer-desktop.png','Desktop'],['gx.png','Original Guitarix Gxshimmizita']],
-    text:'An optimized version of Guitarix’s Gxshimmizita. Blend pitch-shifted reflections with the dry signal and dial in separate decay times for the lows and highs.',
+    text:'An optimized version of Guitarix’s Gxshimmizita. The demo uses stereo reverb with pitch shifting off. Listen for the upper notes of the bass arpeggio ringing into the next chord.',
     test:'73–80% less CPU time', machine:'MOD Dwarf',
     measurement:'At 48 kHz with 256-frame blocks, a single instance used 17.7% of one core before optimization and 3.6% after at pitch 0. At +5 semitones the figures were 34.1% and 9.2%. Medians of six runs against Gxshimmizita 28.3.',
     benchmark:mine+'Shimmizita-Fast#dwarf-performance', origin:git+'brummer10/guitarix/tree/master/trunk/src/LV2/gx_shimmizita.lv2',
-    info:'Listen for the upper notes of the bass arpeggio ringing into the next chord. Pitch Shift is set to +5 semitones, with a longer decay for the highs. Fast keeps all twelve controls and double-precision delay lines. Its own identifier lets it run alongside the original.',
+    info:'The demo uses 21.5% Mix with Pitch Shift and Pitch Mix both at zero. Low and high decay times are 1.95 and 6.8 seconds. Fast keeps all twelve controls and double-precision delay lines. Its own identifier lets it run alongside the original.',
     demos:['fast'], pkg:'ShimmizitaFast', version:'Fast', dwarf:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-18/ShimmizitaFast-Dwarf.tar.gz',
     source:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-18/ShimmizitaFast-source.zip', release:'dwarf-fast-2026-12-18'
   },{
