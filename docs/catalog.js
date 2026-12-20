@@ -98,13 +98,14 @@ const interactive={
   'double-tracker':['Try Bright Pick','Adjust Timing, then hold Mono Check. At 55:45, Mix gives you 55% original and 45% double.',690],
   overglint:['Try Swansong','Move Dyno from Post to Pre and listen to the guitar attack. Follow the green and amber meters to see which bands change.',845],
   deusva:['Try a recorded bass','The Dwarf noise profile is ready. Loop the pause and use the footswitch to compare. Learn uses a quiet part of the same recording.',690],
+  fast:['Try the reverb','Raise Mix and turn up High decay for a longer tail. For shimmer, try Pitch shift at +5 st and Pitch mix at 35%. Choose Upload to hear your own recording.',700],
   zam:['Try the crossover strip','Solo a band, then drag the red or blue handle. The triangles mark 160 Hz and 1,400 Hz. Double-click either handle to reset it.',740]
 }
 function card(p) {
   const stats=p.test?'<details><summary>'+svg('down')+'<strong>'+p.test+'</strong> · '+p.machine+'</summary><p>'+p.measurement+' '+link(p.benchmark,'Test details')+'</p></details>':''
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v='+(p.packages?6:5)
+    const path=p.id+'.html?v=7'
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         <div class="type">${p.type}</div><h3>${p.name}</h3>
@@ -118,7 +119,7 @@ function card(p) {
       <iframe title="${p.name} interactive demo" loading="${p.id==='double-tracker'?'eager':'lazy'}" src="${path}" height="${height}"></iframe>
     </article>`
   }
-  const horizontal = ['prism','helm','fast'].includes(p.id)
+  const horizontal = ['prism','helm'].includes(p.id)
   const shots = p.art.slice(0,p.id==='helm'?2:1)
       .map(([src,title])=>'<img alt="'+title+' panel" loading="'+(p.section?'lazy':'eager')+'" src="img/'+src+'">').join('')
   return '<article id="'+p.id+'" class="card'+(horizontal?' horizontal':'')+'">'+

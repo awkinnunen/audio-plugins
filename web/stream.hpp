@@ -5,6 +5,7 @@ namespace live {
 constexpr unsigned block=1024;
 #ifdef TRACKER
 constexpr unsigned portCount=port::count, channels=1, outputs=2;
+constexpr unsigned audioInputs[]={0}, audioOutputs[]={1,2};
 #else
 constexpr unsigned outputs=channels;
 #endif
@@ -41,8 +42,8 @@ extern "C" unsigned liveStart(){
 #endif
     instance=api->instantiate(api,48000,"./",features);
     if(!instance)return 0;
-    for(unsigned i=0;i<channels;i++)api->connect_port(instance,i,in+i*block);
-    for(unsigned i=0;i<outputs;i++)api->connect_port(instance,i+channels,out+i*block);
+    for(unsigned i=0;i<channels;i++)api->connect_port(instance,audioInputs[i],in+i*block);
+    for(unsigned i=0;i<outputs;i++)api->connect_port(instance,audioOutputs[i],out+i*block);
     for(unsigned i=channels+outputs;i<portCount;i++)api->connect_port(instance,i,live::values+i);
 #ifdef DEUSVA
     const auto* state=static_cast<const LV2_State_Interface*>(api->extension_data(LV2_STATE__interface));

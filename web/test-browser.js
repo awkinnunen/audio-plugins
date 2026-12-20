@@ -127,6 +127,32 @@ async function player(){
     for(let i=0;i<20;i++){mix.value=5*i;mix.dispatchEvent(new Event('input'))}
     await ready()
     check(values.mix===95,'coalescing')
+  }else if(id==='fast'){
+    const dial=k=>$('.sf-dial[mod-port-symbol="'+k+'"]')
+    check($('#source').value==='0'&&$('#source').selectedOptions[0].textContent.includes('arpeggio'),'built-in bass')
+    check(values.PitchMix===0&&values.PitchShift===0&&values.Mix===.215,'unshifted reverb')
+    check(document.querySelectorAll('.sf-dial[role="slider"]').length===12,'twelve reverb controls')
+    for(const name of Object.keys(defaults)){
+      const knob=dial(name)
+      check(+knob.getAttribute('aria-valuenow')===defaults[name],name+' default')
+      key(knob,'ArrowUp')
+      check(values[name]>defaults[name]&&+knob.getAttribute('aria-valuenow')===values[name],name+' adjusted')
+      key(knob,'Home')
+      check(values[name]===defaults[name],name+' restored')
+    }
+    const shift=dial('PitchShift'), mix=dial('PitchMix')
+    for(let i=0;i<5;i++)key(shift,'PageUp')
+    for(const [type,clientY] of [['pointerdown',140],['pointermove',77],['pointerup',77]])
+      mix.dispatchEvent(new PointerEvent(type,{bubbles:true,clientY,pointerId:8}))
+    await ready()
+    check(values.PitchShift===5&&values.PitchMix===.35,'shimmer controls')
+    check(await hash(clip.wet.buffer)!==await hash(original.wet.buffer),'pitch changed the reverb')
+    shift.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))
+    check(values.PitchShift===0,'double-click reset')
+    mix.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',shiftKey:true}))
+    check(values.PitchMix===.351,'fine adjustment')
+    power.click()
+    check($('.sf-led.off')&&power.getAttribute('aria-pressed')==='false','bypass light')
   }else{
     const rows=[...document.querySelectorAll('.za-band b')]
     await until(()=>rows.some(el=>parseFloat(el.textContent)>0),'reduction meters')
@@ -212,7 +238,7 @@ async function player(){
 }
 async function catalog(){
   const frames=[...document.querySelectorAll('.tracker iframe')]
-  check(frames.length===4,'four testers')
+  check(frames.length===5,'five testers')
   const stacked=()=>{
     let bottom=-Infinity
     for(const card of document.querySelectorAll('.cards > article')){
@@ -248,7 +274,7 @@ async function catalog(){
       mix.dispatchEvent(new MouseEvent('dblclick'))
       ratio(55,45)
     }
-    check(doc.documentElement.scrollHeight<=frame.clientHeight+3,'height '+frame.title+' '+doc.documentElement.scrollHeight+'/'+frame.clientHeight)
+    await until(()=>doc.documentElement.scrollHeight<=frame.clientHeight+3,'fit player '+frame.title)
     measure(doc,frame.clientWidth,frame.title)
     for(const other of frames){
       if(frame!==other)check(!other.contentDocument?.querySelector('#play')?.textContent.includes('Pause'),'other demo stopped')
@@ -271,7 +297,7 @@ async function catalog(){
   await until(()=>!button.textContent.includes('Pause'),'hidden player stopped')
   filter('all')
   stacked()
-  for(const id of ['deusva','zam','overglint']){
+  for(const id of ['deusva','zam','overglint','fast']){
     document.querySelector('[data-zoom="'+id+'"]').click()
     check(dialog.open,'gallery');dialog.close()
   }
@@ -281,8 +307,8 @@ async function catalog(){
     const frame=document.querySelector('#'+p.id+' iframe')
     if(frame){
       const warning=frame.contentDocument.querySelector('#hearing')
-      check(!!warning===own,p.id+' hearing warning scope')
-      if(own)check(warning.offsetHeight>0&&frame.contentDocument.querySelector('#play').getAttribute('aria-describedby')===warning.id,p.id+' warning by Play')
+      check(!!warning===(own||p.id==='fast'),p.id+' hearing warning scope')
+      if(warning)check(warning.offsetHeight>0&&frame.contentDocument.querySelector('#play').getAttribute('aria-describedby')===warning.id,p.id+' warning by Play')
     }
     document.querySelector('[data-files="'+p.id+'"]').click()
     check(dialog.open,'download')
@@ -312,10 +338,12 @@ function longRecording(){
   u32(24,sr);u32(28,sr*2);u16(32,2);u16(34,16);tag(36,'data');u32(40,n*2)
   const samples=new Int16Array(bytes,44)
   for(let i=0;i<n;i++)samples[i]=5900*Math.sin(i*2*Math.PI*180/sr)
+  samples.fill(0,120*sr,125*sr)
   return new File([bytes],'Bass <take> & "test".wav',{type:'audio/wav'})
 }
 async function filesTest(){
   const frames=[...document.querySelectorAll('.tracker iframe')]
+  check(frames.map(f=>f.parentElement.id).join(',')==='double-tracker,overglint,deusva,zam,fast','all file players')
   check([...document.querySelectorAll('article')].slice(0,4).map(n=>n.id).join(',')==='double-tracker,overglint,deusva,zam','demo order')
   for(const frame of frames)frame.loading='eager'
   const wav=longRecording()
@@ -369,8 +397,24 @@ async function filesTest(){
       await wait(100)
       check(win.readLevel()>.11,'live bypass')
     }
+    if(id==='fast'){
+      const mix=q('.sf-dial[mod-port-symbol="Mix"]')
+      for(let i=0;i<3;i++)mix.dispatchEvent(new KeyboardEvent('keydown',{key:'PageDown'}))
+      await until(()=>+mix.getAttribute('aria-valuenow')===0&&Math.abs(win.readLevel()-.126)<.005,'live reverb mix')
+      q('#mono').click()
+      q('[mod-role="bypass"]').click()
+      check(q('.sf-led.off')&&q('#mono').getAttribute('aria-pressed')==='true','live mono and bypass')
+    }
     q('#restore').click()
     await until(()=>win.readLevel()>.06,'live reset')
+    if(id==='fast'){
+      await wait(300)
+      pos.value='121';pos.dispatchEvent(new Event('input'))
+      await until(()=>+pos.value>121.25,'seek to silence')
+      check(win.readLevel()<.0001,'old reverb cleared on seek')
+      pos.value='130';pos.dispatchEvent(new Event('input'))
+      await until(()=>+pos.value>130.1&&win.readLevel()>.06,'reverb resumes after seeking')
+    }
     send(doc,new File(['RIFFxxxxWAVEbad header'],'invalid.wav',{type:'audio/wav'}))
     await until(()=>note.hasAttribute('data-error'),'reject invalid WAV header')
     check(menu.value==='local'&&play.textContent.includes('Pause'),'retain working file on failure')
@@ -389,9 +433,13 @@ async function filesTest(){
   }
   const sample=last.querySelector('#source')
   sample.value='overglint';sample.dispatchEvent(new Event('change'))
-  await until(()=>+last.querySelector('#pos').max>8.9,'switch to shared stereo')
+  await until(()=>+last.querySelector('#pos').max>8.9&&+last.querySelector('#pos').max<9.2,'switch to shared stereo')
   last.querySelector('#play').click()
   await until(()=>+last.querySelector('#pos').value>.05&&frames.at(-1).contentWindow.readLevel()>.001,'shared MP3 produces audio')
   last.querySelector('#play').click()
+  send(last,wav)
+  await until(()=>sample.value==='local'&&+last.querySelector('#pos').max===300,'upload from reverb panel')
+  last.querySelector('#forget').click()
+  await until(()=>sample.value==='0'&&+last.querySelector('#pos').max===12,'return to arpeggio')
   return {id:'upload',width:innerWidth,players:done}
 }

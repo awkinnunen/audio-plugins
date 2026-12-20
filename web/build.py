@@ -11,6 +11,7 @@ projects=repo.parent
 spec={
     'deusva':('Deusva','6843626cad7c3e96aafad40af55404df12391308','urn:plugarikehitys:usva',552000,1),
     'overglint':('Overglint','91bfa8a981ecd7a65d34507576fb0623042026cb','urn:plugarikehitys:a-stretch',432000,2),
+    'fast':('Shimmizita-Fast','a602dff107165e9d4dbf83e1b48fe4fac4693d7f','urn:plugarikehitys:shimmizita-fast',576000,2),
     'zam':('ZaMultiCompX2-Extended','205feb2b01bfebda0a3e77ce7d8d9c640546ad86','https://github.com/awkinnunen/ZaMultiCompX2-Extended',240000,2)
 }
 def source(name,path):
@@ -64,6 +65,11 @@ def binary(name,out):
             data,ttl=[z.extractfile('Overglint.lv2/overglint.'+ext).read() for ext in ('so','ttl')]
     elif name=='zam':
         data,ttl=build_zam_reference(out)
+    elif name=='fast':
+        with zipfile.ZipFile(repo/'build/packages/ShimmizitaFast-Linux-LV2.zip') as z:
+            data,ttl=[z.read('ShimmizitaFast.lv2/shimmizita.'+ext) for ext in ('so','ttl')]
+            for file in ('icon.html','style.css'):
+                (out/file).write_bytes(z.read('ShimmizitaFast.lv2/modgui/'+file))
     else:
         with zipfile.ZipFile(repo/'build/packages/Deusva-Linux-LV2.zip') as z:
             data,ttl=[z.read('Usva.lv2/usva.'+ext) for ext in ('so','ttl')]
@@ -79,7 +85,8 @@ def ports(ttl):
             return float(m[1]) if m else 0
         assert num('index')==len(result)
         key=re.search(r'lv2:symbol\s+"([^"]+)"',p)[1]
-        kind='audio' if 'lv2:AudioPort' in p or p.startswith('AudioPort') else 'out' if 'OutputPort' in p else 'in'
+        kind='out' if 'OutputPort' in p else 'in'
+        if 'AudioPort' in p:kind='audio-'+kind
         result.append(dict(key=key,type=kind,min=num('minimum'),max=num('maximum'),
                            init=num('default'),log='#logarithmic' in p))
     return result
@@ -100,11 +107,17 @@ def compile_dsp(name):
     ttl=binary(name,out)
     assert '<'+uri+'>' in ttl
     meta=ports(ttl)
-    assert len(meta)==dict(zam=42,overglint=37,deusva=14)[name],meta
+    assert len(meta)==dict(zam=42,overglint=37,deusva=14,fast=16)[name],meta
+    # Shimmizita interleaves outputs and inputs. Use the actual LV2 indices
+    # for both the loop renderer and the streaming host.
+    inputs=[i for i,p in enumerate(meta) if p['type']=='audio-in']
+    outputs=[i for i,p in enumerate(meta) if p['type']=='audio-out']
+    assert len(inputs)==len(outputs)==ch and sorted(inputs+outputs)==list(range(2*ch))
+    for i in inputs+outputs:meta[i]['type']='audio'
     ins=[i for i,p in enumerate(meta) if p['type']=='in']
     meters=[i for i,p in enumerate(meta) if p['type']=='out']
     assert len(ins)+len(meters)==len(meta)-ch*2
-    assert len(meters)==(5 if ch==1 else 8)
+    assert len(meters)==dict(zam=8,overglint=8,deusva=5,fast=0)[name]
     defaults={meta[i]['key']:meta[i]['init'] for i in ins}
     assert data['settings'].keys()<=defaults.keys()
     defaults.update(data['settings'])
@@ -122,13 +135,19 @@ def compile_dsp(name):
     extra=step*(learn+1) if learn else 0
     cfg=dict(id=name,frames=n,channels=ch,extra=extra,step=step,learnBlocks=learn,
              blocks=(n+step-1)//step,meters=[meta[i]['key'] for i in meters],ports=meta,defaults=defaults)
+    if data.get('dualMono'):
+        assert ch==2
+        cfg['dualMono']=True
     (out/'config.json').write_text(json.dumps(cfg,separators=(',',':')))
     def indices(seq):return ','.join(map(str,seq))
     code=f"""
+#include <array>
 constexpr char pluginUri[]="{uri}";
 constexpr unsigned channels={ch}, frames={n}, extra={extra}, step={step}, learnBlocks={learn};
 constexpr unsigned portCount={len(meta)}, meterCount={len(meters)};
-constexpr unsigned controlPorts[]={{{indices(ins)}}}, meterPorts[]={{{indices(meters)}}};
+constexpr unsigned audioInputs[]={{{indices(inputs)}}}, audioOutputs[]={{{indices(outputs)}}};
+constexpr unsigned controlPorts[]={{{indices(ins)}}};
+constexpr std::array<unsigned,meterCount> meterPorts={{{indices(meters)}}};
 """
     if learn:
         assert len(data['profile'])==9
@@ -138,6 +157,14 @@ constexpr unsigned controlPorts[]={{{indices(ins)}}}, meterPorts[]={{{indices(me
         (out/header).write_text(source('deusva','src/'+header))
     if name=='zam':
         prepare_zam(out)
+    elif name=='fast':
+        # The WASM host has no C++ exceptions. Leave the DSP intact and
+        # remove only the allocation exception handler in the LV2 factory.
+        cpp=source(name,'src/shimmizita.cpp')
+        for token in ('try{','}catch(...){return nullptr;}'):
+            assert cpp.count(token)==1
+            cpp=cpp.replace(token,'')
+        (out/'shimmizita.cpp').write_text(cpp)
     else:
         for path in (['overglint.c','include/dsp_sample.h'] if name=='overglint' else ['src/usva.c','src/learn.h']):
             (out/Path(path).name).write_text(source(name,path))
@@ -149,7 +176,9 @@ constexpr unsigned controlPorts[]={{{indices(ins)}}}, meterPorts[]={{{indices(me
     options=['--target=wasm32-wasip1','--sysroot='+str(w),'-O3','-ffp-contract=off','-I.']
     model='-D'+name.upper()
     objs=[]
-    if name!='zam':
+    if name=='fast':
+        objs=['shimmizita.cpp','-D_LIBCPP_VERBOSE_ABORT(...)=__builtin_trap()']
+    elif name!='zam':
         run('clang',*options,'-std=gnu11','-c','overglint.c' if name=='overglint' else 'usva.c','-o','effect.o')
         objs=['effect.o']
     run('clang++',*options,'-isystem',llvm/'include/wasm32-wasi/c++/v1','-std=c++17',
@@ -161,6 +190,10 @@ constexpr unsigned controlPorts[]={{{indices(ins)}}}, meterPorts[]={{{indices(me
 
 song='<a href="https://freemusicarchive.org/music/Josh_Woodward/Breadcrumbs/JoshWoodward-Breadcrumbs-01-Swansong/" target="_blank" rel="noopener">Swansong by Josh Woodward</a>, edited excerpt · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>'
 copy={
+    'fast':('Shimmizita Fast',
+        'Drag a dial up or down. Hold Shift for finer control. Double-click to reset a dial. Click Active to hear the original.',
+        'The bass arpeggio starts with Pitch shift and Pitch mix at zero. To hear shimmer, try Pitch shift at +5 st and Pitch mix at 35%. Mode spreads the pitch across eight delay lines. Mod source blends the input envelope (0%) and the LFO (100%).',
+        'Black and Blue Basses by Karoryfer · CC0 · Shimmizita Fast by awkinnunen, adapted from Guitarix Gxshimmizita'),
     'overglint':('Overglint',
         'Drag the dials vertically. Try Pre, Parallel and Post with Presence and Air on. Click Active to hear the original.',
         'The opening settings come from the Swansong comparison. The sliders set band offsets from each master threshold. The two meters per band show what Upward Comp and Dyno add.',
@@ -187,7 +220,14 @@ def page(name):
     title,tip,about,credit=copy[name]
     folder='lv2/modgui/' if name=='deusva' else 'modgui/'
     names=('icon-zamulticompx2.html','stylesheet-zamulticompx2.css','dynamics.js') if name=='zam' else ('icon.html','style.css','editor.js')
-    panel,css,js=[source(name,folder+file).replace('{{{cns}}}','-web') for file in names]
+    if name=='fast':
+        # The release bundle contains the expanded Fast variant of the MOD panel.
+        panel,css=[(out/file).read_text().replace('{{{cns}}}','-web') for file in names[:2]]
+        panel=panel.replace('<div class="mod-footswitch','<button type="button" aria-label="Reverb active" class="mod-footswitch')
+        panel=panel.replace('class="sf-led on"></span></div>','class="sf-led on"></span></button>')
+        js=(web/'fast.js').read_text()
+    else:
+        panel,css,js=[source(name,folder+file).replace('{{{cns}}}','-web') for file in names]
     panel=panel.split('<div class="mod-pedal-input">')[0].rstrip()+'</div>'
     css=css.replace('url(/resources/slider.png{{{ns}}})','none')
     extra=''
@@ -223,14 +263,15 @@ def page(name):
                 CSS=(web/'player.css').read_text()+'\n'+(web/'source.css').read_text(),
                 PICKER=(web/'source.html').read_text(),SOURCE=(web/'source.js').read_text(),
                 LIVE=(web/'live-worklet.js').read_text())
+    if name in ('zam','fast'):
+        fields['CSS']+='\n'+(web/(name+'.css')).read_text()
     if name=='zam':
-        fields['CSS']+='\n'+(web/'zam.css').read_text()
         fields['PLAYER']+='\n'+(web/'zam.js').read_text()
         # The MOD panel has a fixed 466 px rail. This page resizes with its frame.
         assert js.count(' * 466;')==1
         fields['EDITOR']=js.replace(' * 466;', ' * rail.clientWidth;')
     html=re.sub('__([A-Z]+)__',lambda m:fields[m[1]],(web/'player.html').read_text())
-    if name in ('deusva','overglint'):html=with_hearing_notice(html)
+    if name in ('deusva','overglint','fast'):html=with_hearing_notice(html)
     assert '{{' not in html and 'fetch(' not in html and '/home/' not in html
     (site/(name+'.html')).write_text(re.sub(r'[ \t]+$', '', html, flags=re.M))
 

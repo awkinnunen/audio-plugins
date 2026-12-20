@@ -13,7 +13,7 @@ function installSources(options){
     ['overglint','Swansong · 9 s','overglint-dry'],
     ['deusva','Bass & pause · 11.5 s','noise'],
     ['zam','Bass · Mono · 5 s','bass'],
-    ['arp','Bass arpeggio · 12 s','fast-dry']
+    ['fast','Bass arpeggio · 12 s','fast-dry']
   ]
   const choices=new Map()
   for(const [key,label,path] of presets){
@@ -222,7 +222,13 @@ function installSources(options){
         display()
       }
       audio.onwaiting=()=>message({play:false})
-      audio.onplaying=audio.onseeked=arm
+      audio.onplaying=arm
+      audio.onseeked=()=>{
+        // A seek or replay should not bring a long reverb tail from the
+        // previous position into a different part of a local recording.
+        if(id==='fast'&&file)message({settings:options.settings(),reset:true,seek:audio.currentTime>0})
+        arm()
+      }
       audio.onerror=handleError
       options.live()
       play.disabled=false

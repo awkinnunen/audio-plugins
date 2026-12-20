@@ -4,7 +4,7 @@ from build import site,spec,web,work
 from hashlib import sha256
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
-import json,os,queue,subprocess,tempfile,threading,sys
+import json,os,queue,signal,subprocess,tempfile,threading,sys
 
 hashes={name:[sha256(path.read_bytes()).hexdigest() for path in sorted((work/name).glob('default*.f32'))] for name in spec}
 tests=(web/'test-browser.js').read_text()
@@ -83,15 +83,17 @@ user_pref("network.connectivity-service.enabled",false);
             cmd=[browser,'--headless','--no-first-run','--disable-background-networking','--disable-sync',
                  '--disable-gpu','--mute-audio','--autoplay-policy=no-user-gesture-required',
                  '--user-data-dir='+prof,'--window-size='+str(w)+',1100']
-        p=subprocess.Popen([*cmd,url],stdout=log,stderr=log)
+        # A browser launcher can be a shell that keeps the browser in a
+        # child process. Give this test its own group so both exit together.
+        p=subprocess.Popen([*cmd,url],stdout=log,stderr=log,start_new_session=True)
         try:
             result=results.get(timeout=70 if os.getenv('AUDIO_TEST') else 32)
             print(browser,case,w,result,flush=True)
             return 'error' not in result
         finally:
-            p.terminate()
+            if p.poll() is None:os.killpg(p.pid,signal.SIGTERM)
             try:p.wait(timeout=6)
-            except subprocess.TimeoutExpired:p.kill();p.wait()
+            except subprocess.TimeoutExpired:os.killpg(p.pid,signal.SIGKILL);p.wait()
 try:
     ok=True
     for case in sys.argv[1:] or [*spec,'index']:

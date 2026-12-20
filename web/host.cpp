@@ -5,6 +5,18 @@
 #include <cstring>
 #include "settings.hpp"
 
+#if defined(FAST) && !defined(REFERENCE)
+// The LV2 engine and its delay vectors allocate at instantiation. Keep the
+// WASM reactor freestanding, with no exception runtime or WASI file imports.
+#include <cstdlib>
+void* operator new(size_t n){
+    if(void* p=std::malloc(n?n:1))return p;
+    __builtin_trap();
+}
+void operator delete(void* p) noexcept {std::free(p);}
+void operator delete(void* p,size_t) noexcept {std::free(p);}
+#endif
+
 #if defined(ZAM) && !defined(REFERENCE)
 #include "ZamCore.hpp"
 #else
@@ -19,8 +31,7 @@ static LV2_Descriptor_Function descriptor;
 #define descriptor lv2_descriptor
 #endif
 
-// The two C plug-ins have no host dependencies. Map Deusva state keys in
-// exactly the same order as the controls from the saved pedalboard.
+// Map Deusva state keys in the same order as the saved pedalboard.
 static const char* names[128];
 static unsigned used;
 static uint32_t mapUri(void*,const char* uri) {
@@ -116,8 +127,8 @@ extern "C" float* render(int learn){
         for(auto i:meterPorts)params[i]=dsp.getParameterValue(i-4);
 #else
         for(unsigned i=0;i<channels;i++){
-            api->connect_port(h,i,samples+i*frames+pos);
-            api->connect_port(h,i+channels,output+i*frames+pos);
+            api->connect_port(h,audioInputs[i],samples+i*frames+pos);
+            api->connect_port(h,audioOutputs[i],output+i*frames+pos);
         }
         api->run(h,n);
 #endif

@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
 const root=fileURLToPath(new URL('../build/web/',import.meta.url))
-for(const id of ['double-tracker','overglint','deusva','zam']){
+for(const id of ['double-tracker','overglint','deusva','zam','fast']){
   const dir=root+id+'/',read=(p)=>fs.readFileSync(dir+p)
   const wasm=read('dsp.wasm')
   function make(){
@@ -31,7 +31,11 @@ for(const id of ['double-tracker','overglint','deusva','zam']){
     key=JSON.parse(read('config.json'))
     tracks=JSON.parse(read('material.json')).tracks.map(track=>{
       const packed=Buffer.from(track,'base64')
-      return Float32Array.from({length:packed.length/3},(_,j)=>packed.readIntLE(j*3,3)/8388608*(id==='deusva'?10**(-18/20):1))
+      const channel=Float32Array.from({length:packed.length/3},(_,j)=>packed.readIntLE(j*3,3)/8388608*(id==='deusva'?10**(-18/20):1))
+      if(!key.dualMono)return channel
+      const stereo=new Float32Array(key.frames*2)
+      stereo.set(channel);stereo.set(channel,key.frames)
+      return stereo
     })
   }
   const {frames,step,channels,ports,meters,defaults}=key
@@ -51,8 +55,9 @@ for(const id of ['double-tracker','overglint','deusva','zam']){
     const input=new Float32Array(api.memory.buffer,api.liveInput(),stride*2)
     const params=new Float32Array(api.memory.buffer,api.livePorts(),settings.length)
     let err=0,display=0
-    for(let i=0;i<frames;i+=step){
-      const size=Math.min(step,frames-i)
+    const block=id==='fast'?128:step
+    for(let i=0;i<frames;i+=block){
+      const size=Math.min(block,frames-i)
       for(let c=0;c<channels;c++)input.set(src.subarray(c*frames+i,c*frames+i+size),c*stride)
       const result=api.liveRun(size)
       assert(result)
@@ -64,5 +69,12 @@ for(const id of ['double-tracker','overglint','deusva','zam']){
     }
     console.log(id,t,'audio',err,'meters',display)
     assert(err<1e-6&&display<.001)
+    if(id==='fast'){
+      params[ports.findIndex(p=>p.key==='Mix')]=0
+      input.fill(.25,0,stride)
+      input.fill(-.15,stride)
+      const y=new Float32Array(api.memory.buffer,api.liveRun(128),2*stride)
+      for(let c=0;c<2;c++)for(let i=0;i<128;i++)assert.equal(y[c*stride+i],input[c*stride+i])
+    }
   }
 }

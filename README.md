@@ -11,7 +11,7 @@
 | [Deusva](https://github.com/awkinnunen/Deusva) | Mono LV2 | [LV2, VST3 and AU](https://github.com/awkinnunen/Deusva/releases/tag/v1.0.0-docs.1) |
 | [Helm Bass Synth Suite](https://github.com/awkinnunen/Helm-Bass-Synth-Suite) | JT controls Helm over four CV links with ADF and YIN pitch detection | Dwarf only |
 | [Octo Xros](https://github.com/awkinnunen/PunkXros_LSTM/tree/codex/octo-xros) | Mono LV2 | Original and ST editions in LV2, VST3 and AU |
-| [Shimmizita Fast](https://github.com/awkinnunen/Shimmizita-Fast) | Stereo LV2 | LV2, VST3 and AU |
+| [Shimmizita Fast](https://github.com/awkinnunen/Shimmizita-Fast) | Stereo LV2 · [Interactive demo](https://awkinnunen.github.io/audio-plugins/#fast) | LV2, VST3 and AU |
 | [ZaMultiCompX2 Extended](https://github.com/awkinnunen/ZaMultiCompX2-Extended) | [Stereo LV2](https://github.com/awkinnunen/ZaMultiCompX2-Extended/releases/tag/v1.0.2) | [LV2, VST3 and AU](https://github.com/awkinnunen/audio-plugins/releases/tag/zam-1.0.2) |
 
 The [desktop collection](https://github.com/awkinnunen/audio-plugins/releases) includes Linux x86-64 LV2 and VST3, Windows x64 VST3, and universal macOS VST3 and AU. See the [build instructions](desktop/README.md) and [third-party notices](desktop/NOTICES.md). Use Desktop-source.zip for the full source including the pinned dependencies.
@@ -20,4 +20,4 @@ The [optimized plug-ins](https://awkinnunen.github.io/audio-plugins/#optimized) 
 
 The site is served from [docs](docs) with GitHub Pages. Preview it with `python3 -m http.server --directory docs --bind 127.0.0.1`. See [credits and licenses](https://awkinnunen.github.io/audio-plugins/credits.html) for the code, panels, patches, sample library and fonts.
 
-The [interactive players](web/README.md) run in the browser. Scroll through the catalog to try [Overglint](https://awkinnunen.github.io/audio-plugins/#overglint), [ZaMultiCompX2 Extended](https://awkinnunen.github.io/audio-plugins/#zam) and [Deusva](https://awkinnunen.github.io/audio-plugins/#deusva).
+The [interactive players](web/README.md) run in the browser. Use **Upload** on any panel to try the same local recording with [Shimmizita Fast](https://awkinnunen.github.io/audio-plugins/#fast), [Double Tracker](https://awkinnunen.github.io/audio-plugins/#double-tracker), [Overglint](https://awkinnunen.github.io/audio-plugins/#overglint), [ZaMultiCompX2 Extended](https://awkinnunen.github.io/audio-plugins/#zam) and [Deusva](https://awkinnunen.github.io/audio-plugins/#deusva).

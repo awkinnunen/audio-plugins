@@ -15,7 +15,14 @@ self.onmessage=({data})=>{
       const bytes=Uint8Array.from(atob(data.wasm),c=>c.charCodeAt(0))
       api=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports
       api._initialize()
-      tracks=data.tracks.map(decode)
+      tracks=data.tracks.map(s=>{
+        const pcm=decode(s)
+        if(!config.dualMono)return pcm
+        if(pcm.length!==config.frames)throw Error('Incorrect mono sample length')
+        const stereo=new Float32Array(2*config.frames)
+        stereo.set(pcm);stereo.set(pcm,config.frames)
+        return stereo
+      })
       for(const src of tracks)
         if(src.length!==config.channels*config.frames+config.extra)throw Error('Incorrect sample length')
       return

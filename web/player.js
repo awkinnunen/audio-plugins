@@ -203,6 +203,11 @@ function makeLoop(rewind=false){
       peak=Math.max(peak,Math.abs(src[i]),Math.abs(wet))
       channel[i]=(bypass?src[i]:wet)*ramp
     }
+    // Let long reverb tails fall to zero at the end of the built-in loop.
+    if(material.fadeOut&&!bypass){
+      const fade=Math.min(n,Math.max(2,Math.round(material.fadeOut*rate)))
+      for(let i=0;i<fade;i++)channel[n-1-i]*=Math.sin(i*Math.PI/(2*(fade-1)))**2
+    }
   }
   const gain=Math.min(trim,.88/Math.max(peak,1e-8))
   $('#notice').hidden=gain===trim

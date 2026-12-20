@@ -18,6 +18,7 @@ class LiveEffect extends AudioWorkletProcessor {
     this.configure(o.settings,true)
     this.port.onmessage=({data:d})=>{
       if(d.settings)this.configure(d.settings,d.reset)
+      if(d.seek)this.fadeIn=1440
       if(d.learn&&this.learn>=0)this.values[this.learn]=1
       if(d.play!==undefined)this.enabled=d.play
       if(d.frames!==undefined)this.remaining=Math.min(300*48000,Math.max(0,d.frames))
@@ -41,6 +42,7 @@ class LiveEffect extends AudioWorkletProcessor {
     this.wet=null
     this.limit=1
     this.blend=this.bypass?0:1
+    this.fadeIn=0
   }
   process(inputs,outputs){
     const [left,right]=outputs[0], a=inputs[0][0], b=inputs[0][1]||a
@@ -53,6 +55,17 @@ class LiveEffect extends AudioWorkletProcessor {
       const r=Number.isFinite(b[i])?Math.max(-1,Math.min(1,b[i])):0
       x[i]=(this.monoIn?(l+r)*.5:l)*this.gain
       x[stride+i]=(this.monoIn?(l+r)*.5:r)*this.gain
+    }
+    if(this.fadeIn){
+      // Some media resamplers still emit the previous position after seeked.
+      // Drain 25 ms before feeding the delay lines, then fade in over 5 ms.
+      const count=Math.min(n,this.fadeIn)
+      for(let i=0;i<count;i++){
+        const gain=Math.max(0,1-(this.fadeIn-i)/240)
+        x[i]*=gain
+        x[stride+i]*=gain
+      }
+      this.fadeIn-=count
     }
     const ptr=this.dsp.liveRun(n)
     if(!ptr)throw Error('Invalid audio block')
@@ -73,7 +86,7 @@ class LiveEffect extends AudioWorkletProcessor {
     }
     this.remaining-=n
     this.ticks+=n
-    if(this.ticks>=768){
+    if(this.indices.length&&this.ticks>=768){
       this.ticks=0
       for(let j=0;j<this.indices.length;j++)this.meters[j]=this.values[this.indices[j]]
       this.port.postMessage(this.meters)
