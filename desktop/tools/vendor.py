@@ -11,7 +11,7 @@ inputs = [
  ('octo-legacy','awkinnunen/PunkXros_LSTM','b756ae4be9c8cd69d0e8a0c4c9267a0b12500d2f','PunkXros_LSTM','source assets dwarf docs/images CMakeLists.txt CHANGELOG.md README.md LICENSE VERSION'),
  ('deusva','awkinnunen/Deusva','6843626cad7c3e96aafad40af55404df12391308','Deusva','src lv2 COPYING README.md build.sh tests install.py'),
  ('fast','awkinnunen/Shimmizita-Fast','a602dff107165e9d4dbf83e1b48fe4fac4693d7f','Shimmizita-Fast','src lv2 include NOTICE.md COPYING LV2-NOTICE.txt README.md upstream tests compile.sh'),
- ('zam','awkinnunen/ZaMultiCompX2-Extended','c6efa95ec9f98179a5ae74b7e3923f82372c716a','ZaMultiCompX2-Extended','plugin modgui modgui.ttl Makefile COPYING CREDITS.md NOTICE.DPF NOTICE.LV2 README.md tools'),
+ ('zam','awkinnunen/ZaMultiCompX2-Extended','205feb2b01bfebda0a3e77ce7d8d9c640546ad86','ZaMultiCompX2-Extended','plugin modgui modgui.ttl Makefile COPYING CREDITS.md NOTICE.DPF NOTICE.LV2 README.md tools'),
  ('zam/dpf','DISTRHO/DPF','95ca137d46fae634b70e5d6f2c62ace6de6e9323','Overglint/build/deps/dpf','distrho dgl utils Makefile.base.mk Makefile.plugins.mk LICENSE LICENSING.md')
 ]
 def get(item):

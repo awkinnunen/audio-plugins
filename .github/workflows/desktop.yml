@@ -7,6 +7,7 @@ on:
 permissions:
   contents: read
 env:
+  ZAM_ONLY: ${{ github.event.head_commit.message == 'Release ZaMultiCompX2 Extended desktop 1.0.2' && '1' || '0' }}
   PYTHONUTF8: '1'
   CMAKE_BUILD_PARALLEL_LEVEL: '2'
 jobs:
@@ -33,7 +34,16 @@ jobs:
         run: cmake -S desktop -B build/native -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64'
       - if: runner.os != 'macOS'
         run: cmake -S desktop -B build/native -DCMAKE_BUILD_TYPE=Release
-      - run: cmake --build build/native --config Release --parallel 2
+      - if: env.ZAM_ONLY != '1'
+        run: cmake --build build/native --config Release --parallel 2
+      - if: env.ZAM_ONLY == '1'
+        shell: bash
+        run: |
+          set -eu
+          targets=(Zam_VST3)
+          if [[ "$RUNNER_OS" == Linux ]]; then targets+=(Zam_UI); fi
+          if [[ "$RUNNER_OS" == macOS ]]; then targets+=(Zam_AU); fi
+          cmake --build build/native --config Release --parallel 2 --target "${targets[@]}"
       - run: python desktop/tools/package.py
       - run: >-
           python -m pip install --only-binary=:all: numpy==2.2.6 pedalboard==0.9.26 pillow==11.3.0 rdflib==7.1.4
@@ -74,3 +84,33 @@ jobs:
           test "$(uname -m)" = arm64
           python -m pip install --only-binary=:all: numpy==2.2.6 pedalboard==0.9.26 pillow==11.3.0
           python desktop/tests/check.py
+
+  publish-zam:
+    if: github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release ZaMultiCompX2 Extended desktop 1.0.2'
+    needs: [build, silicon]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: desktop-*
+          path: packages
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd packages
+          test "$(ls *.zip | wc -l)" = 6
+          for zip in Desktop-source.zip ZaMultiCompX2-Extended-{Linux-{VST3,LV2},Windows-VST3,macOS-{VST3,AU}}.zip; do
+            unzip -tq "$zip"
+          done
+          test "$(unzip -p Desktop-source.zip desktop/vendor/zam/REVISION)" = 205feb2b01bfebda0a3e77ce7d8d9c640546ad86
+          sha256sum *.zip > SHA256SUMS
+          gh release create zam-1.0.2 --target "$GITHUB_SHA" --latest=false --title "ZaMultiCompX2 Extended 1.0.2 · Desktop" --notes-file ../desktop/zam-release.md *.zip SHA256SUMS
+          gh release download zam-1.0.2 --dir verified
+          (cd verified && sha256sum --check ../SHA256SUMS)

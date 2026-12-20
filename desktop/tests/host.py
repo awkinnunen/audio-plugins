@@ -34,11 +34,16 @@ for rate,block in [(44100,64),(48000,256),(96000,511)]:
         y=render(x)
         assert np.max(np.abs(y))>.0001 and np.max(np.abs(y-x))>.005
 if p.suffix=='.vst3':
+    if model=='Zam':
+        change('Low crossover',.38)
+        change('High crossover',.61)
     state=plug.raw_state
     second=load_plugin(str(p))
     second.raw_state=state
     raw={i.name:i.raw_value for i in second.parameters.values()}
     assert abs(raw[name]-.76)<.01,(name,raw)
+    if model=='Zam':
+        assert abs(raw['Low crossover']-.38)<.001 and abs(raw['High crossover']-.61)<.001
     if model=='Deusva':
         after=second(x,rate,buffer_size=128)
         assert np.std(after[0,-rate//2:])<.00055

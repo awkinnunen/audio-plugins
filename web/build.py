@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Build the offline players from pinned sources and the Za crossover patches."""
+"""Build the offline players from the pinned plug-in sources."""
 from pathlib import Path
 import base64, json, os, re, shutil, subprocess as sp, sys, tarfile, tempfile, zipfile
 
@@ -11,7 +11,7 @@ projects=repo.parent
 spec={
     'deusva':('Deusva','6843626cad7c3e96aafad40af55404df12391308','urn:plugarikehitys:usva',552000,1),
     'overglint':('Overglint','91bfa8a981ecd7a65d34507576fb0623042026cb','urn:plugarikehitys:a-stretch',432000,2),
-    'zam':('ZaMultiCompX2-Extended','c6efa95ec9f98179a5ae74b7e3923f82372c716a','https://github.com/awkinnunen/ZaMultiCompX2-Extended',240000,2)
+    'zam':('ZaMultiCompX2-Extended','205feb2b01bfebda0a3e77ce7d8d9c640546ad86','https://github.com/awkinnunen/ZaMultiCompX2-Extended',240000,2)
 }
 def source(name,path):
     if name=='zam':
@@ -51,8 +51,6 @@ def build_zam_reference(out):
     with tempfile.TemporaryDirectory() as tmp:
         stage=Path(tmp)/'zam'
         shutil.copytree(base,stage)
-        for patch in (web/'zam-crossover.patch',web/'zam-panel.patch'):
-            sp.run(['git','apply','--no-index',patch],cwd=stage,check=True)
         for path in ('modgui','plugin'):
             shutil.copytree(stage/path,out/path,dirs_exist_ok=True)
         # The reference has no X11/graphics editor or optional desktop libraries.

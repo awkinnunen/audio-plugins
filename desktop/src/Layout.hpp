@@ -53,7 +53,7 @@ inline const std::vector<Param>& params(){
             {13,"rat1","Low ratio",1,20,4},{14,"rat2","Mid ratio",1,20,4},{15,"rat3","High ratio",1,20,4},
             {16,"thr1","Low threshold",-60,0,-20,"dB"},{17,"thr2","Mid threshold",-60,0,-18,"dB"},{18,"thr3","High threshold",-60,0,-16,"dB"},
             {19,"mak1","Low makeup",0,30,0,"dB"},{20,"mak2","Mid makeup",0,30,0,"dB"},{21,"mak3","High makeup",0,30,0,"dB"},
-            {22,"xover1","Low crossover",20,1400,160,"Hz",true},{23,"xover2","High crossover",1400,14000,1400,"Hz",true},
+            {22,"xover1_full","Low crossover",20,14000,160,"Hz",true},{23,"xover2_full","High crossover",20,14000,1400,"Hz",true},
             {24,"toggle1","Low on",0,1,0},{25,"toggle2","Mid on",0,1,0},{26,"toggle3","High on",0,1,0},
             {27,"listen1","Low solo",0,1,0},{28,"listen2","Mid solo",0,1,0},{29,"listen3","High solo",0,1,0},
             {30,"stereodet","Louder channel",0,1,1},{31,"globalgain","Master trim",-12,12,0,"dB"},
@@ -71,6 +71,12 @@ inline const Param& param(int k) {
     for(const auto& p:params()) if(p.port==k) return p;
     return params().front();
 }
+// Host-only parameters. Retain the original normalized VST3/AU automation curves.
+constexpr Param legacyCross[]={
+    {42,"xover1","Low crossover (legacy)",20,1400,160,"Hz",true},
+    {43,"xover2","High crossover (legacy)",1400,14000,1400,"Hz",true}
+};
+using LegacyFlags=std::array<std::atomic<bool>,2>;
 constexpr int width=current==noise?448:current==shimmer?444:current==multi?756:180;
 constexpr int height=current==noise?350:current==shimmer?402:current==multi?446:368;
 constexpr float zoom=current>=drive?1.7f:current==multi?1.f:1.2f;

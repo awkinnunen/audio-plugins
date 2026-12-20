@@ -10,9 +10,10 @@ using Rect=Rectangle<float>;
 using Values=std::array<float,slots>;
 inline Colour col(unsigned rgb){ return Colour(0xff000000u|rgb); }
 class Face final : public Component {
-    struct Control { int k; Rect box; int kind; }; // rotary, fader, switch, choice
+    struct Control { int k; Rect box; int kind; }; // rotary, fader, switch, choice, crossover
     std::vector<Control> controls;
     const Control* held=nullptr;
+    int pushed=0;
     float start=0, scale=1, dx=0, dy=0;
     Image plate, dial, off;
     bool lv2;
@@ -109,9 +110,37 @@ class Face final : public Component {
         }
     }
     void paintMulti(Graphics& g);
+    static constexpr float leftHz=145, rightHz=611, railY=250;
+    static float hzX(float hz){
+        return leftHz+(rightHz-leftHz)*std::log(hz/param(22).low)/std::log(param(23).high/param(22).low);
+    }
+    static float xHz(float x){
+        return param(22).low*std::pow(param(23).high/param(22).low,(x-leftHz)/(rightHz-leftHz));
+    }
+    float crossover(int k) const{
+        return k==22?std::min(v[22],v[23]):std::max(v[22],v[23]);
+    }
+    float thumbY(int k) const{
+        return railY+(std::abs(hzX(v[23])-hzX(v[22]))<20 ? (k==22?-10:10) : 0);
+    }
+    bool onThumb(Point<float> p,int k) const{
+        return std::abs(p.x-hzX(crossover(k)))<=16 && std::abs(p.y-thumbY(k))<=
+               (thumbY(k)==railY?17:10);
+    }
+    Point<float> designPoint(const MouseEvent& e) const{
+        return (e.position-Point<float>(dx,dy))/scale;
+    }
     const Control* hit(const MouseEvent& e) const{
-        auto p=(e.position-Point<float>(dx,dy))/scale;
-        for(auto& c:controls)if(c.box.contains(p)&&!(current==multi&&c.k==30&&v[40]>1.5f))return &c;
+        auto p=designPoint(e);
+        for(auto& c:controls){
+            if(!c.box.contains(p)||(current==multi&&c.k==30&&v[40]>1.5f))continue;
+            if(c.kind==4){
+                const int port=thumbY(22)!=railY && (onThumb(p,22)||onThumb(p,23))
+                    ? (p.y<railY?22:23) : p.x<(hzX(v[22])+hzX(v[23]))*.5f?22:23;
+                if(c.k!=port)continue;
+            }
+            return &c;
+        }
         return nullptr;
     }
     void change(int k,float n){
@@ -121,8 +150,28 @@ class Face final : public Component {
     void tap(int k,float n){
         gesture(k,true); change(k,n);gesture(k,false);
     }
+    void moveCross(int k,float hz){
+        const int other=k==22?23:22;
+        const float before=crossover(k);
+        float neighbour=crossover(other);
+        hz=std::clamp(std::round(hz),param(k).low,param(k).high);
+        if(hz==before)return;
+        // One handle is about 20 design pixels, a 4:3 ratio on this log scale.
+        if(k==22&&hz>before)neighbour=std::max(neighbour,std::min(14000.f,std::ceil(hz*4/3)));
+        if(k==23&&hz<before)neighbour=std::min(neighbour,std::max(20.f,std::floor(hz*3/4)));
+        if(neighbour!=v[other]){
+            if(!held)tap(other,neighbour);
+            else{
+                if(!pushed){pushed=other;gesture(other,true);}
+                change(other,neighbour);
+            }
+        }
+        if(held)change(k,hz);
+        else tap(k,hz);
+    }
     void release(){
         if(!held)return;
+        if(pushed){gesture(pushed,false);pushed=0;}
         if(current==noise&&held->k==2)change(2,0);
         gesture(held->k,false);
         held=nullptr;repaint();
@@ -134,17 +183,37 @@ class Face final : public Component {
         if(c->kind==3){tap(k,float((roundToInt(v[k])+1)%3));return;}
         held=c;gesture(k,true);
         if(current==noise&&k==2){change(k,1);return;}
+        if(c->kind==4){
+            auto p=designPoint(e);
+            if(e.getNumberOfClicks()>1)moveCross(k,param(k).initial);
+            else if(!onThumb(p,k)&&!e.mods.isShiftDown())moveCross(k,xHz(p.x));
+            start=hzX(crossover(k));
+            repaint();
+            return;
+        }
         if(e.getNumberOfClicks()>1)change(k,param(k).initial);
         start=norm(k);
     }
     void mouseDrag(const MouseEvent& e) override{
         if(!held||(current==noise&&held->k==2))return;
-        int k=held->k;float range=(held->kind==1?98.f:143.f)*(e.mods.isShiftDown()?8.f:1.f);
+        int k=held->k;
+        if(held->kind==4){
+            auto x=start+e.getDistanceFromDragStartX()/(scale*(e.mods.isShiftDown()?8.f:1.f));
+            moveCross(k,xHz(std::clamp(x,leftHz,rightHz)));
+            return;
+        }
+        float range=(held->kind==1?98.f:143.f)*(e.mods.isShiftDown()?8.f:1.f);
         change(k,param(k).real(start-e.getDistanceFromDragStartY()/(range*scale)));
     }
     void mouseUp(const MouseEvent&) override{release();}
     void mouseWheelMove(const MouseEvent& e,const MouseWheelDetails& w) override{
-        auto c=hit(e); if(!c||c->kind>=2||(current==noise&&c->k==2)||!w.deltaY)return;
+        auto c=hit(e); if(!c||c->kind==2||c->kind==3||(current==noise&&c->k==2)||!w.deltaY)return;
+        if(c->kind==4){
+            float hz=crossover(c->k);
+            float step=e.mods.isShiftDown()?1.f:std::max(1.f,std::round(hz*.01f));
+            moveCross(c->k,hz+std::copysign(step,w.deltaY));
+            return;
+        }
         int k=c->k;tap(k,param(k).real(norm(k)+std::copysign(e.mods.isShiftDown()?.002f:.02f,w.deltaY)));
     }
 public:
@@ -178,7 +247,8 @@ public:
                 for(int j=0;j<6;j++)add(faders[j]+i,x+3+j*35,87,34,136,1);
                 v[34+i]=-45;
             }
-            for(int i=0;i<3;i++)add(i==2?31:22+i,550+50.f*i,277,49,122,1);
+            for(int k:{22,23})add(k,leftHz-16,230,rightHz-leftHz+32,49,4);
+            add(31,634,290,62,139,1);
         }
     }
     ~Face() override{release();}
@@ -226,15 +296,40 @@ inline void Face::paintMulti(Graphics& g) {
         if(k>=13&&k<=15)s+=":1";
         txt(g,s,x-21,y+h+6,42,19,13,ink,true);
     };
-    block(g,49,233,657,200,6,bg);
-    txt(g,"Transfer curve",57,234,116,29,15,white,true);
-    txt(g,"Gain reduction",361,234,116,29,15,white,true);
-    block(g,544,277,157,126,6,paper);
-    fader(22,575,313,58,"Lo/Mid");fader(23,625,313,58,"Mid/Hi");fader(31,675,313,58,"Trim");
+    block(g,49,231,658,48,6,bg);
+    const float low=hzX(crossover(22)),high=hzX(crossover(23));
+    g.setColour(col(colors[0]));g.fillRect(leftHz,railY-3,low-leftHz,6.f);
+    g.setColour(col(colors[1]));g.fillRect(low,railY-3,high-low,6.f);
+    g.setColour(col(colors[2]));g.fillRect(high,railY-3,rightHz-high,6.f);
+    for(int hz:{20,50,100,160,300,500,1000,1400,3000,5000,10000,14000}){
+        float x=hzX(float(hz));
+        bool home=hz==param(22).initial||hz==param(23).initial;
+        unsigned colour=home?colors[hz==param(22).initial?0:2]:0xbfced4;
+        g.setColour(col(colour));
+        if(home){
+            Path marker;marker.addTriangle(x,239,x-5,233,x+5,233);g.fillPath(marker);
+        }else g.drawVerticalLine(roundToInt(x),258,262);
+        String s=hz==1400?"1.4k":hz>=1000?String(hz/1000)+"k":String(hz);
+        txt(g,s,x-13,262,26,14,12,colour,home);
+    }
+    for(int k:{22,23}){
+        float x=hzX(crossover(k)),y=thumbY(k),labelX=k==22?49:611;
+        unsigned colour=colors[k==22?0:2];
+        txt(g,k==22?"Low / Mid":"Mid / High",labelX,237,96,16,13,white,true);
+        txt(g,String(roundToInt(crossover(k)))+" Hz",labelX,253,96,19,17,colour,true);
+        g.setColour(col(bg));g.fillEllipse(x-11,y-11,22,22);
+        g.setColour(col(colour));g.fillEllipse(x-9,y-9,18,18);
+        g.setColour(col(held&&held->k==k?white:ink));g.fillEllipse(x-5,y-5,10,10);
+    }
+    block(g,49,285,658,151,6,bg);
+    txt(g,"Transfer curve",57,286,116,25,15,white,true);
+    txt(g,"Gain reduction",361,286,116,25,15,white,true);
+    block(g,634,291,62,139,6,paper);
+    fader(31,665,320,78,"Trim");
     g.setColour(col(0x36464e));
     for(int i=0;i<6;i++){
-        g.drawHorizontalLine(264+28*i,97,332);
-        g.drawVerticalLine(97+47*i,264,404);
+        g.drawHorizontalLine(314+18*i,97,332);
+        g.drawVerticalLine(97+47*i,314,404);
     }
     txt(g,"Input (dB)",145,406,129,20,12,0xb4c6cf);
     for(int i=0;i<3;i++){
@@ -248,15 +343,15 @@ inline void Face::paintMulti(Graphics& g) {
         key("Solo",x+167,60,44,v[27+i]>.5f,c);
         for(int j=0;j<6;j++)fader(faders[j]+i,x+20+35*j,110,88,names[j]);
         const float amount=std::max(0.f,v[37+i]);
-        txt(g,bands[i],373,271+i*41,55,22,14,c,true,Justification::centredLeft);
-        txt(g,String(amount,1)+" dB",435,271+i*41,75,22,14,white,false,Justification::centredRight);
-        block(g,373,294+i*41,137,5,2,0x35444b);
-        if(amount>0)block(g,373,294+i*41,137*std::min(amount/20,1.f),5,2,c);
+        txt(g,bands[i],373,312+i*38,55,22,14,c,true,Justification::centredLeft);
+        txt(g,String(amount,1)+" dB",520,312+i*38,75,22,14,white,false,Justification::centredRight);
+        block(g,373,335+i*38,222,5,2,0x35444b);
+        if(amount>0)block(g,373,335+i*38,222*std::min(amount/20,1.f),5,2,c);
         auto curve=[&](float f){
             float input=-56.f+55*f,over=input-v[16+i],knee=v[10+i]*6+.01f;
             float bend=std::max(0.f,over+knee*.5f);
             float out=input+(1/v[13+i]-1)*(over>knee*.5f?over:bend*bend/(2*knee))+v[19+i];
-            return Point<float>(97+235*f,jlimit(264.f,404.f,264.f+140*(-1-out)/55));
+            return Point<float>(97+235*f,jlimit(314.f,404.f,314.f+90*(-1-out)/55));
         };
         Path p;p.startNewSubPath(curve(0));
         for(int n=1;n<=235;n++)p.lineTo(curve(n/235.f));

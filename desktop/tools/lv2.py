@@ -27,6 +27,15 @@ def add(bundle,name,uri,meters=()):
         for i in meters:
             f.write(f'<{ui}> ui:portNotification [ ui:plugin <{uri}> ; ui:portIndex {i} ; ui:protocol ui:floatProtocol ] .\n')
     print(name,uri,flush=True)
+def build_zam(stage):
+    z=stage/'zam'
+    shutil.copytree(v/'zam',z)
+    sp.run(['make','NOOPT=true'],cwd=z,check=True)
+    b=target/'ZaMultiCompX2Extended.lv2'
+    if b.exists():shutil.rmtree(b)
+    shutil.copytree(z/'bin'/b.name,b)
+    add(b,'Zam','https://github.com/awkinnunen/ZaMultiCompX2-Extended',range(32,40))
+
 def build():
     if target.exists():shutil.rmtree(target)
     target.mkdir(parents=True)
@@ -45,12 +54,7 @@ def build():
         b=target/'ShimmizitaFast.lv2'
         shutil.copytree(f/'build/lv2'/b.name,b)
         add(b,'Shimmer','urn:plugarikehitys:shimmizita-fast')
-        z=stage/'zam'
-        shutil.copytree(v/'zam',z)
-        sp.run(['make','NOOPT=true'],cwd=z,check=True)
-        b=target/'ZaMultiCompX2Extended.lv2'
-        shutil.copytree(z/'bin'/b.name,b)
-        add(b,'Zam','https://github.com/awkinnunen/ZaMultiCompX2-Extended',range(32,40))
+        build_zam(stage)
         o=stage/'octo'
         shutil.copytree(v/'octo',o)
         (o/'modules').mkdir()

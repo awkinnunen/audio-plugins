@@ -21,8 +21,8 @@ using namespace juce;
 using Parameters=AudioProcessorValueTreeState;
 Parameters::ParameterLayout layout() {
     Parameters::ParameterLayout list;
-    for(const auto& p:panel::params()){
-        ParameterID id{p.id,1};
+    auto add=[&](const panel::Param& p,int version){
+        ParameterID id{p.id,version};
         if(p.toggle())
             list.add(std::make_unique<AudioParameterBool>(id,p.name,p.initial>.5f));
         else if(p.port==40)
@@ -35,13 +35,30 @@ Parameters::ParameterLayout layout() {
                     [p](float,float,float t){return p.norm(t);});
             list.add(std::make_unique<AudioParameterFloat>(id,p.name,r,p.initial,AudioParameterFloatAttributes{}.withLabel(p.units)));
         }
+    };
+    for(const auto& p:panel::params()){
+        if(panel::current==panel::multi && (p.port==22||p.port==23))
+            add(panel::legacyCross[p.port-22],1);
+        else add(p,1);
+    }
+    if constexpr(panel::current==panel::multi){
+        add(panel::param(22),2);
+        add(panel::param(23),2);
     }
     return list;
 }
-class Processor final:public AudioProcessor {
+class Processor final:public AudioProcessor,private Parameters::Listener {
     Parameters state{*this,nullptr,"Controls",layout()};
     std::array<std::atomic<float>*,panel::slots> raw{};
     panel::Levels meters{};
+    panel::LegacyFlags legacy{};
+    void parameterChanged(const String& id,float) override{
+        // The last lane changed for each handle wins, without writing into host automation.
+        for(int i=0;i<2;++i){
+            if(id==panel::legacyCross[i].id)legacy[i]=true;
+            if(id==panel::param(22+i).id)legacy[i]=false;
+        }
+    }
     float v[panel::slots]{};
 #if AWK_MODEL == 0
     std::array<float,10> saved{};
@@ -57,8 +74,23 @@ class Processor final:public AudioProcessor {
 public:
     Processor():AudioProcessor(BusesProperties{}.withInput("Input",channels(),true).withOutput("Output",channels(),true)){
         for(const auto& p:panel::params())raw[p.port]=state.getRawParameterValue(p.id);
+        if constexpr(panel::current==panel::multi){
+            for(const auto& p:panel::legacyCross){
+                raw[p.port]=state.getRawParameterValue(p.id);
+                state.addParameterListener(p.id,this);
+                state.addParameterListener(panel::param(p.port-20).id,this);
+            }
+        }
     }
-    ~Processor() override{releaseResources();}
+    ~Processor() override{
+        if constexpr(panel::current==panel::multi){
+            for(const auto& p:panel::legacyCross){
+                state.removeParameterListener(p.id,this);
+                state.removeParameterListener(panel::param(p.port-20).id,this);
+            }
+        }
+        releaseResources();
+    }
     bool isBusesLayoutSupported(const BusesLayout& b)const override{
         return b.getMainInputChannelSet()==channels() && b.getMainOutputChannelSet()==channels();
     }
@@ -95,6 +127,9 @@ public:
         float* out[]={audio.getWritePointer(0),audio.getWritePointer(1)};
         if(v[16]>.5f)renderShimmer(engine,out,n);
 #else
+        for(int i=0;i<2;++i)
+            if(legacy[i])v[22+i]=raw[panel::legacyCross[i].port]->load(std::memory_order_relaxed);
+        if(v[22]>v[23])std::swap(v[22],v[23]);
         for(const auto& p:panel::params())engine->setParameterValue(p.port-4,v[p.port]);
         const float* in[]={audio.getReadPointer(0),audio.getReadPointer(1)};
         float* out[]={audio.getWritePointer(0),audio.getWritePointer(1)};
@@ -104,6 +139,8 @@ public:
     }
     void getStateInformation(MemoryBlock& dest) override{
         auto xml=state.copyState().createXml();
+        if constexpr(panel::current==panel::multi)
+            for(int i=0;i<2;++i)xml->setAttribute("legacyCross"+String(i),legacy[i].load());
 #if AWK_MODEL == 0
         std::array<float,10> profile;
         {
@@ -132,6 +169,8 @@ public:
         }
 #endif
         state.replaceState(ValueTree::fromXml(*xml));
+        if constexpr(panel::current==panel::multi)
+            for(int i=0;i<2;++i)legacy[i]=xml->getBoolAttribute("legacyCross"+String(i),true);
     }
     const String getName()const override{return JucePlugin_Name;}
     bool acceptsMidi()const override{return false;}
@@ -144,7 +183,7 @@ public:
     const String getProgramName(int) override{return {};}
     void changeProgramName(int,const String&) override{}
     bool hasEditor()const override{return true;}
-    AudioProcessorEditor* createEditor() override{return new NativeEditor(*this,state,&meters);}
+    AudioProcessorEditor* createEditor() override{return new NativeEditor(*this,state,&meters,&legacy);}
 };
 }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter(){return new Processor;}

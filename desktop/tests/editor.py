@@ -78,6 +78,30 @@ assert log and log[-1][0]==port,(log,name)
 assert image().tobytes()!=picture.tobytes()
 d.receive(ui,port,4,0,c.byref(F(0)))
 spin()
+if name=='zam':
+    # The original LV2 values are in Hz. Both thumbs may occupy 1400 Hz.
+    import math
+    def at(hz):return round(145+466*math.log(hz/20)/math.log(700))
+    def drag(k,hz,y,x,push=False):
+        start=len(log)
+        mouse('mousemove',at(hz),y)
+        mouse('mousedown',1)
+        mouse('mousemove',x,y)
+        mouse('mouseup',1)
+        assert {p for p,v in log[start:]}==({22,23} if push else {k}),log[start:]
+        assert log[-1][0]==k
+        return log[-1][1]
+    up=drag(22,160,250,at(3200),True)
+    assert 3150<up<3250 and log[-2]==(23,math.ceil(up*4/3))
+    down=drag(23,log[-2][1],250,at(90),True)
+    assert 88<=down<=92 and log[-2]==(22,math.floor(down*3/4))
+    before=len(log)
+    for k in (22,23):d.receive(ui,k,4,0,c.byref(F(1400)))
+    spin()
+    assert before==len(log)
+    assert drag(22,1400,240,136)==20
+    assert 4900<drag(23,1400,250,at(5000))<5100
+    print('PASS crossover pushes in both directions, coincident handles and recall',flush=True)
 assert Size.from_address(d.extra(base+b'resize')).fn(ui,w+20,h+10)==0
 spin()
 d.close(ui)

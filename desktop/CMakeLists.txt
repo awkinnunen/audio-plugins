@@ -54,7 +54,11 @@ else()
     set(formats VST3)
 endif()
 function(effect target model code product name company manu identifier)
-    juce_add_plugin(${target}
+    set(plugin_version "${PROJECT_VERSION}")
+    if(model EQUAL 2)
+        set(plugin_version "1.0.2")
+    endif()
+    juce_add_plugin(${target} VERSION "${plugin_version}"
         FORMATS ${formats} COMPANY_NAME "${company}" PLUGIN_NAME "${name}"
         PRODUCT_NAME "${product}" PLUGIN_MANUFACTURER_CODE ${manu} PLUGIN_CODE ${code}
         BUNDLE_ID "${identifier}" COPY_PLUGIN_AFTER_BUILD FALSE

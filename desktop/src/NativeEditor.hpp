@@ -6,22 +6,35 @@
 class NativeEditor final : public juce::AudioProcessorEditor, private juce::Timer {
     juce::AudioProcessorValueTreeState& controls;
     const panel::Levels* levels;
+    panel::LegacyFlags* legacy;
     std::array<juce::RangedAudioParameter*,panel::slots> links{};
     panel::Face face{false};
     void timerCallback() override {
         bool dirty=false;
         for(int k=0;k<panel::slots;k++){
-            float x=links[k]?links[k]->convertFrom0to1(links[k]->getValue()):
+            auto* link=links[k];
+            if constexpr(panel::current==panel::multi){
+                if(k==42||k==43)continue;
+                if((k==22||k==23)&&(*legacy)[k-22])link=links[panel::legacyCross[k-22].port];
+            }
+            float x=link?link->convertFrom0to1(link->getValue()):
                 levels?(*levels)[k].load(std::memory_order_relaxed):face.v[k];
             if(x!=face.v[k]){face.v[k]=x;dirty=true;}
         }
         if(dirty)face.repaint();
     }
 public:
-    NativeEditor(juce::AudioProcessor& owner,juce::AudioProcessorValueTreeState& tree,const panel::Levels* meters)
-        :AudioProcessorEditor(owner), controls(tree),levels(meters){
+    NativeEditor(juce::AudioProcessor& owner,juce::AudioProcessorValueTreeState& tree,const panel::Levels* meters,
+                 panel::LegacyFlags* original=nullptr)
+        :AudioProcessorEditor(owner), controls(tree),levels(meters),legacy(original){
         for(const auto& item:panel::params())links[item.port]=controls.getParameter(item.id);
-        face.write=[this](int k,float x){if(auto* p=links[k])p->setValueNotifyingHost(p->convertTo0to1(x));};
+        if constexpr(panel::current==panel::multi)
+            for(const auto& item:panel::legacyCross)links[item.port]=controls.getParameter(item.id);
+        face.write=[this](int k,float x){
+            if constexpr(panel::current==panel::multi)
+                if(k==22||k==23)(*legacy)[k-22]=false;
+            if(auto* p=links[k])p->setValueNotifyingHost(p->convertTo0to1(x));
+        };
         face.gesture=[this](int k,bool begin){
             if(auto* p=links[k]){if(begin)p->beginChangeGesture();else p->endChangeGesture();}
         };
