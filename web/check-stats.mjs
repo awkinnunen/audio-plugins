@@ -9,7 +9,10 @@ function open({url=home,referrer='',navigator={},frame=false,visibilityState='vi
   const requests=[]
   const window=new EventTarget()
   window.top=frame?{}:window
-  const document=Object.assign(new EventTarget(),{visibilityState,referrer,querySelectorAll:()=>[]})
+  const plugins=[{id:'deusva',name:'Deusva'},{id:'fast',name:'Shimmizita Fast'},
+                 {id:'prism',name:'Bass Prism Stereo',recipe:'prism.mk'}]
+  const frames=['deusva','fast'].map(id=>Object.assign(new EventTarget(),{parentElement:{id}}))
+  const document=Object.assign(new EventTarget(),{visibilityState,referrer,querySelectorAll:()=>frames})
   const fetch=(path,options)=>{
     const url=new URL(path)
     assert.equal(url.origin+url.pathname,'https://awkinnunen.goatcounter.com/count')
@@ -22,14 +25,29 @@ function open({url=home,referrer='',navigator={},frame=false,visibilityState='vi
     return Promise.reject(new Error('Blocked by browser'))
   }
   runInNewContext(script,{window,document,URL,URLSearchParams,navigator,location:new URL(url),
-                          fetch,tracks:{overglint:'Overglint'}})
-  return {window,document,requests}
+                          fetch,plugins,tracks:{overglint:'Overglint'},platforms:{dwarf:'MOD Dwarf'},paths:()=>['dwarf']})
+  function exercise(){
+    for(const detail of ['private.wav','prism','deusva','deusva'])
+      window.dispatchEvent(new CustomEvent('downloads-opened',{detail}))
+    for(const panel of frames){
+      for(let i=0;i<2;i++)panel.dispatchEvent(new Event('local-playback-start'))
+    }
+    const link={dataset:{plugin:'deusva',platform:'dwarf',format:'LV2'}}
+    const click=new Event('click')
+    Object.defineProperties(click,{button:{value:0},target:{value:{closest:()=>link}}})
+    document.dispatchEvent(click)
+  }
+  return {window,document,requests,exercise}
 }
 
 for(const options of [{url:'http://localhost:8000/audio-plugins/'},{url:home+'fast.html'},
+                       {url:home+'?preview=1#deusva'},{url:home+'index.html?demo=fast&preview=1'},
                        {frame:true},{navigator:{globalPrivacyControl:true}},
-                       {navigator:{doNotTrack:'1'}},{navigator:{webdriver:true}}])
-  assert.deepEqual(open(options).requests,[])
+                       {navigator:{doNotTrack:'1'}},{navigator:{webdriver:true}}]){
+  const test=open(options)
+  test.exercise()
+  assert.deepEqual(test.requests,[])
+}
 
 const page={p:'/audio-plugins/',t:'Audio plug-ins'}
 for(const referrer of ['',home+'credits.html','file:///private.wav','invalid'])
@@ -37,7 +55,7 @@ for(const referrer of ['',home+'credits.html','file:///private.wav','invalid'])
 assert.deepEqual(open({url:home+'?utm_source=reddit'}).requests,
                  [{...page,q:'?utm_campaign=catalog&utm_source=reddit'}])
 
-const {requests,window,document}=open({
+const {requests,window,document,exercise}=open({
   url:home+'?demo=overglint&utm_campaign=Plugins&utm_source=MOD-forum&token=secret#secret',
   referrer:'https://forum.example/private?secret#secret',visibilityState:'hidden'
 })
@@ -48,4 +66,12 @@ for(const detail of ['private.wav','overglint','overglint'])
   window.dispatchEvent(new CustomEvent('comparison-start',{detail}))
 const tags={q:'?utm_campaign=plugins&utm_source=mod-forum',r:'https://forum.example/'}
 assert.deepEqual(requests,[{...tags,...page},{...tags,p:'listen-overglint',t:'Listen · Overglint',e:'1'}])
-console.log('Catalog privacy, campaign attribution and deduplication passed')
+exercise()
+exercise()
+assert.deepEqual(requests.slice(2),[
+  {...tags,p:'interest-deusva',t:'Download dialog · Deusva',e:'1'},
+  {...tags,p:'upload-deusva',t:'Local audio · Deusva',e:'1'},
+  {...tags,p:'upload-fast',t:'Local audio · Shimmizita Fast',e:'1'},
+  {...tags,p:'download-deusva-dwarf-lv2',t:'Download · Deusva · MOD Dwarf · LV2',e:'1'}
+])
+console.log('Catalog privacy, preview, campaigns, local playback, download dialogs and deduplication passed')

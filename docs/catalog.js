@@ -105,7 +105,7 @@ function card(p) {
   const stats=p.test?'<details><summary>'+svg('down')+'<strong>'+p.test+'</strong> · '+p.machine+'</summary><p>'+p.measurement+' '+link(p.benchmark,'Test details')+'</p></details>':''
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v='+(p.id==='deusva'?8:7)
+    const path=p.id+'.html?v=9'
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         <div class="type">${p.type}</div><h3>${p.name}</h3>
@@ -190,6 +190,7 @@ function files(p) {
     }
   }
   modal('files',html)
+  if(!p.recipe)window.dispatchEvent(new CustomEvent('downloads-opened',{detail:p.id}))
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button')

@@ -243,6 +243,13 @@ async function player(){
 }
 async function catalog(){
   const frames=[...document.querySelectorAll('.tracker iframe')]
+  const opened=[]
+  window.addEventListener('downloads-opened',e=>{
+    check(dialog.open&&dialog.classList.contains('files'),'download dialog must be visible')
+    opened.push(e.detail)
+  })
+  let localPlays=0
+  for(const frame of frames)frame.addEventListener('local-playback-start',()=>localPlays++)
   check(frames.length===5,'five testers')
   const stacked=()=>{
     let bottom=-Infinity
@@ -307,6 +314,7 @@ async function catalog(){
     check(dialog.open,'gallery');dialog.close()
   }
   check($('#listen-safety').offsetHeight>0,'catalog hearing warning')
+  check(!opened.length&&!localPlays,'gallery and stock demos do not signal downloads or local playback')
   for(const p of plugins){
     const own=['deusva','overglint','double-tracker'].includes(p.id)
     const frame=document.querySelector('#'+p.id+' iframe')
@@ -328,6 +336,7 @@ async function catalog(){
     }
     dialog.close()
   }
+  check(opened.join(',')===plugins.filter(p=>!p.recipe).map(p=>p.id).join(','),'only package dialogs signal interest')
   measure(document,innerWidth,'catalog')
   return {id:'catalog',width:innerWidth}
 }
@@ -348,6 +357,11 @@ function longRecording(){
 }
 async function filesTest(){
   const frames=[...document.querySelectorAll('.tracker iframe')]
+  const localPlays=[]
+  for(const frame of frames)frame.addEventListener('local-playback-start',e=>{
+    check(e.detail===undefined&&frame.contentDocument.body.classList.contains('playing'),'local playback signal carries no file data')
+    localPlays.push(frame.parentElement.id)
+  })
   check(frames.map(f=>f.parentElement.id).join(',')==='double-tracker,overglint,deusva,zam,fast','all file players')
   check([...document.querySelectorAll('article')].slice(0,4).map(n=>n.id).join(',')==='double-tracker,overglint,deusva,zam','demo order')
   for(const frame of frames)frame.loading='eager'
@@ -377,10 +391,12 @@ async function filesTest(){
     check(menu.selectedOptions[0].textContent===wav.name,id+' file label')
     check(note.textContent.includes('5:00'),id+' length message')
     if(id==='deusva')check(q('#quiet').disabled,id+' no extra gain')
+    check(localPlays.length===done.length,id+' selecting a file does not count')
     play.click()
     await until(()=>play.textContent.includes('Pause')||note.hasAttribute('data-error'),id+' play')
     check(!note.hasAttribute('data-error'),id+' '+note.textContent)
     await until(()=>Number(pos.value)>.05&&win.readLevel?.()>.001,id+' audio '+note.textContent)
+    check(localPlays.length===done.length+1&&localPlays.at(-1)===id,id+' local playback on the right panel')
     const peak=win.readLevel()
     check(Number.isFinite(peak)&&peak<.90,id+' peak '+peak)
     if(id==='double-tracker'){
@@ -446,5 +462,6 @@ async function filesTest(){
   await until(()=>sample.value==='local'&&+last.querySelector('#pos').max===300,'upload from reverb panel')
   last.querySelector('#forget').click()
   await until(()=>sample.value==='0'&&+last.querySelector('#pos').max===12,'return to arpeggio')
+  check(localPlays.length===frames.length,'shared demos and unplayed uploads do not count')
   return {id:'upload',width:innerWidth,players:done}
 }

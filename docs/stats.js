@@ -6,6 +6,8 @@
   if(location.origin!=='https://awkinnunen.github.io' ||
      ![catalog,catalog+'index.html'].includes(location.pathname) || window!==window.top ||
      navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack==='1')return
+  const query=new URLSearchParams(location.search)
+  if(query.get('preview')==='1')return
 
   // Keep the referring site, never its path, query, credentials or fragment.
   const attribution=new URLSearchParams()
@@ -16,7 +18,6 @@
   }catch{ /* Direct visit or referrer withheld. */ }
 
   // Rebuild GoatCounter's campaign query from short, public labels only.
-  const query=new URLSearchParams(location.search)
   const label=key=>{
     const value=query.get(key)
     return /^[a-z][a-z0-9_-]{0,39}$/i.test(value||'')?value.toLowerCase():''
@@ -55,12 +56,20 @@
   window.addEventListener('comparison-start',({detail:id})=>{
     if(Object.hasOwn(tracks,id))count('listen-'+id,'Listen · '+tracks[id])
   })
+  window.addEventListener('downloads-opened',({detail:id})=>{
+    const plugin=plugins.find(p=>p.id===id && !p.recipe)
+    if(plugin)count('interest-'+id,'Download dialog · '+plugin.name)
+  })
 
   // The frames' demo-play message requests focus before audio starts.
   // Count actual playback using just the player's running state.
   for(const frame of document.querySelectorAll('.tracker iframe')){
     const plugin=plugins.find(p=>p.id===frame.parentElement.id)
     if(!plugin)continue
+    // The frame signals successful local playback without exposing the File.
+    frame.addEventListener('local-playback-start',()=>{
+      count('upload-'+plugin.id,'Local audio · '+plugin.name)
+    })
     function watch(){
       const body=frame.contentDocument?.body
       if(!body)return

@@ -12,7 +12,19 @@ Only one player runs at a time. Reset restores the demo controls and profile. St
 
 ## Catalog statistics
 
-[The counter](../docs/stats.js) runs only on the published catalog. It sends a visit to [GoatCounter](https://www.goatcounter.com/help/pixel) once the page is visible. It counts the first play of each comparison (`listen-`) and interactive panel (`try-`) and the first click on each package link (`download-`) per page visit. It skips recipes and source links. A click does not confirm a completed download.
+[The counter](../docs/stats.js) runs only on the published catalog. It sends a visit to [GoatCounter](https://www.goatcounter.com/help/pixel) once the page is visible. Each of these actions counts once per item per page load.
+
+| Event prefix | Action |
+| --- | --- |
+| `listen-` | Start a Dry / FX comparison. |
+| `try-` | Start an interactive player with any source. |
+| `upload-` | Play a local recording through that plug-in. Selecting a file or sharing it with another panel does not count until playback starts there. |
+| `interest-` | Open the plug-in’s download dialog. |
+| `download-` | Click a package link, identified by plug-in, platform and format. |
+
+A first play with a local recording counts as both a trial and local playback. The frame sends an event with no payload. The counter gets the plug-in ID from the catalog. Recipes and source links are excluded. A click does not confirm a completed download.
+
+For a [preview without analytics](https://awkinnunen.github.io/audio-plugins/?preview=1), use `?preview=1` on the catalog URL. This skips visits and events for that page load without saving a browser preference.
 
 The referrer is limited to the external domain. For a shared link such as `?utm_campaign=plugins&utm_source=mod-forum#overglint`, the catalog passes only those two campaign labels. Use up to 40 ASCII letters, digits, hyphens or underscores, starting with a letter. Local previews, embedded catalogs, standalone players and browsers signalling Global Privacy Control or Do Not Track skip the counter. See [Privacy](../docs/credits.html#privacy).
 

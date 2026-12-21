@@ -190,6 +190,7 @@ function installSources(options){
       arm()
       play.textContent='Ⅱ Pause'
       document.body.classList.add('playing')
+      if(catalog&&clip.file)window.frameElement?.dispatchEvent(new Event('local-playback-start'))
       const tick=()=>{
         if(run!==request||current!==clip)return
         display()
