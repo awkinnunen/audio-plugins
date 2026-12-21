@@ -9,10 +9,10 @@ work=repo/'build/web'
 site=repo/'docs'
 projects=repo.parent
 spec={
-    'deusva':('Deusva','9fbe6feae334c98be9a76da391d8b47c160dcef6','urn:plugarikehitys:usva',552000,1),
-    'overglint':('Overglint','91bfa8a981ecd7a65d34507576fb0623042026cb','urn:plugarikehitys:a-stretch',432000,2),
-    'fast':('Shimmizita-Fast','a602dff107165e9d4dbf83e1b48fe4fac4693d7f','urn:plugarikehitys:shimmizita-fast',576000,2),
-    'zam':('ZaMultiCompX2-Extended','205feb2b01bfebda0a3e77ce7d8d9c640546ad86','https://github.com/awkinnunen/ZaMultiCompX2-Extended',240000,2)
+    'deusva':('Deusva','5f9cfafbf4aee329d0ed42243f3669539a8f9c57','urn:plugarikehitys:usva',552000,1),
+    'overglint':('Overglint','1fecc317cc09173d175d5de0bcd46996e0b8d29a','urn:plugarikehitys:a-stretch',432000,2),
+    'fast':('Shimmizita-Fast','b9459b4b893828de044119cf473671c887f0a25a','urn:plugarikehitys:shimmizita-fast',576000,2),
+    'zam':('ZaMultiCompX2-Extended','be512bbcc2253572758ad54ebac137e0647db68e','https://github.com/awkinnunen/ZaMultiCompX2-Extended',240000,2)
 }
 def source(name,path):
     if name=='zam':

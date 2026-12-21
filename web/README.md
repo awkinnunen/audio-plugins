@@ -32,11 +32,11 @@ The referrer is limited to the external domain. For a shared link such as `?utm_
 
 | Demo | Engine | Listening example |
 | --- | --- | --- |
-| Overglint | [1.2.1](https://github.com/awkinnunen/Overglint/tree/91bfa8a981ecd7a65d34507576fb0623042026cb) | 9 s of Josh Woodward’s Swansong with the settings from the catalog session. |
-| ZaMultiCompX2 Extended | [1.0.2](https://github.com/awkinnunen/ZaMultiCompX2-Extended/tree/205feb2b01bfebda0a3e77ce7d8d9c640546ad86) | 5 s of bass on both channels or a 5 s stereo Swansong excerpt. The interactive starting preset enables three bands in Linked mode. |
-| Shimmizita Fast | [Fast](https://github.com/awkinnunen/Shimmizita-Fast/tree/a602dff107165e9d4dbf83e1b48fe4fac4693d7f) | 12 s bass arpeggio with Mix at 21.5%, Pitch shift at 0 st and Pitch mix at 0%. |
-| Deusva | [1.1.0](https://github.com/awkinnunen/Deusva/tree/9fbe6feae334c98be9a76da391d8b47c160dcef6) | Original bass performance. The stored LV2 profile, nine levels and hum mask, is restored at initial load and Reset. |
-| Double Tracker | [0.2.1](https://github.com/awkinnunen/Double-Tracker/tree/v0.2.1) with the original:double Mix display | Bright Pick. The Mix readout shows original first and double second. The stored value 45 appears as 55:45. |
+| Overglint | [1.2.1](https://github.com/awkinnunen/Overglint/tree/1fecc317cc09173d175d5de0bcd46996e0b8d29a) | 9 s of Josh Woodward’s Swansong with the settings from the catalog session. |
+| ZaMultiCompX2 Extended | [1.0.2](https://github.com/awkinnunen/ZaMultiCompX2-Extended/tree/be512bbcc2253572758ad54ebac137e0647db68e) | 5 s of bass on both channels or a 5 s stereo Swansong excerpt. The interactive starting preset enables three bands in Linked mode. |
+| Shimmizita Fast | [Fast](https://github.com/awkinnunen/Shimmizita-Fast/tree/b9459b4b893828de044119cf473671c887f0a25a) | 12 s bass arpeggio with Mix at 21.5%, Pitch shift at 0 st and Pitch mix at 0%. |
+| Deusva | [1.1.0](https://github.com/awkinnunen/Deusva/tree/5f9cfafbf4aee329d0ed42243f3669539a8f9c57) | Original bass performance. The stored LV2 profile, nine levels and hum mask, is restored at initial load and Reset. |
+| Double Tracker | [0.2.1](https://github.com/awkinnunen/Double-Tracker/tree/v0.2.1-ui.2) with the original:double Mix display | Bright Pick. The Mix readout shows original first and double second. The stored value 45 appears as 55:45. |
 
 The browser host runs Shimmizita Fast, Overglint and Deusva through their LV2 descriptors. For ZaMultiCompX2, the build extracts the upstream DSP class without DPF in the same manner as the desktop adapter. The browser reuses the MOD editor scripts. The host provides the port, control and meter updates. Compatibility tests use the Shimmizita Fast, Overglint and Deusva Linux LV2 release binaries and a separate Linux LV2 build of the ZaMultiCompX2 processor with DPF.
 
@@ -63,7 +63,7 @@ Learn processes two seconds of background from a separate pause of the same take
 Run the commands below from the root of this repository on Linux. Each player in `docs` embeds the audio and demo settings used to build it. On a clean build the script reads these from the HTML. Once extracted, `build/web/<name>/material.json` takes precedence. There is no need for the full recording or a pedalboard backup.
 
 - Clone [Overglint](https://github.com/awkinnunen/Overglint), [Deusva](https://github.com/awkinnunen/Deusva) and [Shimmizita Fast](https://github.com/awkinnunen/Shimmizita-Fast) next to this repository. For Double Tracker, set `TRACKER_ROOT` to a local clone of [Double Tracker](https://github.com/awkinnunen/Double-Tracker) containing the v0.2.1 revision. The build reads the commits linked above with `git show`.
-- Place [Overglint’s LV2 archive](https://github.com/awkinnunen/Overglint/releases/download/v1.2.1/Overglint-1.2.1-Linux-x86_64-LV2.tar.gz) in `../Overglint/downloads/`. Place [Shimmizita Fast’s LV2 archive](https://github.com/awkinnunen/audio-plugins/releases/download/desktop-2026-12-18/ShimmizitaFast-Linux-LV2.zip) and [Deusva’s LV2 archive](https://github.com/awkinnunen/Deusva/releases/download/v1.1.0/Deusva-Linux-LV2.zip) in `build/packages/`. These are the Linux reference binaries for the tests.
+- Place [Overglint’s LV2 archive](https://github.com/awkinnunen/Overglint/releases/download/v1.2.1-ui.2/Overglint-1.2.1-Linux-x86_64-LV2.tar.gz) in `../Overglint/downloads/`. Place [Shimmizita Fast’s LV2 archive](https://github.com/awkinnunen/audio-plugins/releases/download/desktop-2026-12-21-wave/ShimmizitaFast-Linux-LV2.zip) and [Deusva’s LV2 archive](https://github.com/awkinnunen/Deusva/releases/download/v1.1.0-ui.1/Deusva-Linux-LV2.zip) in `build/packages/`. These are the Linux reference binaries for the tests.
 - The first command prepares the pinned ZaMultiCompX2 and DPF sources. The build compiles a temporary LV2 reference and extracts the same DSP class for WebAssembly.
 - Set `WASI_ROOT` to an LLVM 22 installation with Clang, LLD, the WASI sysroot, libc++ headers and compiler runtime. The default is `../double-tracker/dwarf/build/wasm-sdk/usr`. You will also need Python 3.12+, Git, GNU Make, a C++17 compiler, Node.js and the browsers used in the tests.
 
@@ -80,7 +80,7 @@ BROWSER=brave-browser WIDTHS='1440 390' python3 -B web/test.py
 python3 -m http.server --directory docs --bind 127.0.0.1
 ```
 
-Use `python3 -B web/build.py --pages` to update the shell after an initial compilation. The catalog serves all five interactive players on the same scrolling page. Its MP3 comparisons require HTTP. Individual HTML players also work directly from disk. The Double Tracker page uses the shared streaming adapter with the panel and embedded loop renderer from [Double Tracker](https://github.com/awkinnunen/Double-Tracker/tree/v0.2.1/web).
+Use `python3 -B web/build.py --pages` to update the shell after an initial compilation. The catalog serves all five interactive players on the same scrolling page. Its MP3 comparisons require HTTP. Individual HTML players also work directly from disk. The Double Tracker page uses the shared streaming adapter with the panel and embedded loop renderer from [Double Tracker](https://github.com/awkinnunen/Double-Tracker/tree/v0.2.1-ui.2/web).
 
 ## Verification
 

@@ -4,7 +4,7 @@ from build import web, site, projects, work, with_hearing_notice
 from pathlib import Path
 import base64, os, re, subprocess as sp, tarfile, tempfile
 
-revision='d0dde6e07a5ec90a39081ec4d65ae28f6ca341d5'
+revision='304ab7eaf93d5e2dbd3f8a209a3959a21caf8af0'
 def build_tracker():
     src=Path(os.environ.get('TRACKER_ROOT',projects/'double-tracker/release/Double-Tracker'))
     target=work/'double-tracker'
@@ -14,7 +14,7 @@ def build_tracker():
     with tempfile.TemporaryDirectory() as tmp:
         stage=Path(tmp)
         sp.run(['git','-C',src,'archive','--format=tar','--output='+str(stage/'input.tar'),
-                revision,'web','dwarf','src','tools'],check=True)
+                revision,'web','dwarf','src','tools','DISCLAIMER.txt'],check=True)
         with tarfile.open(stage/'input.tar') as tf:tf.extractall(stage,filter='data')
         render=stage/'web/render.cpp'
         render.write_text(render.read_text()+'\n#include <cstring>\n#define TRACKER\n#include "stream.hpp"\n')

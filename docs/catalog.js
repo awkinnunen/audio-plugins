@@ -4,15 +4,15 @@ const svg = id => '<svg aria-hidden="true"><use href="#'+id+'"/></svg>'
 const git = 'https://github.com/'
 const mine = git+'awkinnunen/'
 const native = mine+'audio-plugins/releases/'
-const tag = 'desktop-2026-12-18'
-const zamFiles=mine+'ZaMultiCompX2-Extended/releases/download/v1.0.2/ZaMultiCompX2-Extended-1.0.2-'
-const overTag='v1.2.1-docs.1'
-const trackerTag='v0.2.1-docs.1'
-const deusvaTag='v1.1.0'
+const tag = 'desktop-2026-12-21-wave'
+const zamFiles=mine+'ZaMultiCompX2-Extended/releases/download/v1.0.2-ui.1/ZaMultiCompX2-Extended-1.0.2-'
+const overTag='v1.2.1-ui.2'
+const trackerTag='v0.2.1-ui.2'
+const deusvaTag='v1.1.0-ui.1'
 const overFiles=mine+'Overglint/releases/download/'+overTag+'/'
 const over=overFiles+'Overglint-1.2.1-'
 const deusvaFiles=mine+'Deusva/releases/download/'+deusvaTag+'/'
-const helm = mine+'Helm-Bass-Synth-Suite/raw/01c11dede3cd5e0444f81faf361e705f80206886/downloads/'
+const helm = mine+'Helm-Bass-Synth-Suite/releases/download/v1.0.0-ui.1/'
 const upstream = git+'danimourinho/bass-prism'
 const link = (url,text) => '<a href="'+url+'">'+text+' '+svg('external')+'</a>'
 const trackerFiles=mine+'Double-Tracker/releases/download/'+trackerTag+'/'
@@ -26,46 +26,46 @@ const plugins = [
   },
   {
     id:'overglint', name:'Overglint', type:'Stereo enhancer', repo:mine+'Overglint',
-    art:[['overglint.png','Desktop'],['overglint-mod.png','MOD Dwarf']],
+    art:[['overglint.png?v=wave1','Desktop'],['overglint-mod.png?v=wave1','MOD Dwarf']],
     text:'Lift quiet details, add touch-sensitive saturation and bring out upper harmonics. Route Dyno before, alongside or after upward compression in four bands.',
     info:'Listen to the guitar attack and vocal consonants in Josh Woodward’s “Swansong”. Dyno follows Upward Comp on Presence and Air. Each band has two meters. The Exciter has its own mix. No added latency.',
     demos:['overglint'], pkg:'Overglint', version:'1.2.1', dwarf:over+'Dwarf-LV2.tar.gz',
     source:over+'LV2-source.zip', release:overTag, packages:overFiles, desktopSource:over+'source.zip'
   },{
     id:'deusva', name:'Deusva', type:'Adaptive noise reduction', repo:mine+'Deusva',
-    art:[['deusva.png?v=2','MOD Dwarf'],['deusva-desktop.png?v=2','Desktop']],
+    art:[['deusva.png?v=wave1','MOD Dwarf'],['deusva-desktop.png?v=wave1','Desktop']],
     text:'Mute the strings and tap Learn. In two seconds Deusva learns your rig’s noise, so it can turn down hiss and mains hum while a low note still rings.',
     info:'Deusva opens smoothly while preserving sharp attacks. Release sets how quickly noise reduction returns, from 10 to 500 ms. Listen isolates the removed sound. Your session saves the noise profile. The LV2 bundle keeps its original Usva name for compatibility.',
     demos:['deusva'], pkg:'Deusva', version:'1.1.0', dwarf:deusvaFiles+'Deusva-dwarf.tar.gz',
     source:deusvaFiles+'Deusva-1.1.0-source.zip', release:deusvaTag, packages:deusvaFiles, desktopSource:deusvaFiles+'Deusva-desktop-source.zip'
   },{
     id:'zam', name:'ZaMultiCompX2 Extended', type:'Three-band compressor', repo:mine+'ZaMultiCompX2-Extended',
-    art:[['zam.png?v=5','MOD Dwarf'],['zam-desktop.png?v=5','Desktop']],
+    art:[['zam.png?v=wave1','MOD Dwarf'],['zam-desktop.png?v=wave1','Desktop']],
     text:'A new panel for Damien Zammit’s stereo compressor puts all three bands, live transfer curves and gain reduction in one view. Switch detectors or sum the bass to mono.',
     test:'30–48% less CPU time', machine:'Desktop benchmark',
     measurement:'In the original optimization test at 48 kHz and 128 frames per block, processing 256,000 frames took 82 → 57 ms in Average and 84 → 44 ms in Max. This measures the DSP change on desktop. Dwarf results and Dual Mono load can differ.',
     benchmark:git+'zamaudio/zam-plugins/pull/113', origin:git+'zamaudio/zam-plugins/tree/master/plugins/ZaMultiCompX2',
     info:'Version 1.0.2 includes the red and blue crossover handles on every platform. Use Low crossover and High crossover for new automation. The legacy lanes preserve previous VST3 and AU projects.',
-    demos:['zam'], pkg:'ZaMultiCompX2-Extended', version:'1.0.2', desktopTag:'zam-1.0.2',
+    demos:['zam'], pkg:'ZaMultiCompX2-Extended', version:'1.0.2', desktopTag:tag,
     dwarf:zamFiles+'Dwarf.tar.gz', modDesktop:zamFiles+'MOD-Desktop-Linux-x86_64.tar.gz',
-    source:zamFiles+'source.tar.gz', release:'v1.0.2'
+    source:zamFiles+'source.tar.gz', release:'v1.0.2-ui.1'
   },{
     id:'helm', name:'Helm Bass Synth Suite', type:'Bass-to-CV tracker + synth', repo:mine+'Helm-Bass-Synth-Suite',
-    art:[['helm.jpg','Helm Synth for bass'],['jt.png','JTBAssMIDI CV']],
+    art:[['helm.jpg?v=wave1','Helm Synth for bass'],['jt.png?v=wave1','JTBAssMIDI CV']],
     text:'JT drives Helm over four CV connections for pitch, dynamics, note triggers and synth fade. A new ADF pitch detector works alongside YIN to catch low notes early.',
     info:'Play one bass note at a time. You hear the pluck through Helm’s filter while JT finds the pitch. The synth then fades in and follows your slides and bends. The suite includes both plug-ins, 48 presets, the installer and source.',
     demos:['filtered','arp','stutter'], version:'1.0.0', dwarf:helm+'Helm-Bass-Synth-Suite.zip',
-    source:helm+'Source.zip', release:'v1.0.0-docs.1'
+    source:helm+'Source.zip', release:'v1.0.0-ui.1'
   },{
     id:'fast', name:'Shimmizita Fast', type:'Stereo shimmer reverb', repo:mine+'Shimmizita-Fast',
-    section:'optimized', art:[['fast.png','MOD Dwarf'],['shimmer-desktop.png','Desktop'],['gx.png','Original Guitarix Gxshimmizita']],
+    section:'optimized', art:[['fast.png?v=wave1','MOD Dwarf'],['shimmer-desktop.png?v=wave1','Desktop'],['gx.png','Original Guitarix Gxshimmizita']],
     text:'An optimized version of Guitarix’s Gxshimmizita. The demo uses stereo reverb with pitch shifting off. Listen for the upper notes of the bass arpeggio ringing into the next chord.',
     test:'73–80% less CPU time', machine:'MOD Dwarf',
     measurement:'At 48 kHz with 256-frame blocks, a single instance used 17.7% of one core before optimization and 3.6% after at pitch 0. At +5 semitones the figures were 34.1% and 9.2%. Medians of six runs against Gxshimmizita 28.3.',
     benchmark:mine+'Shimmizita-Fast#dwarf-performance', origin:git+'brummer10/guitarix/tree/master/trunk/src/LV2/gx_shimmizita.lv2',
     info:'The demo uses 21.5% Mix with Pitch Shift and Pitch Mix both at zero. Low and high decay times are 1.95 and 6.8 seconds. Fast keeps all twelve controls and double-precision delay lines. Its own identifier lets it run alongside the original.',
-    demos:['fast'], pkg:'ShimmizitaFast', version:'Fast', dwarf:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-18/ShimmizitaFast-Dwarf.tar.gz',
-    source:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-18/ShimmizitaFast-source.zip', release:'dwarf-fast-2026-12-18'
+    demos:['fast'], pkg:'ShimmizitaFast', version:'Fast', dwarf:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-21/ShimmizitaFast-Dwarf.tar.gz',
+    source:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-21/ShimmizitaFast-source.zip', release:'dwarf-fast-2026-12-21'
   },{
     id:'prism', name:'Bass Prism Stereo', type:'Three-band bass preamp', repo:upstream, section:'recommended',
     art:[['prism.png','Bass Prism Stereo by HLG Audio Labs']],
@@ -105,7 +105,7 @@ function card(p) {
   const stats=p.test?'<details><summary>'+svg('down')+'<strong>'+p.test+'</strong> · '+p.machine+'</summary><p>'+p.measurement+' '+link(p.benchmark,'Test details')+'</p></details>':''
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v=9'
+    const path=p.id+'.html?v=10'
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         <div class="type">${p.type}</div><h3>${p.name}</h3>
