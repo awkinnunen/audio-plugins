@@ -15,7 +15,7 @@ class Face final : public Component {
     const Control* held=nullptr;
     int pushed=0;
     float start=0, scale=1, dx=0, dy=0;
-    Image plate, dial, off;
+    Image plate, dial, off, waveMark;
     bool lv2;
     static constexpr unsigned mint=0x75efd1, ink=0x141d23, white=0xf0f4f4;
     static constexpr int order[12]={12,10,11,6,4,5,13,7,8,9,14,15};
@@ -92,6 +92,7 @@ class Face final : public Component {
     }
     void paintDrive(Graphics& g){
         g.fillAll(col(0x303030));g.drawImage(plate,0,0,180,320,0,0,plate.getWidth(),plate.getHeight());
+        g.drawImageWithin(waveMark,15,254,32,23,RectanglePlacement::centred);
         if(v[8]<.5f)g.drawImage(off,76,164,29,29,0,0,off.getWidth(),off.getHeight());
         block(g,8,199,164,28,4,0x303030);
         txt(g,current==drive?"Octo Xros":"Octo Xros-ST",8,199,164,28,22,0xf5e4d7);
@@ -223,6 +224,9 @@ public:
     explicit Face(bool hostLV2):lv2(hostLV2){
         using namespace BinaryData;
         setOpaque(true);
+        // Deusva and Shimmizita already include the mark in their MOD plates.
+        if constexpr(current!=noise && current!=shimmer)
+            waveMark=ImageCache::getFromMemory(mark_png,mark_pngSize);
         for(auto& p:params())v[p.port]=p.initial;
         if constexpr(current==noise){
             plate=ImageCache::getFromMemory(screenshot_png,screenshot_pngSize);
@@ -277,7 +281,8 @@ inline void Face::paintMulti(Graphics& g) {
         block(g,x,y,w,23,4,active?tint:0x26343d);
         txt(g,s,x,y,w,23,14,active?ink:0xc2ced2,true);
     };
-    txt(g,"ZaMultiCompX2 Extended",44,11,211,30,17,white,true);
+    g.drawImageWithin(waveMark,44,14,32,23,RectanglePlacement::centred);
+    txt(g,"ZaMultiCompX2 Extended",84,11,202,30,16,white,true,Justification::centredLeft);
     txt(g,"Detector",294,12,64,28,13);
     key(modes[jlimit(0,2,roundToInt(v[40]))],364,14,99,false);
     if(v[40]<1.5f){

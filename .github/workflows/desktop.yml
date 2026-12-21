@@ -65,9 +65,13 @@ jobs:
           compression-level: 0
           if-no-files-found: error
   silicon:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
     needs: build
     if: success()
-    runs-on: macos-15
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -114,3 +118,29 @@ jobs:
           gh release create zam-1.0.2 --target "$GITHUB_SHA" --latest=false --title "ZaMultiCompX2 Extended 1.0.2 · Desktop" --notes-file ../desktop/zam-release.md *.zip SHA256SUMS
           gh release download zam-1.0.2 --dir verified
           (cd verified && sha256sum --check ../SHA256SUMS)
+
+  publish-wave:
+    if: github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release the desktop wave logo update'
+    needs: [build, silicon]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: desktop-*
+          path: packages
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: desktop-2026-12-21
+        run: |
+          set -euo pipefail
+          python3 publishing/check.py packages
+          (cd packages && sha256sum --check SHA256SUMS)
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "Desktop plug-ins · Wave logo" --notes-file publishing/desktop.md packages/*.zip packages/SHA256SUMS
+          gh release download "$TAG" --dir verified
+          (cd verified && sha256sum --check ../packages/SHA256SUMS)

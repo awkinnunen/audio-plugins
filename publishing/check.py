@@ -18,6 +18,9 @@ with zipfile.ZipFile(folder/'Desktop-source.zip') as source:
                  'octo/assets/models/b3k_model.json','octo-legacy/CMakeLists.txt','JUCE/CMakeLists.txt',
                  'RTNeural/RTNeural/RTNeural.h'):
         assert source.read('desktop/vendor/'+file)
+    for file in ('deusva/lv2/modgui/icon.html','fast/lv2/icon.html','zam/modgui/icon-zamulticompx2.html','octo/dwarf/modgui/icon.html'):
+        assert b'awk-wave' in source.read('desktop/vendor/'+file), file
+    assert source.read('desktop/vendor/octo/assets/gui/mark.png').startswith(b'\x89PNG')
     licenses={f:source.read(f) for f in source.namelist() if f.startswith('licenses/') or f in ['NOTICES.md','COPYING']}
     assert len(licenses)>=16
 with zipfile.ZipFile(folder/'OctoXros-notices.zip') as supplement:
@@ -28,6 +31,8 @@ for product,items in products.items():
         expected.add(name)
         with zipfile.ZipFile(folder/name) as z:
             assert not z.testzip()
+            if product=='Deusva':
+                assert z.read('DISCLAIMER.txt').replace(b'\r\n',b'\n')==(root/'desktop/Deusva-DISCLAIMER.txt').read_bytes()
             for f,data in licenses.items():
                 assert z.read(f).replace(b'\r\n',b'\n')==data.replace(b'\r\n',b'\n'),(name,f)
             for _,stem,lv2,_,_ in items:

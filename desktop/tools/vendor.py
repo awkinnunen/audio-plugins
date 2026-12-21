@@ -7,11 +7,11 @@ out = root / 'vendor'
 inputs = [
  ('JUCE','juce-framework/JUCE','ae5144833e852815d61642af87c69b9db44984f7','PunkXros_LSTM/JUCE','modules extras/Build CMakeLists.txt LICENSE.md README.md'),
  ('RTNeural','jatinchowdhury18/RTNeural','8623524a4daedb43d4950e0c77c9fe1d5f49506e','PunkXros_LSTM/modules/RTNeural','RTNeural cmake CMakeLists.txt modules/Eigen modules/json LICENSE README.md'),
- ('octo','awkinnunen/PunkXros_LSTM','99166a86cc8eb2a29e659255ce6ed5e5c5a70499','PunkXros_LSTM','source assets dwarf docs/images CMakeLists.txt CHANGELOG.md README.md LICENSE VERSION'),
+ ('octo','awkinnunen/PunkXros_LSTM','3ccfb27eb4e05ab54eac4128243d5a1f52572336','PunkXros_LSTM','source assets dwarf docs/images CMakeLists.txt CHANGELOG.md README.md LICENSE VERSION'),
  ('octo-legacy','awkinnunen/PunkXros_LSTM','b756ae4be9c8cd69d0e8a0c4c9267a0b12500d2f','PunkXros_LSTM','source assets dwarf docs/images CMakeLists.txt CHANGELOG.md README.md LICENSE VERSION'),
- ('deusva','awkinnunen/Deusva','9fbe6feae334c98be9a76da391d8b47c160dcef6','Deusva','src lv2 COPYING DISCLAIMER.txt README.md build.sh tests install.py mod-plugin-builder'),
- ('fast','awkinnunen/Shimmizita-Fast','a602dff107165e9d4dbf83e1b48fe4fac4693d7f','Shimmizita-Fast','src lv2 include NOTICE.md COPYING LV2-NOTICE.txt README.md upstream tests compile.sh'),
- ('zam','awkinnunen/ZaMultiCompX2-Extended','205feb2b01bfebda0a3e77ce7d8d9c640546ad86','ZaMultiCompX2-Extended','plugin modgui modgui.ttl Makefile COPYING CREDITS.md NOTICE.DPF NOTICE.LV2 README.md tools'),
+ ('deusva','awkinnunen/Deusva','5f9cfafbf4aee329d0ed42243f3669539a8f9c57','Deusva','src lv2 COPYING DISCLAIMER.txt README.md build.sh tests install.py mod-plugin-builder'),
+ ('fast','awkinnunen/Shimmizita-Fast','b9459b4b893828de044119cf473671c887f0a25a','Shimmizita-Fast','src lv2 include NOTICE.md COPYING LV2-NOTICE.txt README.md upstream tests compile.sh'),
+ ('zam','awkinnunen/ZaMultiCompX2-Extended','be512bbcc2253572758ad54ebac137e0647db68e','ZaMultiCompX2-Extended','plugin modgui modgui.ttl Makefile COPYING CREDITS.md NOTICE.DPF NOTICE.LV2 README.md tools'),
  ('zam/dpf','DISTRHO/DPF','95ca137d46fae634b70e5d6f2c62ace6de6e9323','Overglint/build/deps/dpf','distrho dgl utils Makefile.base.mk Makefile.plugins.mk LICENSE LICENSING.md')
 ]
 def get(item):

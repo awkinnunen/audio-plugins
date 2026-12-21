@@ -42,6 +42,7 @@ execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/too
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS tools/prepare.py)
 juce_add_binary_data(Artwork SOURCES
     "${v}/octo/assets/gui/background.png" "${v}/octo/assets/gui/knob.png"
+    "${v}/octo/assets/gui/mark.png"
     "${v}/octo/assets/gui/lightOff.png" "${v}/octo/assets/models/b3k_model.json"
     "${v}/deusva/lv2/modgui/screenshot.png" "${v}/fast/lv2/fast/screenshot.png")
 set(rt "${v}/RTNeural")
