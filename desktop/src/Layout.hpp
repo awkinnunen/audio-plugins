@@ -36,7 +36,7 @@ inline const std::vector<Param>& params(){
     static const std::vector<Param> p=[]()->std::vector<Param>{
         if constexpr(current==noise) return {
             {2,"learn","Learn",0,1,0},{3,"reduction","Reduction",0,36,18,"dB"},
-            {4,"sensitivity","Sensitivity",-6,12,0,"dB"},{5,"release","Release",40,500,120,"ms"},
+            {4,"sensitivity","Sensitivity",-6,12,0,"dB"},{5,"release_full","Release",10,500,120,"ms"},
             {6,"hum","Hum",0,18,0,"dB"},{7,"listen","Listen",0,1,0},{13,"active","Active",0,1,1}};
         if constexpr(current==shimmer) return {
             {4,"ModSource","Mod source",0,1,.5f},{5,"ModDepth","Mod depth",0,1,0},
@@ -72,6 +72,7 @@ inline const Param& param(int k) {
     return params().front();
 }
 // Host-only parameters. Retain the original normalized VST3/AU automation curves.
+constexpr Param legacyRelease={14,"release","Release (legacy)",40,500,120,"ms"};
 constexpr Param legacyCross[]={
     {42,"xover1","Low crossover (legacy)",20,1400,160,"Hz",true},
     {43,"xover2","High crossover (legacy)",1400,14000,1400,"Hz",true}

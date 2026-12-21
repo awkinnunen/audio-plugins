@@ -16,7 +16,10 @@ products={
     'ZaMultiCompX2-Extended':[('Zam','ZaMultiCompX2 Extended','ZaMultiCompX2Extended','AxM2','AwKn')],
     'OctoXros':[('Octo','Punk Xros','PunkXros','X182','Xros'),('OctoST','Punk Xros-ST','PunkXros-ST','X1ST','Xros')]}
 zam_only=os.getenv('ZAM_ONLY')=='1'
-if zam_only:
+deusva_only=os.getenv('DEUSVA_ONLY')=='1'
+if deusva_only:
+    products={'Deusva':products['Deusva']}
+elif zam_only:
     products={'ZaMultiCompX2-Extended':products['ZaMultiCompX2-Extended']}
 def archive(directory,dest):
     with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED,compresslevel=7) as z:
@@ -63,6 +66,7 @@ def bundle(directory,fmt,product):
     (directory/'INSTALL.txt').write_text('Copy the complete plug-in folder(s) to '+paths[fmt]+
         '\nClose and rescan your host. Replace any previous copy with the same identifier.\n'+
         'Keep all files inside each bundle together. See NOTICES.md for credits and source.\n'+
+        ('Use Release for 10–500 ms. Release (legacy) preserves older 40–500 ms automation. The last control changed takes effect.\n' if product=='Deusva' and fmt!='LV2' else '')+
         ('Red and blue handles set both crossover frequencies. The legacy automation lanes keep the original mapping.\n' if product=='ZaMultiCompX2-Extended' else '')+
         ('These are universal ad hoc signed builds without Apple notarization.\n' if system=='macOS' else ''),encoding='utf-8')
     archive(directory,out/(product+'-'+system+'-'+fmt+'.zip'))
@@ -70,7 +74,9 @@ def main():
     out.mkdir(exist_ok=True,parents=True)
     if system=='Linux':
         import lv2
-        if zam_only:
+        if deusva_only:
+            lv2.build_deusva()
+        elif zam_only:
             lv2.target.mkdir(parents=True,exist_ok=True)
             with tempfile.TemporaryDirectory() as t:lv2.build_zam(Path(t))
         else:
@@ -78,7 +84,7 @@ def main():
         with tempfile.TemporaryDirectory() as t:
             stage=Path(t)
             notices(stage)
-            if not zam_only:archive(stage,out/'OctoXros-notices.zip')
+            if not (deusva_only or zam_only):archive(stage,out/'OctoXros-notices.zip')
             shutil.copytree(src,stage/'desktop',ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
             shutil.copytree(root/'.github/workflows',stage/'.github/workflows')
             archive(stage,out/'Desktop-source.zip')

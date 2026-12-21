@@ -17,6 +17,10 @@ class NativeEditor final : public juce::AudioProcessorEditor, private juce::Time
                 if(k==42||k==43)continue;
                 if((k==22||k==23)&&(*legacy)[k-22])link=links[panel::legacyCross[k-22].port];
             }
+            if constexpr(panel::current==panel::noise){
+                if(k==panel::legacyRelease.port)continue;
+                if(k==5&&(*legacy)[0])link=links[panel::legacyRelease.port];
+            }
             float x=link?link->convertFrom0to1(link->getValue()):
                 levels?(*levels)[k].load(std::memory_order_relaxed):face.v[k];
             if(x!=face.v[k]){face.v[k]=x;dirty=true;}
@@ -30,7 +34,11 @@ public:
         for(const auto& item:panel::params())links[item.port]=controls.getParameter(item.id);
         if constexpr(panel::current==panel::multi)
             for(const auto& item:panel::legacyCross)links[item.port]=controls.getParameter(item.id);
+        if constexpr(panel::current==panel::noise)
+            links[panel::legacyRelease.port]=controls.getParameter(panel::legacyRelease.id);
         face.write=[this](int k,float x){
+            if constexpr(panel::current==panel::noise)
+                if(k==5)(*legacy)[0]=false;
             if constexpr(panel::current==panel::multi)
                 if(k==22||k==23)(*legacy)[k-22]=false;
             if(auto* p=links[k])p->setValueNotifyingHost(p->convertTo0to1(x));

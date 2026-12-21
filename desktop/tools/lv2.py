@@ -36,14 +36,19 @@ def build_zam(stage):
     shutil.copytree(z/'bin'/b.name,b)
     add(b,'Zam','https://github.com/awkinnunen/ZaMultiCompX2-Extended',range(32,40))
 
-def build():
-    if target.exists():shutil.rmtree(target)
-    target.mkdir(parents=True)
+def build_deusva():
+    target.mkdir(parents=True,exist_ok=True)
     b=target/'Usva.lv2'
+    if b.exists():shutil.rmtree(b)
     shutil.copytree(v/'deusva/lv2',b)
     shutil.copy(v/'deusva/COPYING',b)
+    shutil.copy(v/'deusva/DISCLAIMER.txt',b)
     sp.run(['cc','-std=gnu11','-O3','-ffp-contract=fast','-fno-math-errno','-fPIC','-shared','-fvisibility=hidden','src/usva.c','-Wl,--no-undefined','-lm','-o',b/'usva.so'],cwd=v/'deusva',check=True)
     add(b,'Deusva','urn:plugarikehitys:usva',range(8,12))
+
+def build():
+    if target.exists():shutil.rmtree(target)
+    build_deusva()
     with tempfile.TemporaryDirectory() as tmp:
         stage=Path(tmp)
         f=stage/'fast'

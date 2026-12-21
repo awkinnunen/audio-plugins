@@ -2,7 +2,7 @@
 
 Independent builds by awkinnunen, December 2026. These distributions are free software under the GNU General Public License, version 3, without warranty. See COPYING. The source licenses for individual components are retained. The complete corresponding source, including the pinned libraries, models, artwork, modifications and build scripts, is distributed with the binaries.
 
-[ZaMultiCompX2 Extended 1.0.2 desktop source](https://github.com/awkinnunen/audio-plugins/releases/download/zam-1.0.2/Desktop-source.zip) · [Original collection source](https://github.com/awkinnunen/audio-plugins/releases/download/desktop-2026-12-18/Desktop-source.zip) · [Build instructions](https://github.com/awkinnunen/audio-plugins/tree/desktop-2026-12-18/desktop)
+[Deusva 1.1.0 desktop source](https://github.com/awkinnunen/Deusva/releases/download/v1.1.0/Deusva-desktop-source.zip) · [ZaMultiCompX2 Extended 1.0.2 desktop source](https://github.com/awkinnunen/audio-plugins/releases/download/zam-1.0.2/Desktop-source.zip) · [Original collection source](https://github.com/awkinnunen/audio-plugins/releases/download/desktop-2026-12-18/Desktop-source.zip) · [Build instructions](https://github.com/awkinnunen/audio-plugins/tree/desktop-2026-12-18/desktop)
 
 ## Audio engines and panels
 

@@ -16,6 +16,12 @@ def render(x):
     assert y.shape==x.shape and np.isfinite(y).all() and np.max(np.abs(y))<10
     return y
 def change(key,value):params[key].raw_value=value
+if model=='Deusva':
+    if p.suffix=='.vst3':
+        for key,lo in [('Release',10),('Release (legacy)',40)]:
+            assert params[key].min_value==lo and params[key].max_value==500
+            assert abs(params[key].raw_value-(120-lo)/(500-lo))<.001
+    change('Release',0.)
 for rate,block in [(44100,64),(48000,256),(96000,511)]:
     rng=np.random.default_rng(rate)
     change(name,.76)
@@ -45,6 +51,7 @@ if p.suffix=='.vst3':
     if model=='Zam':
         assert abs(raw['Low crossover']-.38)<.001 and abs(raw['High crossover']-.61)<.001
     if model=='Deusva':
+        assert abs(raw['Release'])<.001
         after=second(x,rate,buffer_size=128)
         assert np.std(after[0,-rate//2:])<.00055
     del second

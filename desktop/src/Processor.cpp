@@ -39,12 +39,15 @@ Parameters::ParameterLayout layout() {
     for(const auto& p:panel::params()){
         if(panel::current==panel::multi && (p.port==22||p.port==23))
             add(panel::legacyCross[p.port-22],1);
+        else if(panel::current==panel::noise && p.port==5)
+            add(panel::legacyRelease,1);
         else add(p,1);
     }
     if constexpr(panel::current==panel::multi){
         add(panel::param(22),2);
         add(panel::param(23),2);
     }
+    if constexpr(panel::current==panel::noise)add(panel::param(5),2);
     return list;
 }
 class Processor final:public AudioProcessor,private Parameters::Listener {
@@ -54,7 +57,10 @@ class Processor final:public AudioProcessor,private Parameters::Listener {
     panel::LegacyFlags legacy{};
     void parameterChanged(const String& id,float) override{
         // The last lane changed for each handle wins, without writing into host automation.
-        for(int i=0;i<2;++i){
+        if constexpr(panel::current==panel::noise){
+            if(id==panel::legacyRelease.id)legacy[0]=true;
+            if(id==panel::param(5).id)legacy[0]=false;
+        }else if constexpr(panel::current==panel::multi)for(int i=0;i<2;++i){
             if(id==panel::legacyCross[i].id)legacy[i]=true;
             if(id==panel::param(22+i).id)legacy[i]=false;
         }
@@ -81,8 +87,17 @@ public:
                 state.addParameterListener(panel::param(p.port-20).id,this);
             }
         }
+        if constexpr(panel::current==panel::noise){
+            raw[panel::legacyRelease.port]=state.getRawParameterValue(panel::legacyRelease.id);
+            state.addParameterListener(panel::legacyRelease.id,this);
+            state.addParameterListener(panel::param(5).id,this);
+        }
     }
     ~Processor() override{
+        if constexpr(panel::current==panel::noise){
+            state.removeParameterListener(panel::legacyRelease.id,this);
+            state.removeParameterListener(panel::param(5).id,this);
+        }
         if constexpr(panel::current==panel::multi){
             for(const auto& p:panel::legacyCross){
                 state.removeParameterListener(p.id,this);
@@ -121,6 +136,7 @@ public:
         if(!engine||!n||audio.getNumChannels()<channels().size())return;
         for(const auto& p:panel::params())v[p.port]=raw[p.port]->load(std::memory_order_relaxed);
 #if AWK_MODEL == 0
+        if(legacy[0])v[5]=raw[panel::legacyRelease.port]->load(std::memory_order_relaxed);
         renderDeusva(engine,audio.getWritePointer(0),n);
         for(int i=8;i<=12;++i)meters[i].store(v[i],std::memory_order_relaxed);
 #elif AWK_MODEL == 1
@@ -142,6 +158,7 @@ public:
         if constexpr(panel::current==panel::multi)
             for(int i=0;i<2;++i)xml->setAttribute("legacyCross"+String(i),legacy[i].load());
 #if AWK_MODEL == 0
+        xml->setAttribute("legacyRelease",legacy[0].load());
         std::array<float,10> profile;
         {
             ScopedLock lock(getCallbackLock());
@@ -169,6 +186,8 @@ public:
         }
 #endif
         state.replaceState(ValueTree::fromXml(*xml));
+        if constexpr(panel::current==panel::noise)
+            legacy[0]=xml->getBoolAttribute("legacyRelease",true);
         if constexpr(panel::current==panel::multi)
             for(int i=0;i<2;++i)legacy[i]=xml->getBoolAttribute("legacyCross"+String(i),true);
     }

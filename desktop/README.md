@@ -4,7 +4,11 @@ This independent collection brings the MOD panels to native editors. Deusva is m
 
 The adapters and native panels are Copyright © 2026 awkinnunen, distributed under GNU GPL version 3. See [COPYING](COPYING). Original projects, models and third-party libraries keep their original notices and licenses. No warranty. The complete sources for a release include the pinned external inputs identified in [vendor.py](tools/vendor.py).
 
-[Deusva downloads](https://github.com/awkinnunen/Deusva/releases/tag/v1.0.0-docs.1) · [Deusva disclaimer and safety notice](Deusva-DISCLAIMER.txt)
+[Deusva downloads](https://github.com/awkinnunen/Deusva/releases/tag/v1.1.0) · [Deusva disclaimer and safety notice](Deusva-DISCLAIMER.txt)
+
+Deusva 1.1.0 smooths the peak and band openings and keeps sharp leading edges. Release spans 10–500 ms. In VST3 and AU, the editor uses Release. Existing automation uses Release (legacy) with the original 40–500 ms mapping. The last control changed takes effect. LV2 keeps the original port in milliseconds.
+
+To package just Deusva, build the Deusva_VST3 target plus Deusva_UI on Linux or Deusva_AU on macOS, then set DEUSVA_ONLY=1 when running desktop/tools/package.py and desktop/tests/check.py.
 
 ## ZaMultiCompX2 Extended crossovers
 
