@@ -166,7 +166,7 @@ dialog h2{font-size:27px;margin:0 36px 18px 0}
   .section-head{flex-direction:column;align-items:flex-start;gap:20px}
 }
 @media(max-width:790px){
-  .wrap{width:90%}.bar{height:auto;flex-wrap:wrap;padding:16px 0;gap:14px}.brand img{width:32px;height:32px}
+  .wrap{width:90%}.bar{height:auto;flex-wrap:wrap;padding:16px 0;gap:14px}.brand img{width:45px;height:32px}
   .profile{padding:0;border:0}nav{width:100%;order:3;gap:26px;font-size:14px}
   .hero{display:flex;flex-direction:column;align-items:stretch;padding:36px 0 24px}
   h1{font-size:clamp(46px,8.8vw,60px)}.hero p{margin-top:15px;max-width:455px}.sound{width:100%;height:clamp(205px,38vw,270px);max-width:575px}
