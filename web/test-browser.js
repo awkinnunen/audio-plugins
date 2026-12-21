@@ -68,6 +68,11 @@ async function player(){
       }
     }
     dialDefaults()
+    const release=$('[data-uv="release"]')
+    for(let i=0;i<4;i++)key(release,'ArrowDown')
+    check(values.release===10&&release.querySelector('b').textContent==='10 ms','10 ms minimum')
+    key(release,'Home')
+    dialDefaults()
     for(const dial of surface.querySelectorAll('[data-uv]')){
       key(dial,'ArrowUp')
       dial.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))

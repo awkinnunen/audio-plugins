@@ -8,7 +8,7 @@ const tag = 'desktop-2026-12-18'
 const zamFiles=mine+'ZaMultiCompX2-Extended/releases/download/v1.0.2/ZaMultiCompX2-Extended-1.0.2-'
 const overTag='v1.2.1-docs.1'
 const trackerTag='v0.2.1-docs.1'
-const deusvaTag='v1.0.0-docs.1'
+const deusvaTag='v1.1.0'
 const overFiles=mine+'Overglint/releases/download/'+overTag+'/'
 const over=overFiles+'Overglint-1.2.1-'
 const deusvaFiles=mine+'Deusva/releases/download/'+deusvaTag+'/'
@@ -33,11 +33,11 @@ const plugins = [
     source:over+'LV2-source.zip', release:overTag, packages:overFiles, desktopSource:over+'source.zip'
   },{
     id:'deusva', name:'Deusva', type:'Adaptive noise reduction', repo:mine+'Deusva',
-    art:[['deusva.png','MOD Dwarf'],['deusva-desktop.png','Desktop']],
+    art:[['deusva.png?v=2','MOD Dwarf'],['deusva-desktop.png?v=2','Desktop']],
     text:'Mute the strings and tap Learn. In two seconds Deusva learns your rig’s noise, so it can turn down hiss and mains hum while a low note still rings.',
-    info:'Listen lets you hear what is being removed. The learned profile is saved with the session. Use it on a mono track. The LV2 bundle keeps its original Usva name for compatibility.',
-    demos:['deusva'], pkg:'Deusva', version:'1.0.0', dwarf:deusvaFiles+'Deusva-dwarf.tar.gz',
-    source:deusvaFiles+'Deusva-1.0.0-source.zip', release:deusvaTag, packages:deusvaFiles, desktopSource:deusvaFiles+'Deusva-desktop-source.zip'
+    info:'Deusva opens smoothly while preserving sharp attacks. Release sets how quickly noise reduction returns, from 10 to 500 ms. Listen isolates the removed sound. Your session saves the noise profile. The LV2 bundle keeps its original Usva name for compatibility.',
+    demos:['deusva'], pkg:'Deusva', version:'1.1.0', dwarf:deusvaFiles+'Deusva-dwarf.tar.gz',
+    source:deusvaFiles+'Deusva-1.1.0-source.zip', release:deusvaTag, packages:deusvaFiles, desktopSource:deusvaFiles+'Deusva-desktop-source.zip'
   },{
     id:'zam', name:'ZaMultiCompX2 Extended', type:'Three-band compressor', repo:mine+'ZaMultiCompX2-Extended',
     art:[['zam.png?v=5','MOD Dwarf'],['zam-desktop.png?v=5','Desktop']],
@@ -105,7 +105,7 @@ function card(p) {
   const stats=p.test?'<details><summary>'+svg('down')+'<strong>'+p.test+'</strong> · '+p.machine+'</summary><p>'+p.measurement+' '+link(p.benchmark,'Test details')+'</p></details>':''
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v=7'
+    const path=p.id+'.html?v='+(p.id==='deusva'?8:7)
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         <div class="type">${p.type}</div><h3>${p.name}</h3>

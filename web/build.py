@@ -9,7 +9,7 @@ work=repo/'build/web'
 site=repo/'docs'
 projects=repo.parent
 spec={
-    'deusva':('Deusva','6843626cad7c3e96aafad40af55404df12391308','urn:plugarikehitys:usva',552000,1),
+    'deusva':('Deusva','9fbe6feae334c98be9a76da391d8b47c160dcef6','urn:plugarikehitys:usva',552000,1),
     'overglint':('Overglint','91bfa8a981ecd7a65d34507576fb0623042026cb','urn:plugarikehitys:a-stretch',432000,2),
     'fast':('Shimmizita-Fast','a602dff107165e9d4dbf83e1b48fe4fac4693d7f','urn:plugarikehitys:shimmizita-fast',576000,2),
     'zam':('ZaMultiCompX2-Extended','205feb2b01bfebda0a3e77ce7d8d9c640546ad86','https://github.com/awkinnunen/ZaMultiCompX2-Extended',240000,2)
@@ -126,7 +126,10 @@ def compile_dsp(name):
             p=meta[i]
             assert (p['key'],p['min'],p['max'],p['init'],p['log'])==(key,20,14000,freq,True)
             defaults[key]=p['init']
-    if name=='deusva':defaults.update(learn=0,listen=0,lv2_enabled=1)
+    if name=='deusva':
+        release=meta[5]
+        assert (release['key'],release['min'],release['max'],release['init'])==('release',10,500,120)
+        defaults.update(learn=0,listen=0,lv2_enabled=1)
     for i in ins:
         p=meta[i]
         assert p['min']-1e-6<=defaults[p['key']]<=p['max']+1e-6,p
@@ -200,8 +203,8 @@ copy={
         song+' · Overglint 1.2.1'),
     'deusva':('Deusva',
         'Play the riff or loop the quiet ending. Click Active for bypass. Listen isolates the removed sound. Learn uses a recorded pause on the default bass loop. With other sources, press Learn during two quiet seconds of playback. Reset restores the board profile.',
-        'The Dwarf profile starts at −68.33 dBFS. The recording is a mono sum of a stereo pedalboard return with Deusva bypassed. Other effects are audible. Match input applies −18 dB before processing and compensates after it. Turn it off to try the recorded level. The extra 32 dB applies only to the original short pause. Learning is local to this page.',
-        'Original bass performance · Deusva 1.0.0'),
+        'Release sets how quickly noise reduction returns (10–500 ms). This demo starts at 40 ms. The Dwarf profile starts at −68.33 dBFS. The recording is a mono sum of a stereo pedalboard return with Deusva bypassed. Other effects are audible. Match input applies −18 dB before processing and compensates after it. Turn it off to try the recorded level. The extra 32 dB applies only to the original short pause. Learning is local to this page.',
+        'Original bass performance · Deusva 1.1.0'),
     'zam':('ZaMultiCompX2 Extended',
         'Solo a band and drag the red or blue crossover. Hold Shift to fine-tune. Double-click a handle to return it to its triangle.',
         'Both handles cover 20 Hz to 14 kHz on a logarithmic scale. Moving one into the other pushes it along. Red splits Low and Mid at 160 Hz by default. Blue splits Mid and High at 1,400 Hz. The bass loop sends the same signal to both inputs. Swansong has independent left and right channels. Bass Mono sums only the low band. Mono checks the entire output.',

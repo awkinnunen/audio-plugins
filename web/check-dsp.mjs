@@ -14,7 +14,7 @@ const cases={
        {xover1:160,xover2:1800}, {xover1:20,xover2:20}, {xover1:14000,xover2:14000},
        {xover1:3250,xover2:4334,listen1:1}, {xover1:96,xover2:128,listen2:1},
        {xover1:20,xover2:14000}, {xover1:14000,xover2:20}],
-  deusva:[{}, {listen:1}, {reduction:25,release:62,sensitivity:4}, {learned:true}, {learned:true,listen:1,hum:14}, {trim:0}]
+  deusva:[{}, {release:10}, {listen:1}, {reduction:25,release:62,sensitivity:4}, {learned:true}, {learned:true,listen:1,hum:14}, {trim:0}]
 }
 function diff(x,y){
   let peak=0
