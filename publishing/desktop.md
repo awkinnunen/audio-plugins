@@ -1,4 +1,4 @@
-This release adds the wave logo to all five editors, including both Octo Xros editions. Processing and saved parameters are unchanged. Read the [Deusva safety notice](https://github.com/awkinnunen/Deusva/blob/v1.1.0-ui.1/DISCLAIMER.txt) before use.
+This release adds the transparent wave logo to all five editors, including both Octo Xros editions. Processing and saved parameters are unchanged. Read the [Deusva safety notice](https://github.com/awkinnunen/Deusva/blob/v1.1.0-ui.1/DISCLAIMER.txt) before use.
 
 Four desktop downloads per format. **OctoXros** contains both the original and the ST edition. Each effect uses a native version of its MOD panel.
 
@@ -13,6 +13,6 @@ Choose **Linux-LV2** or **Linux-VST3** for Linux x86-64, **Windows-VST3** for Wi
 
 The release workflow verifies the downloaded packages and checks the universal macOS builds on Intel and Apple silicon. [View build and test logs](https://github.com/awkinnunen/audio-plugins/actions/workflows/desktop.yml).
 
-**[Desktop-source.zip](https://github.com/awkinnunen/audio-plugins/releases/download/desktop-2026-12-21/Desktop-source.zip)** contains the complete corresponding sources, pinned dependencies, graphics, model, notices, build scripts and tests. GitHub’s automatic source archives require the vendor download step. The desktop distributions use GNU GPL version 3. Individual components retain their original terms. OctoXros-notices.zip also supplies the notices for earlier Linux VST3 downloads. SHA256SUMS covers all 22 ZIPs.
+**[Desktop-source.zip](https://github.com/awkinnunen/audio-plugins/releases/download/desktop-2026-12-21-wave/Desktop-source.zip)** contains the complete corresponding sources, pinned dependencies, graphics, model, notices, build scripts and tests. GitHub’s automatic source archives require the vendor download step. The desktop distributions use GNU GPL version 3. Individual components retain their original terms. OctoXros-notices.zip also supplies the notices for earlier Linux VST3 downloads. SHA256SUMS covers all 22 ZIPs.
 
 [All plug-ins, MOD Dwarf downloads and demos](https://awkinnunen.github.io/audio-plugins/) · [Credits and licenses](https://awkinnunen.github.io/audio-plugins/credits.html)

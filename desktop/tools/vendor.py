@@ -7,7 +7,7 @@ out = root / 'vendor'
 inputs = [
  ('JUCE','juce-framework/JUCE','ae5144833e852815d61642af87c69b9db44984f7','PunkXros_LSTM/JUCE','modules extras/Build CMakeLists.txt LICENSE.md README.md'),
  ('RTNeural','jatinchowdhury18/RTNeural','8623524a4daedb43d4950e0c77c9fe1d5f49506e','PunkXros_LSTM/modules/RTNeural','RTNeural cmake CMakeLists.txt modules/Eigen modules/json LICENSE README.md'),
- ('octo','awkinnunen/PunkXros_LSTM','3ccfb27eb4e05ab54eac4128243d5a1f52572336','PunkXros_LSTM','source assets dwarf docs/images CMakeLists.txt CHANGELOG.md README.md LICENSE VERSION'),
+ ('octo','awkinnunen/PunkXros_LSTM','850730952758ef6ab8c573c3e49a17197e1b144d','PunkXros_LSTM','source assets dwarf docs/images CMakeLists.txt CHANGELOG.md README.md LICENSE VERSION'),
  ('octo-legacy','awkinnunen/PunkXros_LSTM','b756ae4be9c8cd69d0e8a0c4c9267a0b12500d2f','PunkXros_LSTM','source assets dwarf docs/images CMakeLists.txt CHANGELOG.md README.md LICENSE VERSION'),
  ('deusva','awkinnunen/Deusva','5f9cfafbf4aee329d0ed42243f3669539a8f9c57','Deusva','src lv2 COPYING DISCLAIMER.txt README.md build.sh tests install.py mod-plugin-builder'),
  ('fast','awkinnunen/Shimmizita-Fast','b9459b4b893828de044119cf473671c887f0a25a','Shimmizita-Fast','src lv2 include NOTICE.md COPYING LV2-NOTICE.txt README.md upstream tests compile.sh'),

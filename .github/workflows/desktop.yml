@@ -120,7 +120,7 @@ jobs:
           (cd verified && sha256sum --check ../SHA256SUMS)
 
   publish-wave:
-    if: github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release the desktop wave logo update'
+    if: github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release the transparent desktop wave logo'
     needs: [build, silicon]
     runs-on: ubuntu-24.04
     permissions:
@@ -136,7 +136,7 @@ jobs:
           merge-multiple: true
       - env:
           GH_TOKEN: ${{ github.token }}
-          TAG: desktop-2026-12-21
+          TAG: desktop-2026-12-21-wave
         run: |
           set -euo pipefail
           python3 publishing/check.py packages

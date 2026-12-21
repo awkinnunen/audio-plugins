@@ -20,7 +20,7 @@ with zipfile.ZipFile(folder/'Desktop-source.zip') as source:
         assert source.read('desktop/vendor/'+file)
     for file in ('deusva/lv2/modgui/icon.html','fast/lv2/icon.html','zam/modgui/icon-zamulticompx2.html','octo/dwarf/modgui/icon.html'):
         assert b'awk-wave' in source.read('desktop/vendor/'+file), file
-    assert source.read('desktop/vendor/octo/assets/gui/mark.png').startswith(b'\x89PNG')
+    assert hashlib.sha256(source.read('desktop/vendor/octo/assets/gui/mark.png')).hexdigest()=='4033adbf4e94a73dd8be6e5699ac6acf9c0b4e4c564dcb0a9ec523810c890320'
     licenses={f:source.read(f) for f in source.namelist() if f.startswith('licenses/') or f in ['NOTICES.md','COPYING']}
     assert len(licenses)>=16
 with zipfile.ZipFile(folder/'OctoXros-notices.zip') as supplement:

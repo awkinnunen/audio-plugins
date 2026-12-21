@@ -16,7 +16,7 @@ The centre strip spans 20 Hz to 14 kHz. Drag either handle to push the other, ho
 
 Use **Low crossover** and **High crossover** for new VST3 and AU automation. The two **(legacy)** lanes preserve the original IDs and normalization for existing projects. Each handle follows whichever of its two lanes changed last. Avoid automating the same handle on both lanes at once.
 
-[Version 1.0.2](https://github.com/awkinnunen/audio-plugins/releases/tag/desktop-2026-12-21) includes the same crossover strip in the native editor and the bundled MOD panel. The engine is pinned to [ZaMultiCompX2 Extended 1.0.2](https://github.com/awkinnunen/ZaMultiCompX2-Extended/tree/v1.0.2-ui.1). When updating an existing checkout, move the old `desktop/vendor` directory aside and rerun `python desktop/tools/vendor.py` before configuring CMake.
+[Version 1.0.2](https://github.com/awkinnunen/audio-plugins/releases/tag/desktop-2026-12-21-wave) includes the same crossover strip in the native editor and the bundled MOD panel. The engine is pinned to [ZaMultiCompX2 Extended 1.0.2](https://github.com/awkinnunen/ZaMultiCompX2-Extended/tree/v1.0.2-ui.1). When updating an existing checkout, move the old `desktop/vendor` directory aside and rerun `python desktop/tools/vendor.py` before configuring CMake.
 
 ## Build
 
