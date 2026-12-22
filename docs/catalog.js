@@ -19,7 +19,7 @@ const trackerFiles=mine+'Double-Tracker/releases/download/'+trackerTag+'/'
 const plugins = [
   {
     id:'double-tracker', name:'Double Tracker', type:'Bass & guitar doubler', repo:mine+'Double-Tracker',
-    text:'Turn one performance into two. A second voice follows your attack with small changes in timing, pitch and touch. Keep the low notes centred and let the upper strings spread out.',
+    text:'Real-time doubling with controls to reduce phase cancellation in mono. A second voice follows your attack with small changes in timing, pitch and touch. Keep the low notes centred and let the upper strings spread out.',
     info:'Version 0.2.1 displays Mix as original:double. Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
     demos:['double-tracker'], pkg:'DoubleTracker', version:'0.2.1', dwarf:trackerFiles+'DoubleTracker-0.2.1-dwarf.tar.gz',
     source:trackerFiles+'DoubleTracker-0.2.1-source.zip', release:trackerTag, packages:trackerFiles
@@ -32,9 +32,9 @@ const plugins = [
     demos:['overglint'], pkg:'Overglint', version:'1.2.1', dwarf:over+'Dwarf-LV2.tar.gz',
     source:over+'LV2-source.zip', release:overTag, packages:overFiles, desktopSource:over+'source.zip'
   },{
-    id:'deusva', name:'Deusva', type:'Adaptive noise reduction', repo:mine+'Deusva',
+    id:'deusva', name:'Deusva', type:'Transparent, adaptive noise reduction with no added latency', repo:mine+'Deusva',
     art:[['deusva.png?v=wave1','MOD Dwarf'],['deusva-desktop.png?v=wave1','Desktop']],
-    text:'Mute the strings and tap Learn. In two seconds Deusva learns your rig’s noise, so it can turn down hiss and mains hum while a low note still rings.',
+    text:'Deusva uses IIR filters to adjust the gain in four frequency bands. Mute the strings and tap Learn. In two seconds, Deusva learns your rig’s noise profile so it can reduce hiss and mains hum while a low note still rings.',
     info:'Deusva opens smoothly while preserving sharp attacks. Release sets how quickly noise reduction returns, from 10 to 500 ms. Listen isolates the removed sound. Your session saves the noise profile. The LV2 bundle keeps its original Usva name for compatibility.',
     demos:['deusva'], pkg:'Deusva', version:'1.1.0', dwarf:deusvaFiles+'Deusva-dwarf.tar.gz',
     source:deusvaFiles+'Deusva-1.1.0-source.zip', release:deusvaTag, packages:deusvaFiles, desktopSource:deusvaFiles+'Deusva-desktop-source.zip'
@@ -52,7 +52,8 @@ const plugins = [
   },{
     id:'helm', name:'Helm Bass Synth Suite', type:'Bass-to-CV tracker + synth', repo:mine+'Helm-Bass-Synth-Suite',
     art:[['helm.jpg?v=wave1','Helm Synth for bass'],['jt.png?v=wave1','JTBAssMIDI CV']],
-    text:'JT drives Helm over four CV connections for pitch, dynamics, note triggers and synth fade. A new ADF pitch detector works alongside YIN to catch low notes early.',
+    caption:'Helm Synth for bass with high-quality tracking',
+    text:'This port of Helm Synth is optimized for MOD Dwarf. JT drives Helm over four CV connections for pitch, dynamics, note triggers and synth fade. A new ADF pitch detector works alongside YIN to catch low notes early.',
     info:'Play one bass note at a time. You hear the pluck through Helm’s filter while JT finds the pitch. The synth then fades in and follows your slides and bends. The suite includes both plug-ins, 48 presets, the installer and source.',
     demos:['filtered','arp','stutter'], version:'1.0.0', dwarf:helm+'Helm-Bass-Synth-Suite.zip',
     source:helm+'Source.zip', release:'v1.0.0-ui.1'
@@ -123,7 +124,9 @@ function card(p) {
   const shots = p.art.slice(0,p.id==='helm'?2:1)
       .map(([src,title])=>'<img alt="'+title+' panel" loading="'+(p.section?'lazy':'eager')+'" src="img/'+src+'">').join('')
   return '<article id="'+p.id+'" class="card'+(horizontal?' horizontal':'')+'">'+
-      '<button class="stage" data-zoom="'+p.id+'" aria-label="Enlarge '+p.name+' screenshots"><span class="shots">'+shots+'</span><span class="expand">'+svg('expand')+'</span></button>'+
+      '<button class="stage" data-zoom="'+p.id+'" aria-label="Enlarge '+p.name+' screenshots"'+(p.caption?' aria-describedby="'+p.id+'-caption"':'')+'>'+
+      '<span class="shots">'+shots+'</span><span class="expand">'+svg('expand')+'</span>'+
+      (p.caption?'<span id="'+p.id+'-caption" class="caption">'+p.caption+'</span>':'')+'</button>'+
       '<div class="copy"><div class="type">'+p.type+'</div><h3>'+p.name+'</h3><p>'+p.text+'</p>'+
       stats+
       (p.id==='helm'?'<details><summary>'+svg('down')+'<strong>How JT tracks a note</strong></summary><p>You hear the string through Helm’s filter while JT finds the pitch. On a clean pluck, three consistent readings from the absolute difference function (ADF) can lock a low note early. For a hard attack, JT cross-checks YIN estimates over 6 and 15 ms. Pitch CV follows slides and bends as the synth fades in. '+link(p.repo+'#bass-tracking-improvements','Tracking and wiring')+'</p></details>':'')+
