@@ -32,6 +32,7 @@ const plugins = [
     id:'overglint', name:'Overglint', type:'Audio enhancer', repo:mine+'Overglint',
     art:[['overglint.png?v=wave1','Desktop'],['overglint-mod.png?v=wave1','MOD Dwarf']],
     text:'Lift quiet details, add touch-sensitive saturation and bring out upper harmonics. Route Dyno before, alongside or after upward compression in four bands.',
+    credit:link('https://aes.org/publications/elibrary-page/?id=1083','Inspired by Ray Dolby’s research'),
     cpu:{
       readings:[['Dyno and Exciter on','14.23–16.10%'],['Both off','4.78%']],
       note:'With all four Dyno bands active, the stereo test used 14.23% in Pre, 14.41% in Parallel and 14.46% in Post. The same test used 4.78% with Dyno and Exciter off. A recorded bass part used 16.10% in Post.',
@@ -87,6 +88,7 @@ const plugins = [
     id:'prism', name:'Bass Prism Stereo', type:'Three-band bass preamp', repo:upstream, section:'recommended',
     art:[['prism.png','Bass Prism Stereo by HLG Audio Labs']],
     text:'HLG Audio Labs splits the signal into low-band compression, midrange drive and high-band drive. Mid Boost brings the grit forward without turning up the lows.',
+    credit:link(upstream+'/pull/2','Stereo contribution merged upstream'),
     info:'The stereo contribution was merged into Bass Prism. Get the original MOD Builder recipes from HLG Audio Labs.',
     demos:[], version:'HLG Audio Labs', recipe:upstream+'/raw/main/bass-prism-stereo.mk'
   }
@@ -130,14 +132,15 @@ function performanceDetails(p) {
   </details>`
 }
 function card(p) {
+  const intro=`<div class="type">${p.type}</div><h3>${p.name}</h3><p>${p.text}</p>`+
+    (p.credit?'<p class="origin">'+p.credit+'</p>':'')
   const stats=performanceDetails(p)
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
     const path=p.id+'.html?v=10'
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
-        <div class="type">${p.type}</div><h3>${p.name}</h3>
-        <p>${p.text}</p>${stats}
+        ${intro}${stats}
         <p class="try"><strong>${title}</strong>${tip}</p>
         <div class="demos"><button class="demo" data-demo="${p.id}" aria-describedby="listen-safety">${svg('play')}Dry / FX</button>
         <a href="${path}">Open full size ${svg('external')}</a>
@@ -154,10 +157,8 @@ function card(p) {
       '<button class="stage" data-zoom="'+p.id+'" aria-label="Enlarge '+p.name+' screenshots"'+(p.caption?' aria-describedby="'+p.id+'-caption"':'')+'>'+
       '<span class="shots">'+shots+'</span><span class="expand">'+svg('expand')+'</span>'+
       (p.caption?'<span id="'+p.id+'-caption" class="caption">'+p.caption+'</span>':'')+'</button>'+
-      '<div class="copy"><div class="type">'+p.type+'</div><h3>'+p.name+'</h3><p>'+p.text+'</p>'+
-      stats+
+      '<div class="copy">'+intro+stats+
       (p.id==='helm'?'<details><summary>'+svg('down')+'<strong>How JT tracks a note</strong></summary><p>You hear the string through Helm’s filter while JT finds the pitch. On a clean pluck, three consistent readings from the absolute difference function (ADF) can lock a low note early. For a hard attack, JT cross-checks YIN estimates over 6 and 15 ms. Pitch CV follows slides and bends as the synth fades in. '+link(p.repo+'#bass-tracking-improvements','Tracking and wiring')+'</p></details>':'')+
-      (p.id==='prism'?'<p class="origin">'+link(upstream+'/pull/2','Stereo contribution merged upstream')+'</p>':'')+
       '<div class="demos">'+p.demos.map(k=>play(p,k)).join('')+'</div>'+
       '<div class="actions">'+download(p)+'<a href="'+p.repo+'" aria-label="'+p.name+' repository">'+svg('github')+'Repository</a>'+
       (p.origin?link(p.origin,'Original'):'')+'</div></div></article>'

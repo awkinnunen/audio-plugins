@@ -1,6 +1,6 @@
 @font-face{font-family:Space;src:url(fonts/space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
 @font-face{font-family:DM;src:url(fonts/dm-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:dark;--bg:#0b0d11;--panel:#13161c;--fg:#f2f4f8;--soft:#aab1bf;--line:#272b34;--mint:#78f3ca;--display:Space,Arial,sans-serif}
+:root{color-scheme:dark;--bg:#0b0d11;--panel:#13161c;--fg:#f2f4f8;--soft:#aab1bf;--line:#272b34;--mint:#78f3ca;--orange:#fac184;--display:Space,Arial,sans-serif}
 *{box-sizing:border-box}
 [hidden],.defs{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 DM,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -61,7 +61,7 @@ h2{font-size:clamp(29px,2.4vw,36px);line-height:1.18;letter-spacing:-.05em}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .intro{color:var(--soft);margin:10px 0 26px;font-size:17px}
 .card{--glow:75,208,190;--accent:#82e7d0;display:flex;flex-direction:column;min-width:0;position:relative;overflow:hidden;border-radius:18px;background:var(--panel);border:1px solid #292d35}
-#deusva{--glow:225,160,91;--accent:#fac184}
+#deusva{--glow:225,160,91;--accent:var(--orange)}
 #helm{--glow:131,132,236;--accent:#b4adff}
 #fast{--glow:145,131,238;--accent:#b7aff9}
 #zam{--glow:76,198,181;--accent:#87e8d2}
@@ -80,7 +80,7 @@ h2{font-size:clamp(29px,2.4vw,36px);line-height:1.18;letter-spacing:-.05em}
 .expand{position:absolute;top:13px;right:13px;display:grid;place-items:center;width:30px;height:30px;background:#090c12b0;border:1px solid #ffffff24;border-radius:8px;color:#cdd4db;font-size:13px}
 .stage:hover .expand{color:var(--mint)}
 .copy{padding:23px 24px 24px;display:flex;flex:1;flex-direction:column;align-items:flex-start}
-.type{color:var(--accent);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.115em;text-wrap:balance}
+.type{color:var(--orange);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.115em;text-wrap:balance}
 h3{margin:7px 0 11px;line-height:1.15;letter-spacing:-.047em;font-size:clamp(23px,1.88vw,28px)}
 .copy p,.files p{font-size:15px;color:#b5bcc8;line-height:1.57}
 .demos{gap:14px;flex-wrap:wrap;padding:16px 0 22px;margin-top:auto}
