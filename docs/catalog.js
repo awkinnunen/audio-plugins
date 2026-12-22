@@ -110,8 +110,17 @@ const desktop = {
 const icons = {all:'grid',dwarf:'dwarf',linux:'linux',win:'win',mac:'mac'}
 const paths = p => p.id==='overglint' ? ['dwarf','linux','win','mac','jsfx'] : p.pkg ? ['dwarf','linux','win','mac'] : ['dwarf']
 const play = (p,k) => '<button class="demo" data-demo="'+k+'" aria-label="Play '+(demos[k]||p.name)+' demo">'+svg('play')+(demos[k]||'Listen')+'</button>'
-function download(p) {
-  return '<button class="download" data-files="'+p.id+'" aria-label="Downloads for '+p.name+'">'+svg('get')+(p.recipe?'Get recipes':'Download')+'</button>'
+function actions(p) {
+  return `<div class="actions">
+    <div class="downloads">
+      <button class="download" data-files="${p.id}" aria-label="Downloads for ${p.name}">${svg('get')}${p.recipe?'Get recipes':'Download'}</button>
+      ${modButtons(p)}
+    </div>
+    <div class="project-links">
+      <a href="${p.repo}" aria-label="${p.name} repository">${svg('github')}Repository</a>
+      ${p.origin?link(p.origin,'Original'):''}
+    </div>
+  </div>`
 }
 const interactive={
   'double-tracker':['Try Bright Pick','Adjust Timing, then hold Mono Check. At 55:45, Mix gives you 55% original and 45% double.',690],
@@ -145,7 +154,7 @@ function card(p) {
         <div class="demos"><button class="demo" data-demo="${p.id}" aria-describedby="listen-safety">${svg('play')}Dry / FX</button>
         <a href="${path}">Open full size ${svg('external')}</a>
         ${p.art?'<button class="demo" data-zoom="'+p.id+'">'+svg('expand')+'Panels</button>':''}</div>
-        <div class="actions">${download(p)}<a href="${p.repo}">${svg('github')}Repository</a>${p.origin?link(p.origin,'Original'):''}</div>
+        ${actions(p)}
       </div>
       <iframe title="${p.name} interactive demo" loading="${p.id==='double-tracker'?'eager':'lazy'}" src="${path}" height="${height}"></iframe>
     </article>`
@@ -160,36 +169,39 @@ function card(p) {
       '<div class="copy">'+intro+stats+
       (p.id==='helm'?'<details><summary>'+svg('down')+'<strong>How JT tracks a note</strong></summary><p>You hear the string through Helm’s filter while JT finds the pitch. On a clean pluck, three consistent readings from the absolute difference function (ADF) can lock a low note early. For a hard attack, JT cross-checks YIN estimates over 6 and 15 ms. Pitch CV follows slides and bends as the synth fades in. '+link(p.repo+'#bass-tracking-improvements','Tracking and wiring')+'</p></details>':'')+
       '<div class="demos">'+p.demos.map(k=>play(p,k)).join('')+'</div>'+
-      '<div class="actions">'+download(p)+'<a href="'+p.repo+'" aria-label="'+p.name+' repository">'+svg('github')+'Repository</a>'+
-      (p.origin?link(p.origin,'Original'):'')+'</div></div></article>'
+      actions(p)+'</div></article>'
 }
-const groups=['plugins','optimized','recommended']
-for(const id of groups) $('#'+id+' .cards').innerHTML=plugins.filter(p=>(p.section||'plugins')===id).map(card).join('')
 const modPanel=$('#mod-install')
 const modLinks=[...modPanel.querySelectorAll('a[data-builder]')]
 for(const a of modLinks)a.insertAdjacentHTML('beforeend',svg('external'))
-function modInstall(p){
+function modButtons(p){
   const pair=p.id==='helm'
   const links=modLinks.filter(a=>a.dataset.builder===p.id || (pair && a.dataset.builder==='jt'))
-  if(!links.length)return ''
-  const buttons=links.map(a=>{
+  return links.map(a=>{
     const button=a.cloneNode(false)
-    button.setAttribute('aria-label','Open MOD Cloud Builder for '+a.textContent)
     const label=pair?(a.dataset.builder==='jt'?'Install JT':'Install Helm'):'Install on MOD'
+    button.setAttribute('aria-label',label+' ('+a.textContent+', opens MOD Cloud Builder in a new tab)')
     button.innerHTML=label+svg('external')
     return button.outerHTML
   }).join('')
+}
+function modInstall(p){
+  const buttons=modButtons(p)
+  if(!buttons)return ''
   return `<div class="mod-choice">
     <strong>MOD Cloud Builder</strong>
-    <p>Connect by USB and confirm with Install in the new tab.${pair?' Install both plug-ins for the suite.':''}</p>
+    <p>Connect by USB and confirm with Install in the new tab.${p.id==='helm'?' Install both plug-ins for the suite.':''}</p>
     <div class="mod-buttons">${buttons}</div>
   </div>`
 }
+const groups=['plugins','optimized','recommended']
+for(const id of groups) $('#'+id+' .cards').innerHTML=plugins.filter(p=>(p.section||'plugins')===id).map(card).join('')
 let active='all'
 $('.filters').innerHTML=Object.entries(platforms).map(([id,name])=>'<button data-filter="'+id+'" aria-pressed="'+(id==='all')+'">'+(icons[id]?svg(icons[id]):'')+name+'</button>').join('')
 function filter(key) {
   active=key
   modPanel.hidden=!['all','dwarf'].includes(key)
+  for(const a of document.querySelectorAll('.downloads a[data-builder]'))a.hidden=modPanel.hidden
   if(key==='dwarf')modPanel.open=true
   document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===key))
   for(const p of plugins) $('#'+p.id).hidden=key!=='all'&&!paths(p).includes(key)

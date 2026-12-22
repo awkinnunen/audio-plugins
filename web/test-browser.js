@@ -252,13 +252,17 @@ async function catalog(){
   for(const frame of frames)frame.addEventListener('local-playback-start',()=>localPlays++)
   check(frames.length===5,'five testers')
   const installs=[...document.querySelectorAll('#mod-install a[data-builder]')]
+  const shortcuts=[...document.querySelectorAll('.card .downloads a[data-builder]')]
   check(installs.length===7 && new Set(installs.map(a=>a.href)).size===7,'seven distinct builds')
+  check(shortcuts.length===installs.length && shortcuts.every(a=>a.offsetHeight>0),'seven visible card links')
   check(installs.every(a=>/^https:\/\/builder\.mod\.audio\/install\/[\w-]+$/.test(a.href) &&
     a.target==='_blank' && a.relList.contains('noopener') && a.relList.contains('noreferrer')),'MOD install destinations')
   filter('linux')
   check($('#mod-install').hidden,'desktop filter hides the MOD panel')
+  check(shortcuts.every(a=>!a.offsetHeight),'desktop filter hides MOD shortcuts')
   filter('dwarf')
   check($('#mod-install').open && installs.every(a=>a.offsetHeight>0),'Dwarf filter opens all install links')
+  check(shortcuts.every(a=>a.offsetHeight>0),'Dwarf filter restores MOD shortcuts')
   measure(document,innerWidth,'MOD install panel')
   $('#mod-install summary').click()
   filter('all')
@@ -341,12 +345,22 @@ async function catalog(){
       check(!!warning===(own||p.id==='fast'),p.id+' hearing warning scope')
       if(warning)check(warning.offsetHeight>0&&frame.contentDocument.querySelector('#play').getAttribute('aria-describedby')===warning.id,p.id+' warning by Play')
     }
-    document.querySelector('[data-files="'+p.id+'"]').click()
+    const download=document.querySelector('[data-files="'+p.id+'"]')
+    const box=download.getBoundingClientRect()
+    const direct=[...download.parentElement.querySelectorAll('a[data-builder]')]
+    const expectedBuilds=p.id==='prism'?[]:p.id==='helm'?['jt','helm']:[p.id]
+    check(direct.map(a=>a.dataset.builder).join()===expectedBuilds.join(),p.id+' MOD shortcuts')
+    for(const a of direct){
+      const rect=a.getBoundingClientRect()
+      check(rect.top>=box.bottom && Math.abs(rect.left-box.left)<1 && rect.height>0,p.id+' install below Download')
+      check(a.href===installs.find(b=>b.dataset.builder===a.dataset.builder)?.href &&
+        a.target==='_blank' && a.relList.contains('noopener') && a.relList.contains('noreferrer'),p.id+' direct install URL')
+    }
+    download.click()
     check(dialog.open,'download')
     const notice=dialog.querySelector('.safety')
     check(!!notice===own,p.id+' notice scope')
     const builds=[...dialog.querySelectorAll('a[data-builder]')]
-    const expectedBuilds=p.id==='prism'?[]:p.id==='helm'?['jt','helm']:[p.id]
     check(builds.map(a=>a.dataset.builder).join()===expectedBuilds.join(),p.id+' matching MOD builds')
     check(builds.every(a=>installs.find(b=>a.dataset.builder===b.dataset.builder)?.href===a.href &&
       a.offsetHeight>0 && a.target==='_blank'),p.id+' working install buttons')

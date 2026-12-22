@@ -107,12 +107,18 @@ h3{margin:7px 0 11px;line-height:1.15;letter-spacing:-.047em;font-size:clamp(23p
 .demo svg{width:14px}
 #helm .demos{gap:8px 12px}
 #helm .demo{font-size:13px}
-.actions{gap:20px;align-self:stretch;font-size:14px;font-weight:600;flex-wrap:wrap}
+.actions{gap:20px;align-self:stretch;align-items:flex-start;font-size:14px;font-weight:600;flex-wrap:wrap}
+.downloads{display:grid;gap:7px}
+.project-links{display:flex;flex:1;column-gap:inherit;flex-wrap:wrap}
+.project-links a{min-height:42px}
 .download,.actions a,.get{gap:8px}
-.download{background:var(--mint);color:#09221a;border-radius:9px;padding:11px 17px;font-weight:700}
+.download{background:var(--mint);color:#09221a;border-radius:9px;padding:11px 17px;font-weight:700;justify-content:center}
 .download:hover{color:#06241b}
 .actions a{color:#ced3db}
 .actions a:hover{color:var(--mint)}
+.downloads a{justify-content:center;border-radius:9px;padding:9px 10px;background:#1a3b33;color:var(--mint);font-size:13px;font-weight:650;gap:6px}
+.downloads a:hover{background:#255246;color:white}
+.downloads a[hidden]{display:none}
 .horizontal{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr}
 .horizontal .stage{height:100%;min-height:327px;border:0;border-right:1px solid var(--line)}
 .horizontal .shots{gap:7%;inset:9%}
