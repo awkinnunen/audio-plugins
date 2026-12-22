@@ -86,8 +86,13 @@
 
   function downloadClick(event){
     if(event.button!==(event.type==='click'?0:1))return
-    const link=event.target.closest('dialog.files a.get[data-plugin]')
+    const link=event.target.closest('a[data-builder],dialog.files a.get[data-plugin]')
     if(!link)return
+    if(link.dataset.builder){
+      const build=modLinks.find(a=>a.href===link.href)
+      if(build)count('builder-'+build.dataset.builder,'MOD Builder · '+build.textContent)
+      return
+    }
     const {plugin:id,platform,format}=link.dataset
     const plugin=plugins.find(p=>p.id===id && !p.recipe)
     if(!plugin || !['LV2','VST3','AU','JSFX','Suite ZIP'].includes(format))return

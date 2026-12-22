@@ -11,6 +11,7 @@ function open({url=home,referrer='',navigator={},frame=false,visibilityState='vi
   window.top=frame?{}:window
   const plugins=[{id:'deusva',name:'Deusva'},{id:'fast',name:'Shimmizita Fast'},
                  {id:'prism',name:'Bass Prism Stereo',recipe:'prism.mk'}]
+  const modLinks=['jt','helm'].map(builder=>({dataset:{builder},href:home+builder,textContent:builder.toUpperCase()}))
   const frames=['deusva','fast'].map(id=>Object.assign(new EventTarget(),{parentElement:{id}}))
   const document=Object.assign(new EventTarget(),{visibilityState,referrer,querySelectorAll:()=>frames})
   const fetch=(path,options)=>{
@@ -25,7 +26,7 @@ function open({url=home,referrer='',navigator={},frame=false,visibilityState='vi
     return Promise.reject(new Error('Blocked by browser'))
   }
   runInNewContext(script,{window,document,URL,URLSearchParams,navigator,location:new URL(url),
-                          fetch,plugins,tracks:{overglint:'Overglint'},platforms:{dwarf:'MOD Dwarf'},paths:()=>['dwarf']})
+                          fetch,plugins,modLinks,tracks:{overglint:'Overglint'},platforms:{dwarf:'MOD Dwarf'},paths:()=>['dwarf']})
   function exercise(){
     for(const detail of ['private.wav','prism','deusva','deusva'])
       window.dispatchEvent(new CustomEvent('downloads-opened',{detail}))
@@ -36,6 +37,11 @@ function open({url=home,referrer='',navigator={},frame=false,visibilityState='vi
     const click=new Event('click')
     Object.defineProperties(click,{button:{value:0},target:{value:{closest:()=>link}}})
     document.dispatchEvent(click)
+    for(const a of [...modLinks,{dataset:{builder:'private.wav'},href:'file:///private.wav'}]){
+      const event=new Event('auxclick')
+      Object.defineProperties(event,{button:{value:1},target:{value:{closest:()=>a}}})
+      document.dispatchEvent(event)
+    }
   }
   return {window,document,requests,exercise}
 }
@@ -72,6 +78,8 @@ assert.deepEqual(requests.slice(2),[
   {...tags,p:'interest-deusva',t:'Download dialog · Deusva',e:'1'},
   {...tags,p:'upload-deusva',t:'Local audio · Deusva',e:'1'},
   {...tags,p:'upload-fast',t:'Local audio · Shimmizita Fast',e:'1'},
-  {...tags,p:'download-deusva-dwarf-lv2',t:'Download · Deusva · MOD Dwarf · LV2',e:'1'}
+  {...tags,p:'download-deusva-dwarf-lv2',t:'Download · Deusva · MOD Dwarf · LV2',e:'1'},
+  {...tags,p:'builder-jt',t:'MOD Builder · JT',e:'1'},
+  {...tags,p:'builder-helm',t:'MOD Builder · HELM',e:'1'}
 ])
 console.log('Catalog privacy, preview, campaigns, local playback, download dialogs and deduplication passed')

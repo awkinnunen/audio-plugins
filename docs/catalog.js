@@ -68,7 +68,7 @@ const plugins = [
     art:[['helm.jpg?v=wave1','Helm Synth for bass'],['jt.png?v=wave1','JTBAssMIDI CV']],
     caption:'Helm Synth for bass with high-quality tracking',
     text:'This port of Helm Synth is optimized for MOD Dwarf. JT drives Helm over four CV connections for pitch, dynamics, note triggers and synth fade. A new ADF pitch detector works alongside YIN to catch low notes early.',
-    info:'Play one bass note at a time. You hear the pluck through Helm’s filter while JT finds the pitch. The synth then fades in and follows your slides and bends. The suite includes both plug-ins, 48 presets, the installer and source.',
+    info:'Play one bass note at a time. You hear the pluck through Helm’s filter while JT finds the pitch. The synth then fades in and follows your slides and bends. The Suite ZIP includes both plug-ins, 48 presets, the installer and source.',
     demos:['filtered','arp','stutter'], version:'1.0.0', dwarf:helm+'Helm-Bass-Synth-Suite.zip',
     source:helm+'Source.zip', release:'v1.0.0-ui.1'
   },{
@@ -165,16 +165,45 @@ function card(p) {
 }
 const groups=['plugins','optimized','recommended']
 for(const id of groups) $('#'+id+' .cards').innerHTML=plugins.filter(p=>(p.section||'plugins')===id).map(card).join('')
+const modPanel=$('#mod-install')
+const modLinks=[...modPanel.querySelectorAll('a[data-builder]')]
+for(const a of modLinks)a.insertAdjacentHTML('beforeend',svg('external'))
+function modInstall(p){
+  const pair=p.id==='helm'
+  const links=modLinks.filter(a=>a.dataset.builder===p.id || (pair && a.dataset.builder==='jt'))
+  if(!links.length)return ''
+  const buttons=links.map(a=>{
+    const button=a.cloneNode(false)
+    button.setAttribute('aria-label','Open MOD Cloud Builder for '+a.textContent)
+    const label=pair?(a.dataset.builder==='jt'?'Install JT':'Install Helm'):'Install on MOD'
+    button.innerHTML=label+svg('external')
+    return button.outerHTML
+  }).join('')
+  return `<div class="mod-choice">
+    <strong>MOD Cloud Builder</strong>
+    <p>Connect by USB and confirm with Install in the new tab.${pair?' Install both plug-ins for the suite.':''}</p>
+    <div class="mod-buttons">${buttons}</div>
+  </div>`
+}
 let active='all'
 $('.filters').innerHTML=Object.entries(platforms).map(([id,name])=>'<button data-filter="'+id+'" aria-pressed="'+(id==='all')+'">'+(icons[id]?svg(icons[id]):'')+name+'</button>').join('')
 function filter(key) {
   active=key
+  modPanel.hidden=!['all','dwarf'].includes(key)
+  if(key==='dwarf')modPanel.open=true
   document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===key))
   for(const p of plugins) $('#'+p.id).hidden=key!=='all'&&!paths(p).includes(key)
   for(const id of groups.slice(1)) $('#'+id).hidden=!$('#'+id+' .card:not([hidden])')
   for(const frame of document.querySelectorAll('.tracker[hidden] iframe'))stopDemoFrame(frame)
   $('#plugins').classList.toggle('reduced',!['all','dwarf'].includes(key))
 }
+function showModLinks(){
+  if(location.hash!=='#mod-install')return
+  if(modPanel.hidden)filter('all')
+  modPanel.open=true
+}
+window.addEventListener('hashchange',showModLinks)
+showModLinks()
 const dialog=$('dialog')
 function modal(kind,html) {
   dialog.className=kind
@@ -200,6 +229,7 @@ function files(p) {
   if (p.recipe) {
     html+='<div class="row"><strong>MOD Builder</strong>'+getfile(p.recipe,'Stereo .mk')+getfile(upstream+'/raw/main/bass-prism.mk','Mono .mk')+'</div><p>These are build recipes. Use the upstream project for installation instructions.</p>'+link(p.repo,'HLG Audio Labs repository')
   } else {
+    html+=modInstall(p)
     for(const key of paths(p)){
       let choices=''
       if(key==='dwarf')choices=getfile(p.dwarf,p.id==='helm'?'Suite ZIP':'LV2',key)
@@ -219,6 +249,7 @@ function files(p) {
       html+='<div class="sources">'+link(p.repo+'/releases/tag/'+p.release,'Dwarf release')+link(p.source,'Dwarf source')+
         (p.pkg?link(native+'tag/'+desktopTag,'Desktop release')+link(builds+'Desktop-source.zip','Desktop source'):'')+'</div>'
     }
+    html+='<div class="sources">'+link($('#mod-install .mod-source a').href,'MOD Builder recipes and source')+'</div>'
   }
   modal('files',html)
   if(!p.recipe)window.dispatchEvent(new CustomEvent('downloads-opened',{detail:p.id}))

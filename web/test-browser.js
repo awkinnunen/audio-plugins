@@ -251,6 +251,17 @@ async function catalog(){
   let localPlays=0
   for(const frame of frames)frame.addEventListener('local-playback-start',()=>localPlays++)
   check(frames.length===5,'five testers')
+  const installs=[...document.querySelectorAll('#mod-install a[data-builder]')]
+  check(installs.length===7 && new Set(installs.map(a=>a.href)).size===7,'seven distinct builds')
+  check(installs.every(a=>/^https:\/\/builder\.mod\.audio\/install\/[\w-]+$/.test(a.href) &&
+    a.target==='_blank' && a.relList.contains('noopener') && a.relList.contains('noreferrer')),'MOD install destinations')
+  filter('linux')
+  check($('#mod-install').hidden,'desktop filter hides the MOD panel')
+  filter('dwarf')
+  check($('#mod-install').open && installs.every(a=>a.offsetHeight>0),'Dwarf filter opens all install links')
+  measure(document,innerWidth,'MOD install panel')
+  $('#mod-install summary').click()
+  filter('all')
   const stacked=()=>{
     let bottom=-Infinity
     for(const card of document.querySelectorAll('.cards > article')){
@@ -334,7 +345,14 @@ async function catalog(){
     check(dialog.open,'download')
     const notice=dialog.querySelector('.safety')
     check(!!notice===own,p.id+' notice scope')
+    const builds=[...dialog.querySelectorAll('a[data-builder]')]
+    const expectedBuilds=p.id==='prism'?[]:p.id==='helm'?['jt','helm']:[p.id]
+    check(builds.map(a=>a.dataset.builder).join()===expectedBuilds.join(),p.id+' matching MOD builds')
+    check(builds.every(a=>installs.find(b=>a.dataset.builder===b.dataset.builder)?.href===a.href &&
+      a.offsetHeight>0 && a.target==='_blank'),p.id+' working install buttons')
+    check(dialog.scrollWidth<=dialog.clientWidth+1,p.id+' download dialog fits')
     if(own){
+      check(notice.getBoundingClientRect().bottom<=builds[0].getBoundingClientRect().top,p.id+' notice precedes install')
       check(notice.getBoundingClientRect().bottom<=dialog.querySelector('.get').getBoundingClientRect().top,p.id+' notice precedes downloads')
       notice.querySelector('summary').click()
       check(notice.querySelector('details').open&&notice.innerText.includes('Use it at your own risk.'),p.id+' expanded notice')

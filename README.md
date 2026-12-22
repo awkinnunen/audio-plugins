@@ -2,6 +2,8 @@
 
 [Open the catalog](https://awkinnunen.github.io/audio-plugins/) to compare the sound demos, explore the panels and download the format for your system.
 
+[Install on MOD](https://awkinnunen.github.io/audio-plugins/#mod-install) with MOD Cloud Builder. The [build recipes and corresponding sources](docs/mod-builder) cover Dwarf, Duo and Duo X. For the bass synth suite, install both JT and Helm.
+
 **Double Tracker, Overglint and Deusva** · [Disclaimer and safety notice](desktop/Deusva-DISCLAIMER.txt). Turn down your monitoring volume before playing a demo.
 
 | Project | MOD Dwarf | Desktop |
