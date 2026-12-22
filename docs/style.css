@@ -139,28 +139,14 @@ details[open] summary svg{transform:rotate(0)}
 summary strong{color:var(--accent)}
 details p{padding:10px 0 0}
 details a,.sources a,.files>a,.legal a:not(.brand){color:var(--mint)}
-#mod-install,.mod-choice{border:1px solid #28483f;border-radius:13px;background:#10211f;margin:0 0 20px}
-#mod-install summary{padding:13px 17px;gap:6px 10px}
-#mod-install summary strong,#mod-install summary svg{color:var(--mint)}
-#mod-install summary strong{font-size:16px}
-#mod-install summary span{margin-left:auto;font-size:13px}
-#mod-install summary:hover strong{color:white}
-.mod-content{padding:0 18px 17px}
-.mod-content p{padding:0;color:#cedbd7}
-.mod-content p strong,.mod-choice strong{color:var(--fg)}
-.mod-content .mod-caution{color:#ffcf86;margin-top:3px}
-.mod-content .mod-source{font-size:13px}
-.mod-choice{padding:13px 15px 15px}
+.mod-choice{border:1px solid #28483f;border-radius:13px;background:#10211f;margin:0 0 20px;padding:13px 15px 15px}
 .files .mod-choice p{font-size:14px;color:#cedbd7;margin:3px 0 11px}
+.mod-choice p a{color:var(--mint)}
 .mod-buttons{display:flex;flex-wrap:wrap;gap:8px}
-.mod-content .mod-buttons{margin:11px 0 17px}
-.mod-buttons a{display:inline-flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px;font-weight:650;border-radius:8px;padding:10px 13px;background:#1a3b33;color:var(--mint)}
-.mod-buttons a:hover,.mod-choice .mod-buttons a{background:var(--mint);color:#09221a}
-.mod-choice .mod-buttons a:hover{background:#b3ffe6}
+.mod-buttons a{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:650;border-radius:8px;padding:10px 13px;background:var(--mint);color:#09221a}
+.mod-buttons a:hover{background:#b3ffe6}
 @media(max-width:500px){
-  #mod-install summary span{width:100%;margin-left:27px}
-  .mod-content .mod-buttons a{width:100%}
-  .mod-choice .mod-buttons a{flex:auto;justify-content:center}
+  .mod-buttons a{flex:auto;justify-content:center}
 }
 .cpu{width:100%;border-block:1px solid var(--line);font-variant-numeric:tabular-nums}
 .cpu summary{display:grid;gap:4px;padding:12px 0}

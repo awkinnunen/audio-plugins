@@ -171,18 +171,22 @@ function card(p) {
       '<div class="demos">'+p.demos.map(k=>play(p,k)).join('')+'</div>'+
       actions(p)+'</div></article>'
 }
-const modPanel=$('#mod-install')
-const modLinks=[...modPanel.querySelectorAll('a[data-builder]')]
-for(const a of modLinks)a.insertAdjacentHTML('beforeend',svg('external'))
+const modBuilds=[
+  {id:'double-tracker',name:'Double Tracker',href:'https://builder.mod.audio/install/trvzkkhf'},
+  {id:'overglint',name:'Overglint',href:'https://builder.mod.audio/install/fa18jpwo'},
+  {id:'deusva',name:'Deusva',href:'https://builder.mod.audio/install/ntzrrdi2'},
+  {id:'fast',name:'Shimmizita Fast',href:'https://builder.mod.audio/install/mvt0m8c_'},
+  {id:'zam',name:'ZaMultiCompX2 Extended',href:'https://builder.mod.audio/install/pcbtsimk'},
+  {id:'jt',name:'JT Bass MIDI CV',href:'https://builder.mod.audio/install/2i1o6eb9'},
+  {id:'helm',name:'Helm Synth for bass',href:'https://builder.mod.audio/install/7pr7_j2z'},
+]
 function modButtons(p){
   const pair=p.id==='helm'
-  const links=modLinks.filter(a=>a.dataset.builder===p.id || (pair && a.dataset.builder==='jt'))
-  return links.map(a=>{
-    const button=a.cloneNode(false)
-    const label=pair?(a.dataset.builder==='jt'?'Install JT':'Install Helm'):'Install on MOD'
-    button.setAttribute('aria-label',label+' ('+a.textContent+', opens MOD Cloud Builder in a new tab)')
-    button.innerHTML=label+svg('external')
-    return button.outerHTML
+  const builds=modBuilds.filter(b=>b.id===p.id || (pair && b.id==='jt'))
+  return builds.map(({id,name,href})=>{
+    const label=pair?(id==='jt'?'Install JT':'Install Helm'):'Install on MOD'
+    return `<a data-builder="${id}" href="${href}" target="_blank" rel="noopener noreferrer"
+      aria-label="${label} (${name}, opens MOD Cloud Builder in a new tab)">${label}${svg('external')}</a>`
   }).join('')
 }
 function modInstall(p){
@@ -190,7 +194,7 @@ function modInstall(p){
   if(!buttons)return ''
   return `<div class="mod-choice">
     <strong>MOD Cloud Builder</strong>
-    <p>Connect by USB and confirm with Install in the new tab.${p.id==='helm'?' Install both plug-ins for the suite.':''}</p>
+    <p>Connect your Dwarf, Duo or Duo X by USB and select Install in the new tab.${p.id==='helm'?' Install both plug-ins. '+link(p.repo+'#connect-the-plug-ins','Wiring guide'):''}</p>
     <div class="mod-buttons">${buttons}</div>
   </div>`
 }
@@ -200,19 +204,19 @@ let active='all'
 $('.filters').innerHTML=Object.entries(platforms).map(([id,name])=>'<button data-filter="'+id+'" aria-pressed="'+(id==='all')+'">'+(icons[id]?svg(icons[id]):'')+name+'</button>').join('')
 function filter(key) {
   active=key
-  modPanel.hidden=!['all','dwarf'].includes(key)
-  for(const a of document.querySelectorAll('.downloads a[data-builder]'))a.hidden=modPanel.hidden
-  if(key==='dwarf')modPanel.open=true
+  const desktopOnly=!['all','dwarf'].includes(key)
+  for(const a of document.querySelectorAll('.downloads a[data-builder]'))a.hidden=desktopOnly
   document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===key))
   for(const p of plugins) $('#'+p.id).hidden=key!=='all'&&!paths(p).includes(key)
   for(const id of groups.slice(1)) $('#'+id).hidden=!$('#'+id+' .card:not([hidden])')
   for(const frame of document.querySelectorAll('.tracker[hidden] iframe'))stopDemoFrame(frame)
-  $('#plugins').classList.toggle('reduced',!['all','dwarf'].includes(key))
+  $('#plugins').classList.toggle('reduced',desktopOnly)
 }
+// Keep previously shared links pointing at the individual install buttons.
 function showModLinks(){
   if(location.hash!=='#mod-install')return
-  if(modPanel.hidden)filter('all')
-  modPanel.open=true
+  filter('dwarf')
+  $('#plugins').scrollIntoView({behavior:'instant'})
 }
 window.addEventListener('hashchange',showModLinks)
 showModLinks()
@@ -261,7 +265,7 @@ function files(p) {
       html+='<div class="sources">'+link(p.repo+'/releases/tag/'+p.release,'Dwarf release')+link(p.source,'Dwarf source')+
         (p.pkg?link(native+'tag/'+desktopTag,'Desktop release')+link(builds+'Desktop-source.zip','Desktop source'):'')+'</div>'
     }
-    html+='<div class="sources">'+link($('#mod-install .mod-source a').href,'MOD Builder recipes and source')+'</div>'
+    html+='<div class="sources">'+link(mine+'audio-plugins/tree/main/docs/mod-builder','MOD Builder recipes and source')+'</div>'
   }
   modal('files',html)
   if(!p.recipe)window.dispatchEvent(new CustomEvent('downloads-opened',{detail:p.id}))

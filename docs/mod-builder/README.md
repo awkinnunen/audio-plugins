@@ -1,6 +1,6 @@
 # Install on MOD
 
-[Open all seven install links in the catalog](https://awkinnunen.github.io/audio-plugins/#mod-install)
+In the [catalog’s MOD view](https://awkinnunen.github.io/audio-plugins/#mod-install), each plug-in has an install link below **Download**. The bass synth suite has separate buttons for JT and Helm.
 
 Save your pedalboard and turn down the volume. Connect your Dwarf, Duo or Duo X by USB, open a link below and select **Install** in MOD Cloud Builder. Allow local network access if your browser asks. If the device is missing, check that its web interface opens over USB and see [MOD’s browser and firmware requirements](https://github.com/mod-audio/mod-cloud-builder#browser-requirements).
 

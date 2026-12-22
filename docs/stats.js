@@ -89,8 +89,8 @@
     const link=event.target.closest('a[data-builder],dialog.files a.get[data-plugin]')
     if(!link)return
     if(link.dataset.builder){
-      const build=modLinks.find(a=>a.href===link.href)
-      if(build)count('builder-'+build.dataset.builder,'MOD Builder · '+build.textContent)
+      const build=modBuilds.find(b=>b.id===link.dataset.builder && b.href===link.href)
+      if(build)count('builder-'+build.id,'MOD Builder · '+build.name)
       return
     }
     const {plugin:id,platform,format}=link.dataset

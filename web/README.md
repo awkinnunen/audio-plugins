@@ -21,7 +21,7 @@ Only one player runs at a time. Reset restores the demo controls and profile. St
 | `upload-` | Play a local recording through that plug-in. Selecting a file or sharing it with another panel does not count until playback starts there. |
 | `interest-` | Open the plug-in’s download dialog. |
 | `download-` | Click a package link, identified by plug-in, platform and format. |
-| `builder-` | Open a MOD Cloud Builder link from the catalog or a download dialog. JT and Helm count separately. Installation takes place on MOD’s site and is outside the scope of these statistics. |
+| `builder-` | Open a MOD Cloud Builder link below Download or inside the download dialog. Both routes share one event per plug-in. JT and Helm count separately. Installation takes place on MOD’s site and is outside the scope of these statistics. |
 
 A first play with a local recording counts as both a trial and local playback. The frame sends an event with no payload. The counter gets the plug-in ID from the catalog. Recipes and source links are excluded. A click does not confirm a completed download.
 

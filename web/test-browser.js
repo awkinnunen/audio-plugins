@@ -251,20 +251,20 @@ async function catalog(){
   let localPlays=0
   for(const frame of frames)frame.addEventListener('local-playback-start',()=>localPlays++)
   check(frames.length===5,'five testers')
-  const installs=[...document.querySelectorAll('#mod-install a[data-builder]')]
+  check(!document.querySelector('#mod-install,.mod-content'),'no shared install panel')
   const shortcuts=[...document.querySelectorAll('.card .downloads a[data-builder]')]
-  check(installs.length===7 && new Set(installs.map(a=>a.href)).size===7,'seven distinct builds')
-  check(shortcuts.length===installs.length && shortcuts.every(a=>a.offsetHeight>0),'seven visible card links')
-  check(installs.every(a=>/^https:\/\/builder\.mod\.audio\/install\/[\w-]+$/.test(a.href) &&
+  check(shortcuts.length===7 && new Set(shortcuts.map(a=>a.href)).size===7,'seven distinct builds')
+  check(shortcuts.every(a=>a.offsetHeight>0 && /^https:\/\/builder\.mod\.audio\/install\/[\w-]+$/.test(a.href) &&
     a.target==='_blank' && a.relList.contains('noopener') && a.relList.contains('noreferrer')),'MOD install destinations')
+  if(location.hash==='#mod-install'){
+    check(active==='dwarf','shared URL selects MOD')
+    await until(()=>Math.abs($('#plugins').getBoundingClientRect().top)<100,'shared URL reaches plug-ins')
+  }
   filter('linux')
-  check($('#mod-install').hidden,'desktop filter hides the MOD panel')
   check(shortcuts.every(a=>!a.offsetHeight),'desktop filter hides MOD shortcuts')
   filter('dwarf')
-  check($('#mod-install').open && installs.every(a=>a.offsetHeight>0),'Dwarf filter opens all install links')
   check(shortcuts.every(a=>a.offsetHeight>0),'Dwarf filter restores MOD shortcuts')
-  measure(document,innerWidth,'MOD install panel')
-  $('#mod-install summary').click()
+  measure(document,innerWidth,'MOD install shortcuts')
   filter('all')
   const stacked=()=>{
     let bottom=-Infinity
@@ -353,8 +353,6 @@ async function catalog(){
     for(const a of direct){
       const rect=a.getBoundingClientRect()
       check(rect.top>=box.bottom && Math.abs(rect.left-box.left)<1 && rect.height>0,p.id+' install below Download')
-      check(a.href===installs.find(b=>b.dataset.builder===a.dataset.builder)?.href &&
-        a.target==='_blank' && a.relList.contains('noopener') && a.relList.contains('noreferrer'),p.id+' direct install URL')
     }
     download.click()
     check(dialog.open,'download')
@@ -362,8 +360,10 @@ async function catalog(){
     check(!!notice===own,p.id+' notice scope')
     const builds=[...dialog.querySelectorAll('a[data-builder]')]
     check(builds.map(a=>a.dataset.builder).join()===expectedBuilds.join(),p.id+' matching MOD builds')
-    check(builds.every(a=>installs.find(b=>a.dataset.builder===b.dataset.builder)?.href===a.href &&
+    check(builds.every((a,i)=>direct[i].href===a.href &&
       a.offsetHeight>0 && a.target==='_blank'),p.id+' working install buttons')
+    if(!p.recipe)check(dialog.querySelector('a[href="https://github.com/awkinnunen/audio-plugins/tree/main/docs/mod-builder"]'),p.id+' MOD sources')
+    if(p.id==='helm')check(dialog.querySelector('a[href$="#connect-the-plug-ins"]'),'suite wiring guide')
     check(dialog.scrollWidth<=dialog.clientWidth+1,p.id+' download dialog fits')
     if(own){
       check(notice.getBoundingClientRect().bottom<=builds[0].getBoundingClientRect().top,p.id+' notice precedes install')

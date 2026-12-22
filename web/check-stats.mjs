@@ -11,7 +11,7 @@ function open({url=home,referrer='',navigator={},frame=false,visibilityState='vi
   window.top=frame?{}:window
   const plugins=[{id:'deusva',name:'Deusva'},{id:'fast',name:'Shimmizita Fast'},
                  {id:'prism',name:'Bass Prism Stereo',recipe:'prism.mk'}]
-  const modLinks=['jt','helm'].map(builder=>({dataset:{builder},href:home+builder,textContent:builder.toUpperCase()}))
+  const modBuilds=['jt','helm'].map(id=>({id,href:home+id,name:id.toUpperCase()}))
   const frames=['deusva','fast'].map(id=>Object.assign(new EventTarget(),{parentElement:{id}}))
   const document=Object.assign(new EventTarget(),{visibilityState,referrer,querySelectorAll:()=>frames})
   const fetch=(path,options)=>{
@@ -26,7 +26,7 @@ function open({url=home,referrer='',navigator={},frame=false,visibilityState='vi
     return Promise.reject(new Error('Blocked by browser'))
   }
   runInNewContext(script,{window,document,URL,URLSearchParams,navigator,location:new URL(url),
-                          fetch,plugins,modLinks,tracks:{overglint:'Overglint'},platforms:{dwarf:'MOD Dwarf'},paths:()=>['dwarf']})
+                          fetch,plugins,modBuilds,tracks:{overglint:'Overglint'},platforms:{dwarf:'MOD Dwarf'},paths:()=>['dwarf']})
   function exercise(){
     for(const detail of ['private.wav','prism','deusva','deusva'])
       window.dispatchEvent(new CustomEvent('downloads-opened',{detail}))
@@ -37,9 +37,11 @@ function open({url=home,referrer='',navigator={},frame=false,visibilityState='vi
     const click=new Event('click')
     Object.defineProperties(click,{button:{value:0},target:{value:{closest:()=>link}}})
     document.dispatchEvent(click)
-    for(const a of [...modLinks,{dataset:{builder:'private.wav'},href:'file:///private.wav'}]){
-      const event=new Event('auxclick')
-      Object.defineProperties(event,{button:{value:1},target:{value:{closest:()=>a}}})
+    for(const [builder,href,button] of [['private.wav',home+'jt',0],['helm','file:///private.wav',1],
+                                       ['jt',home+'jt',0],['helm',home+'helm',1],['jt',home+'jt',1]]){
+      const event=new Event(button?'auxclick':'click')
+      const a={dataset:{builder},href,textContent:'Install'}
+      Object.defineProperties(event,{button:{value:button},target:{value:{closest:()=>a}}})
       document.dispatchEvent(event)
     }
   }
