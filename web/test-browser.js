@@ -308,9 +308,13 @@ async function catalog(){
   filter('jsfx')
   await until(()=>!button.textContent.includes('Pause'),'hidden player stopped')
   const tips=[...document.querySelectorAll('#mixing a')]
-  check(tips.length===4&&tips.every(a=>document.querySelector(a.hash+' iframe')),'mixing tips link to demos')
+  check(tips.length===5&&tips.every(a=>document.querySelector(a.hash+' iframe')),'mixing tips link to demos')
   tips.find(a=>a.hash==='#zam').click()
   await until(()=>!$('#zam').hidden&&Math.abs($('#zam').getBoundingClientRect().top)<100,'tip reveals a filtered demo')
+  $('#linux-builds').click()
+  check(active==='linux'&&$('#helm').hidden,'intro selects Linux plug-ins')
+  tips.find(a=>a.hash==='#deusva').click()
+  await until(()=>active==='all'&&Math.abs($('#deusva').getBoundingClientRect().top)<100,'noise tip opens Deusva')
   stacked()
   for(const id of ['deusva','zam','overglint','fast']){
     document.querySelector('[data-zoom="'+id+'"]').click()

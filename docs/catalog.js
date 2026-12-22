@@ -236,3 +236,4 @@ document.addEventListener('click',e=>{
 })
 dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()})
 document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>filter('all')))
+$('#linux-builds').addEventListener('click',()=>filter('linux'))

@@ -28,7 +28,8 @@ h1{font-size:clamp(48px,5.48vw,79px);letter-spacing:-.069em;line-height:1.02}
 .hero h1 span{display:block;margin-top:.32em;font-size:.42em;line-height:1.2;letter-spacing:-.04em}
 em{font-style:normal;color:var(--mint)}
 .hero h1+p{margin-top:16px;font-size:clamp(16px,1.3vw,19px);font-weight:550;letter-spacing:-.02em}
-.hero .about{margin-top:10px;font-size:15px;line-height:1.55;color:var(--soft);max-width:min(96%,52ch);text-wrap:pretty}
+.hero .about{margin-top:10px;font-size:15px;line-height:1.55;color:var(--soft);max-width:min(96%,52ch);text-wrap:balance}
+.about a{white-space:nowrap}
 .sound{position:relative;display:grid;grid-template-rows:1fr auto;height:clamp(255px,23vw,324px);align-self:center;justify-items:center;min-width:0}
 #wave{width:112%;height:100%;min-height:0;align-self:stretch;display:block;position:absolute;inset:-1% auto 13% -5%;height:calc(84% - 28px);pointer-events:none}
 .transport{grid-row:2;align-self:end;width:min(95%,530px);gap:14px;padding:9px 13px 9px 10px;border:1px solid #303540;border-radius:14px;background:#15191fe6;box-shadow:0 12px 30px #0002,inset 0 1px #ffffff04}
@@ -51,9 +52,10 @@ select option{background:#171a22}
 #listen-safety{grid-row:3;margin-top:10px;font-size:13px;color:#c1c9d4;text-align:center}
 #listen-safety strong,.safety strong{color:#ffcf86}
 #error{color:#ffb58f;position:absolute;bottom:-24px}
-.section{--accent:#b4adff;margin:40px 0 72px}
-.section p a{color:var(--accent)}
-.section p a:hover{color:white}
+.section,.about{--accent:#b4adff}
+.section{margin:40px 0 72px}
+.section p a,.about a{color:var(--accent)}
+.section p a:hover,.about a:hover{color:white}
 .section-head{justify-content:space-between;margin-bottom:24px;gap:12px;flex-wrap:wrap}
 h2{font-size:clamp(29px,2.4vw,36px);line-height:1.18;letter-spacing:-.05em}
 .filters{gap:4px;flex-wrap:wrap}
@@ -63,14 +65,18 @@ h2{font-size:clamp(29px,2.4vw,36px);line-height:1.18;letter-spacing:-.05em}
 .filters button[aria-pressed=true]{color:var(--mint);background:#122923;border-color:#235045}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .intro{color:var(--soft);margin:10px 0 26px;font-size:17px}
-.intro a,.mixing a{text-decoration:underline;text-underline-offset:.18em}
+.intro a,.mixing a,.about a{text-decoration:underline;text-underline-offset:.18em}
 .section.mixing{margin:0;padding:30px 0 34px;border-bottom:1px solid var(--line)}
 .mix-lead{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 20px}
 .mixing h2{font-size:clamp(23px,2vw,28px)}
 .mixing p{color:#b5bcc8;text-wrap:pretty}
-.mixing nav{display:grid;grid-template-columns:repeat(4,1fr);align-items:start;gap:20px 30px;margin-top:22px;font-size:15px;font-weight:400}
+.mixing nav{display:grid;grid-template-columns:1fr 1.1fr 1fr 1.2fr .8fr;align-items:start;gap:20px 2%;margin-top:22px;font-size:15px;font-weight:400}
 .mixing h3{margin:0 0 5px;color:var(--accent);font:700 16px/1.35 DM,Arial,sans-serif;letter-spacing:-.02em}
-@media(max-width:1100px){.mixing nav{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:651px) and (max-width:1199px){
+  .mixing nav{grid-template-columns:repeat(6,1fr);column-gap:24px}
+  .mixing nav>div{grid-column:span 2}
+  .mixing nav>div:nth-last-child(-n+2){grid-column:span 3}
+}
 @media(max-width:650px){.mixing nav{grid-template-columns:1fr;gap:16px}}
 .card{--glow:75,208,190;display:flex;flex-direction:column;min-width:0;position:relative;overflow:hidden;border-radius:18px;background:var(--panel);border:1px solid #292d35}
 #deusva{--glow:225,160,91}

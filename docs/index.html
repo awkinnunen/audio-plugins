@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#0c0e12">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=13">
-  <script defer src="catalog.js?v=16"></script>
+  <link rel="stylesheet" href="style.css?v=14">
+  <script defer src="catalog.js?v=17"></script>
   <script defer src="player.js?v=9"></script>
   <script defer src="stats.js?v=3"></script>
 </head>
@@ -42,7 +42,7 @@
       <div>
         <h1 id="title">Open-source<br> audio <em>plug-ins</em> <span>for MOD Dwarf and desktop.</span></h1>
         <p>Practical tools for fellow musicians.</p>
-        <p class="about">What I love about the MOD Dwarf is that I never run out of things to try. I can dial in a sound for my in-ears on stage, then use the same plug-ins in my DAW when I mix the live recording for release.</p>
+        <p class="about">What I love about the MOD Dwarf is that I never run out of things to try. I dial in a sound for my in-ears on stage. When I mix the live recording for release, I can rebuild that chain in my DAW using the <a id="linux-builds" href="#plugins">Linux LV2 versions</a> of the same plug-ins.</p>
       </div>
       <div class="sound">
         <canvas id="wave" aria-hidden="true"></canvas>
@@ -79,6 +79,10 @@
         <div>
           <h3>Bigger bass without the mud?</h3>
           <p>On bass guitar, try <a href="#double-tracker">Double Tracker</a> with Bass Mono at 200&nbsp;Hz. Widen the low mids with Body Width.</p>
+        </div>
+        <div>
+          <h3>Hiss or hum?</h3>
+          <p>Try <a href="#deusva">Deusva</a>. Mute the strings and tap Learn.</p>
         </div>
       </nav>
     </section>
