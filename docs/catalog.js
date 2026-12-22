@@ -29,7 +29,7 @@ const plugins = [
     source:trackerFiles+'DoubleTracker-0.2.1-source.zip', release:trackerTag, packages:trackerFiles
   },
   {
-    id:'overglint', name:'Overglint', type:'Stereo enhancer', repo:mine+'Overglint',
+    id:'overglint', name:'Overglint', type:'Audio enhancer', repo:mine+'Overglint',
     art:[['overglint.png?v=wave1','Desktop'],['overglint-mod.png?v=wave1','MOD Dwarf']],
     text:'Lift quiet details, add touch-sensitive saturation and bring out upper harmonics. Route Dyno before, alongside or after upward compression in four bands.',
     cpu:{
