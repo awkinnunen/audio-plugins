@@ -149,6 +149,15 @@ function tick(id,now){
   requestAnimationFrame(time=>tick(id,time))
 }
 const demoFrames=[...document.querySelectorAll('.tracker iframe')]
+// Lazy players above a mixing tip’s destination can grow during the jump.
+// Follow the link only until the visitor takes over scrolling.
+let linkedDemo
+for(const a of document.querySelectorAll('#mixing a')){
+  a.addEventListener('click',()=>{linkedDemo=document.getElementById(a.hash.slice(1))})
+}
+for(const type of ['wheel','pointerdown','touchstart','keydown','resize']){
+  window.addEventListener(type,()=>{linkedDemo=null},{passive:true})
+}
 function stopDemoFrame(frame){
   frame.contentWindow?.postMessage({type:'demo-stop'},'*')
 }
@@ -160,7 +169,14 @@ window.addEventListener('message',event=>{
   if(!frame||event.data?.id!==frame.parentElement.id)return
   if(event.origin!==location.origin)return
   if(event.data.type==='demo-fit'&&Number.isFinite(event.data.height)){
-    frame.height=Math.min(2400,Math.max(180,event.data.height))
+    // Hidden demos report only their padding. Keep the last height for anchor navigation.
+    if(event.data.height<180)return
+    const height=String(Math.min(2400,event.data.height))
+    if(frame.height===height)return
+    frame.height=height
+    if(linkedDemo?.matches(':target') && (frame.compareDocumentPosition(linkedDemo)&Node.DOCUMENT_POSITION_FOLLOWING)){
+      linkedDemo.scrollIntoView()
+    }
   }else if(event.data.type==='demo-play'){
     if(playing)stop()
     stopDemos(frame)

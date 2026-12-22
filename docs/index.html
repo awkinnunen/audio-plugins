@@ -8,9 +8,9 @@
   <meta name="theme-color" content="#0c0e12">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
   <script defer src="catalog.js?v=16"></script>
-  <script defer src="player.js?v=8"></script>
+  <script defer src="player.js?v=9"></script>
   <script defer src="stats.js?v=3"></script>
 </head>
 <body>
@@ -42,6 +42,7 @@
       <div>
         <h1 id="title">Open-source<br> audio <em>plug-ins</em> <span>for MOD Dwarf and desktop.</span></h1>
         <p>Practical tools for fellow musicians.</p>
+        <p class="about">What I love about the MOD Dwarf is that I never run out of things to try. I can dial in a sound for my in-ears on stage, then use the same plug-ins in my DAW when I mix the live recording for release.</p>
       </div>
       <div class="sound">
         <canvas id="wave" aria-hidden="true"></canvas>
@@ -57,6 +58,30 @@
       </div>
     </section>
     <noscript>Enable JavaScript for audio comparisons and platform downloads. <a href="https://github.com/awkinnunen/audio-plugins/releases">Desktop releases</a> · <a href="credits.html">Projects and source code</a></noscript>
+    <section id="mixing" class="section mixing" aria-labelledby="mix-title">
+      <div class="mix-lead">
+        <h2 id="mix-title">Mixing is problem-solving.</h2>
+        <p>For me, the mix is perfect when I can listen to the whole song without reaching for a knob.</p>
+      </div>
+      <nav aria-label="Plug-ins for common mixing problems">
+        <div>
+          <h3>Dull or muffled mix?</h3>
+          <p>Try <a href="#overglint">Overglint</a>. Turn up the Exciter just enough to hear the pick hit the strings.</p>
+        </div>
+        <div>
+          <h3>Weak lows or spiky mids?</h3>
+          <p>Try multiband compression with <a href="#zam">ZaMultiCompX2 Extended</a>. Lift the lows or tame peaks in the upper mids.</p>
+        </div>
+        <div>
+          <h3>Guitars sound thin?</h3>
+          <p>Try <a href="#double-tracker">Double Tracker</a> on a single guitar take. Blend in the double until the riff fills out.</p>
+        </div>
+        <div>
+          <h3>Bigger bass without the mud?</h3>
+          <p>On bass guitar, try <a href="#double-tracker">Double Tracker</a> with Bass Mono at 200&nbsp;Hz. Widen the low mids with Body Width.</p>
+        </div>
+      </nav>
+    </section>
     <section id="plugins" class="section">
       <div class="section-head"><h2>Plug-ins</h2><div class="filters" role="group" aria-label="Filter by platform"></div></div>
       <div class="cards"></div>

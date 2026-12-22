@@ -307,7 +307,10 @@ async function catalog(){
   await until(()=>!playing&&button.textContent.includes('Pause'),'tester stops comparison')
   filter('jsfx')
   await until(()=>!button.textContent.includes('Pause'),'hidden player stopped')
-  filter('all')
+  const tips=[...document.querySelectorAll('#mixing a')]
+  check(tips.length===4&&tips.every(a=>document.querySelector(a.hash+' iframe')),'mixing tips link to demos')
+  tips.find(a=>a.hash==='#zam').click()
+  await until(()=>!$('#zam').hidden&&Math.abs($('#zam').getBoundingClientRect().top)<100,'tip reveals a filtered demo')
   stacked()
   for(const id of ['deusva','zam','overglint','fast']){
     document.querySelector('[data-zoom="'+id+'"]').click()
