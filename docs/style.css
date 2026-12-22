@@ -115,6 +115,15 @@ details[open] summary svg{transform:rotate(0)}
 summary strong{color:var(--accent)}
 details p{padding:10px 0 0}
 details a,.sources a,.files>a,.legal a:not(.brand){color:var(--mint)}
+.cpu{width:100%;border-block:1px solid var(--line);font-variant-numeric:tabular-nums}
+.cpu summary{display:grid;gap:4px;padding:12px 0}
+.cpu-heading{display:flex;align-items:center;gap:6px;color:var(--fg);font-weight:650}
+.cpu-heading span{color:var(--soft);font-weight:400}
+.cpu summary:hover .cpu-heading{color:var(--accent)}
+.cpu-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cpu-row span:last-child{white-space:nowrap}
+.cpu-row strong{font-size:15px}
+.copy .cpu p{font-size:14px;padding:0 0 14px}
 footer.wrap{border-top:1px solid var(--line);padding:30px 0 40px;gap:30px;font-size:14px;color:var(--soft)}
 footer .brand{font-size:19px;color:var(--fg)}
 #mini{position:fixed;bottom:22px;gap:16px;left:50%;transform:translateX(-50%);z-index:4;padding:9px 13px 9px 9px;border-radius:20px;box-shadow:0 5px 35px #0009;background:#191e26;border:1px solid #3a434c;font-weight:600;font-size:14px;white-space:nowrap}

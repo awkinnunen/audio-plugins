@@ -20,6 +20,10 @@ const plugins = [
   {
     id:'double-tracker', name:'Double Tracker', type:'Bass & guitar doubler', repo:mine+'Double-Tracker',
     text:'Real-time doubling with controls to reduce phase cancellation in mono. A second voice follows your attack with small changes in timing, pitch and touch. Keep the low notes centred and let the upper strings spread out.',
+    cpu:{
+      readings:[['Default settings','5.40%']],
+      note:'Median of four runs with a 16-second bass recording. Version 0.2.1 uses the same DSP code as the tested 0.2 build.'
+    },
     info:'Version 0.2.1 displays Mix as original:double. Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
     demos:['double-tracker'], pkg:'DoubleTracker', version:'0.2.1', dwarf:trackerFiles+'DoubleTracker-0.2.1-dwarf.tar.gz',
     source:trackerFiles+'DoubleTracker-0.2.1-source.zip', release:trackerTag, packages:trackerFiles
@@ -28,6 +32,11 @@ const plugins = [
     id:'overglint', name:'Overglint', type:'Stereo enhancer', repo:mine+'Overglint',
     art:[['overglint.png?v=wave1','Desktop'],['overglint-mod.png?v=wave1','MOD Dwarf']],
     text:'Lift quiet details, add touch-sensitive saturation and bring out upper harmonics. Route Dyno before, alongside or after upward compression in four bands.',
+    cpu:{
+      readings:[['Dyno and Exciter on','14.23–16.10%'],['Both off','4.78%']],
+      note:'With all four Dyno bands active, the stereo test used 14.23% in Pre, 14.41% in Parallel and 14.46% in Post. The same test used 4.78% with Dyno and Exciter off. A recorded bass part used 16.10% in Post.',
+      source:mine+'Overglint/blob/'+overTag+'/docs/dyno.md#dwarf-performance'
+    },
     info:'Listen to the guitar attack and vocal consonants in Josh Woodward’s “Swansong”. Dyno follows Upward Comp on Presence and Air. Each band has two meters. The Exciter has its own mix. No added latency.',
     demos:['overglint'], pkg:'Overglint', version:'1.2.1', dwarf:over+'Dwarf-LV2.tar.gz',
     source:over+'LV2-source.zip', release:overTag, packages:overFiles, desktopSource:over+'source.zip'
@@ -35,6 +44,10 @@ const plugins = [
     id:'deusva', name:'Deusva', type:'Transparent, adaptive noise reduction with no added latency', repo:mine+'Deusva',
     art:[['deusva.png?v=wave1','MOD Dwarf'],['deusva-desktop.png?v=wave1','Desktop']],
     text:'Deusva uses IIR filters to adjust the gain in four frequency bands. Mute the strings and tap Learn. In two seconds, Deusva learns your rig’s noise profile so it can reduce hiss and mains hum while a low note still rings.',
+    cpu:{
+      readings:[['Deusva','1.85%','v0.4']],
+      note:'Average of three 10-second runs after Learn with Hum off. The v0.4 measurement predates the smoother attack in Deusva 1.1.0.'
+    },
     info:'Deusva opens smoothly while preserving sharp attacks. Release sets how quickly noise reduction returns, from 10 to 500 ms. Listen isolates the removed sound. Your session saves the noise profile. The LV2 bundle keeps its original Usva name for compatibility.',
     demos:['deusva'], pkg:'Deusva', version:'1.1.0', dwarf:deusvaFiles+'Deusva-dwarf.tar.gz',
     source:deusvaFiles+'Deusva-1.1.0-source.zip', release:deusvaTag, packages:deusvaFiles, desktopSource:deusvaFiles+'Deusva-desktop-source.zip'
@@ -61,9 +74,12 @@ const plugins = [
     id:'fast', name:'Shimmizita Fast', type:'Stereo shimmer reverb', repo:mine+'Shimmizita-Fast',
     section:'optimized', art:[['fast.png?v=wave1','MOD Dwarf'],['shimmer-desktop.png?v=wave1','Desktop'],['gx.png','Original Guitarix Gxshimmizita']],
     text:'An optimized version of Guitarix’s Gxshimmizita. The demo uses stereo reverb with pitch shifting off. Listen for the upper notes of the bass arpeggio ringing into the next chord.',
-    test:'73–80% less CPU time', machine:'MOD Dwarf',
-    measurement:'At 48 kHz with 256-frame blocks, a single instance used 17.7% of one core before optimization and 3.6% after at pitch 0. At +5 semitones the figures were 34.1% and 9.2%. Medians of six runs against Gxshimmizita 28.3.',
-    benchmark:mine+'Shimmizita-Fast#dwarf-performance', origin:git+'brummer10/guitarix/tree/master/trunk/src/LV2/gx_shimmizita.lv2',
+    cpu:{
+      readings:[['Pitch shift off','3.62%'],['Pitch shift +5 semitones','9.22%']],
+      note:'Fast used 73–80% less CPU time than Guitarix Gxshimmizita 28.3. The original used 17.7% with pitch shift off and 34.1% at +5 semitones. Each result is the median of six runs.',
+      source:mine+'Shimmizita-Fast#dwarf-performance'
+    },
+    origin:git+'brummer10/guitarix/tree/master/trunk/src/LV2/gx_shimmizita.lv2',
     info:'The demo uses 21.5% Mix with Pitch Shift and Pitch Mix both at zero. Low and high decay times are 1.95 and 6.8 seconds. Fast keeps all twelve controls and double-precision delay lines. Its own identifier lets it run alongside the original.',
     demos:['fast'], pkg:'ShimmizitaFast', version:'Fast', dwarf:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-21/ShimmizitaFast-Dwarf.tar.gz',
     source:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-21/ShimmizitaFast-source.zip', release:'dwarf-fast-2026-12-21'
@@ -102,8 +118,19 @@ const interactive={
   fast:['Try the reverb','Raise Mix and turn up High decay for a longer tail. For shimmer, try Pitch shift at +5 st and Pitch mix at 35%. Choose Upload to hear your own recording.',700],
   zam:['Try the crossover strip','Solo a band, then drag the red or blue handle. The triangles mark 160 Hz and 1,400 Hz. Double-click either handle to reset it.',740]
 }
+function performanceDetails(p) {
+  if(!p.cpu) return p.test?'<details><summary>'+svg('down')+'<strong>'+p.test+'</strong> · '+p.machine+'</summary><p>'+p.measurement+' '+link(p.benchmark,'Test details')+'</p></details>':''
+  const {readings,note,source}=p.cpu
+  const lines=readings.map(([label,load,version])=>
+    `<span class="cpu-row"><span>${label}</span><span><strong>${load}</strong>${version?' ('+version+')':''}</span></span>`
+  ).join('')
+  return `<details class="cpu">
+    <summary><span class="cpu-heading">${svg('down')}MOD Dwarf CPU <span>· one core</span></span>${lines}</summary>
+    <p>Measured for one plug-in at 48 kHz with 256-frame blocks. ${note}${source?' '+link(source,'Test details'):''}</p>
+  </details>`
+}
 function card(p) {
-  const stats=p.test?'<details><summary>'+svg('down')+'<strong>'+p.test+'</strong> · '+p.machine+'</summary><p>'+p.measurement+' '+link(p.benchmark,'Test details')+'</p></details>':''
+  const stats=performanceDetails(p)
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
     const path=p.id+'.html?v=10'
