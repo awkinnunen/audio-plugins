@@ -22,7 +22,7 @@ const plugins = [
     text:'Real-time doubling with controls to reduce phase cancellation in mono. A second voice follows your attack with small changes in timing, pitch and touch. Keep the low notes centred and let the upper strings spread out.',
     cpu:{
       readings:[['Default settings','5.40%']],
-      note:'Median of four runs with a 16-second bass recording. Version 0.2.1 uses the same DSP code as the tested 0.2 build.'
+      note:'Median of four runs with a 16-second bass recording on version 0.2. The latest MOD build optimizes the stereo output and pauses meter updates when the panel is hidden.'
     },
     info:'Version 0.2.1 displays Mix as original:double. Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
     demos:['double-tracker'], pkg:'DoubleTracker', version:'0.2.1', dwarf:trackerFiles+'DoubleTracker-0.2.1-dwarf.tar.gz',
@@ -35,7 +35,7 @@ const plugins = [
     credit:link('https://aes.org/publications/elibrary-page/?id=1083','Inspired by Ray Dolby’s research'),
     cpu:{
       readings:[['Dyno and Exciter on','14.23–16.10%'],['Both off','4.78%']],
-      note:'With all four Dyno bands active, the stereo test used 14.23% in Pre, 14.41% in Parallel and 14.46% in Post. The same test used 4.78% with Dyno and Exciter off. A recorded bass part used 16.10% in Post.',
+      note:'These figures predate the MOD meter update. With all four Dyno bands active, the stereo test used 14.23% in Pre, 14.41% in Parallel and 14.46% in Post. The same test used 4.78% with Dyno and Exciter off. A recorded bass part used 16.10% in Post.',
       source:mine+'Overglint/blob/'+overTag+'/docs/dyno.md#dwarf-performance'
     },
     info:'Listen to the guitar attack and vocal consonants in Josh Woodward’s “Swansong”. Dyno follows Upward Comp on Presence and Air. Each band has two meters. The Exciter has its own mix. No added latency.',
@@ -172,8 +172,8 @@ function card(p) {
       actions(p)+'</div></article>'
 }
 const modBuilds=[
-  {id:'double-tracker',name:'Double Tracker',href:'https://builder.mod.audio/install/trvzkkhf'},
-  {id:'overglint',name:'Overglint',href:'https://builder.mod.audio/install/fa18jpwo'},
+  {id:'double-tracker',name:'Double Tracker',href:'https://builder.mod.audio/install/ccugiioz'},
+  {id:'overglint',name:'Overglint',href:'https://builder.mod.audio/install/cyjxyr_i'},
   {id:'deusva',name:'Deusva',href:'https://builder.mod.audio/install/ntzrrdi2'},
   {id:'fast',name:'Shimmizita Fast',href:'https://builder.mod.audio/install/mvt0m8c_'},
   {id:'zam',name:'ZaMultiCompX2 Extended',href:'https://builder.mod.audio/install/pcbtsimk'},
