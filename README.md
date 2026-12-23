@@ -8,10 +8,10 @@
 
 | Project | MOD Dwarf | Desktop |
 | --- | --- | --- |
-| [Double Tracker](https://github.com/awkinnunen/Double-Tracker) | Mono to stereo LV2 · [Interactive demo](https://awkinnunen.github.io/audio-plugins/#double-tracker) | [LV2, VST3 and AU](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1-ui.2) |
-| [Overglint](https://github.com/awkinnunen/Overglint) | Stereo LV2 | [LV2, VST3, AU and JSFX](https://github.com/awkinnunen/Overglint/releases/tag/v1.2.1-ui.2) |
+| [Double Tracker](https://github.com/awkinnunen/Double-Tracker) | Mono to stereo LV2 · [Interactive demo](https://awkinnunen.github.io/audio-plugins/#double-tracker) | [LV2, VST3 and AU](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1-meter.1) |
+| [Overglint](https://github.com/awkinnunen/Overglint) | Stereo LV2 | [LV2, VST3, AU and JSFX](https://github.com/awkinnunen/Overglint/releases/tag/v1.2.1-meter.1) |
 | [Deusva](https://github.com/awkinnunen/Deusva) | Mono LV2 | [LV2, VST3 and AU](https://github.com/awkinnunen/Deusva/releases/tag/v1.1.0-ui.1) |
-| [Helm Bass Synth Suite](https://github.com/awkinnunen/Helm-Bass-Synth-Suite) | [JT and Helm](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/tag/v1.0.0-ui.1) use four CV links with ADF and YIN pitch detection | Dwarf only |
+| [Helm Bass Synth Suite](https://github.com/awkinnunen/Helm-Bass-Synth-Suite) | [JT and Helm](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/tag/v1.0.0-mod.1) use four CV links with ADF and YIN pitch detection | Dwarf only |
 | [Octo Xros](https://github.com/awkinnunen/PunkXros_LSTM/tree/codex/octo-xros) | [Install mono on MOD](https://builder.mod.audio/install/1yf08nyk) · [Mono LV2](https://github.com/awkinnunen/PunkXros_LSTM/releases/tag/octo-v1.0.0-ui.2) | [Original and ST editions in LV2, VST3 and AU](https://github.com/awkinnunen/audio-plugins/releases/tag/desktop-2026-12-21-wave) |
 | [Shimmizita Fast](https://github.com/awkinnunen/Shimmizita-Fast) | [Stereo LV2](https://github.com/awkinnunen/Shimmizita-Fast/releases/tag/dwarf-fast-2026-12-21) · [Interactive demo](https://awkinnunen.github.io/audio-plugins/#fast) | [LV2, VST3 and AU](https://github.com/awkinnunen/audio-plugins/releases/tag/desktop-2026-12-21-wave) |
 | [ZaMultiCompX2 Extended](https://github.com/awkinnunen/ZaMultiCompX2-Extended) | [Stereo LV2](https://github.com/awkinnunen/ZaMultiCompX2-Extended/releases/tag/v1.0.2-ui.1) | [LV2, VST3 and AU](https://github.com/awkinnunen/audio-plugins/releases/tag/desktop-2026-12-21-wave) |

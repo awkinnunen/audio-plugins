@@ -6,13 +6,13 @@ const mine = git+'awkinnunen/'
 const native = mine+'audio-plugins/releases/'
 const tag = 'desktop-2026-12-21-wave'
 const zamFiles=mine+'ZaMultiCompX2-Extended/releases/download/v1.0.2-ui.1/ZaMultiCompX2-Extended-1.0.2-'
-const overTag='v1.2.1-ui.2'
-const trackerTag='v0.2.1-ui.2'
+const overTag='v1.2.1-meter.1'
+const trackerTag='v0.2.1-meter.1'
 const deusvaTag='v1.1.0-ui.1'
 const overFiles=mine+'Overglint/releases/download/'+overTag+'/'
 const over=overFiles+'Overglint-1.2.1-'
 const deusvaFiles=mine+'Deusva/releases/download/'+deusvaTag+'/'
-const helm = mine+'Helm-Bass-Synth-Suite/releases/download/v1.0.0-ui.1/'
+const helm = mine+'Helm-Bass-Synth-Suite/releases/download/v1.0.0-mod.1/'
 const upstream = git+'danimourinho/bass-prism'
 const link = (url,text) => '<a href="'+url+'">'+text+' '+svg('external')+'</a>'
 const trackerFiles=mine+'Double-Tracker/releases/download/'+trackerTag+'/'
@@ -26,7 +26,7 @@ const plugins = [
     },
     info:'Version 0.2.1 displays Mix as original:double. Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
     demos:['double-tracker'], pkg:'DoubleTracker', version:'0.2.1', dwarf:trackerFiles+'DoubleTracker-0.2.1-dwarf.tar.gz',
-    source:trackerFiles+'DoubleTracker-0.2.1-source.zip', release:trackerTag, packages:trackerFiles
+    source:trackerFiles+'DoubleTracker-0.2.1-source.zip', release:trackerTag, macRelease:'v0.2.1-ui.2', packages:trackerFiles
   },
   {
     id:'overglint', name:'Overglint', type:'Audio enhancer', repo:mine+'Overglint',
@@ -40,7 +40,7 @@ const plugins = [
     },
     info:'Listen to the guitar attack and vocal consonants in Josh Woodward’s “Swansong”. Dyno follows Upward Comp on Presence and Air. Each band has two meters. The Exciter has its own mix. No added latency.',
     demos:['overglint'], pkg:'Overglint', version:'1.2.1', dwarf:over+'Dwarf-LV2.tar.gz',
-    source:over+'LV2-source.zip', release:overTag, packages:overFiles, desktopSource:over+'source.zip'
+    source:over+'LV2-source.zip', release:overTag, macRelease:'v1.2.1-ui.2', packages:overFiles, desktopSource:over+'source.zip'
   },{
     id:'deusva', name:'Deusva', type:'Transparent, adaptive noise reduction with no added latency', repo:mine+'Deusva',
     art:[['deusva.png?v=wave1','MOD Dwarf'],['deusva-desktop.png?v=wave1','Desktop']],
@@ -65,12 +65,12 @@ const plugins = [
     source:zamFiles+'source.tar.gz', release:'v1.0.2-ui.1'
   },{
     id:'helm', name:'Helm Bass Synth Suite', type:'Bass-to-CV tracker + synth', repo:mine+'Helm-Bass-Synth-Suite',
-    art:[['helm.jpg?v=wave1','Helm Synth for bass'],['jt.png?v=wave1','JTBAssMIDI CV']],
+    art:[['helm.jpg?v=wave1','Helm Synth for bass'],['jt.png?v=wave1','JT Bass MIDI CV']],
     caption:'Helm Synth for bass with high-quality tracking',
     text:'This port of Helm Synth is optimized for MOD Dwarf. JT drives Helm over four CV connections for pitch, dynamics, note triggers and synth fade. A new ADF pitch detector works alongside YIN to catch low notes early.',
     info:'Play one bass note at a time. You hear the pluck through Helm’s filter while JT finds the pitch. The synth then fades in and follows your slides and bends. The Suite ZIP includes both plug-ins, 48 presets, the installer and source.',
     demos:['filtered','arp','stutter'], version:'1.0.0', dwarf:helm+'Helm-Bass-Synth-Suite.zip',
-    source:helm+'Source.zip', release:'v1.0.0-ui.1'
+    source:helm+'Source.zip', release:'v1.0.0-mod.1'
   },{
     id:'fast', name:'Shimmizita Fast', type:'Stereo shimmer reverb', repo:mine+'Shimmizita-Fast',
     section:'optimized', art:[['fast.png?v=wave1','MOD Dwarf'],['shimmer-desktop.png?v=wave1','Desktop'],['gx.png','Original Guitarix Gxshimmizita']],
@@ -250,9 +250,15 @@ function files(p) {
       let choices=''
       if(key==='dwarf')choices=getfile(p.dwarf,p.id==='helm'?'Suite ZIP':'LV2',key)
       else if(key==='jsfx')choices=getfile(over+'JSFX.zip','JSFX',key)
-      else for(const [fmt,suffix,old] of desktop[key]) choices+=getfile(p.id==='double-tracker'?trackerFiles+'DoubleTracker-0.2.1-'+suffix+'.zip':p.id==='overglint'?over+old:builds+p.pkg+'-'+suffix+'.zip',fmt,key)
+      else for(const [fmt,suffix,old] of desktop[key]) {
+        const base=key==='mac' && p.macRelease ? p.repo+'/releases/download/'+p.macRelease+'/' : builds
+        const archive=p.id==='double-tracker'?'DoubleTracker-0.2.1-'+suffix+'.zip':
+          p.id==='overglint'?'Overglint-1.2.1-'+old:p.pkg+'-'+suffix+'.zip'
+        choices+=getfile(base+archive,fmt,key)
+      }
       html+='<div class="row'+(active===key?' selected':'')+'"><div><strong>'+formats[key][0]+'</strong><small>'+formats[key][1]+'</small></div>'+choices+'</div>'
     }
+    if(p.macRelease)html+='<p class="fine">The macOS buttons download the previous tested build. '+link(p.repo+'/releases/tag/'+p.macRelease,'Mac source and checksums')+'</p>'
     if(p.modDesktop)html+='<div class="row"><div><strong>MOD Desktop</strong><small>Linux x86-64</small></div>'+getfile(p.modDesktop,'LV2','mod-desktop')+'</div>'
     const pack=p.pkg&&p.id!=='overglint'&&p.id!=='double-tracker'
     if(p.desktopTag)html+='<div class="sources">'+link(p.repo+'/releases/download/'+p.release+'/SHA256SUMS','MOD checksums')+link(builds+'SHA256SUMS','Desktop checksums')+'</div>'

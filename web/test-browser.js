@@ -371,7 +371,14 @@ async function catalog(){
       notice.querySelector('summary').click()
       check(notice.querySelector('details').open&&notice.innerText.includes('Use it at your own risk.'),p.id+' expanded notice')
       check(dialog.scrollWidth<=dialog.clientWidth+1,p.id+' notice fits')
-      check([...dialog.querySelectorAll('.get')].every(a=>a.href.startsWith(p.packages)),p.id+' release files')
+      const downloads=[...dialog.querySelectorAll('.get')]
+      const macFiles=p.macRelease ? p.repo+'/releases/download/'+p.macRelease+'/' : p.packages
+      check(downloads.filter(a=>a.dataset.platform==='mac').length===2,p.id+' Mac AU and VST3')
+      for(const a of downloads){
+        const base=a.dataset.platform==='mac'?macFiles:p.packages
+        check(a.href.startsWith(base),p.id+' release file '+a.dataset.platform+' '+a.dataset.format)
+      }
+      if(p.macRelease)check(dialog.querySelector('a[href="'+p.repo+'/releases/tag/'+p.macRelease+'"]'),p.id+' Mac source and checksums')
     }
     dialog.close()
   }
