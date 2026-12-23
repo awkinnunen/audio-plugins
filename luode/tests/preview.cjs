@@ -32,16 +32,16 @@ async function main(){
         await page.waitForFunction(()=>document.querySelector('canvas').getAttribute('aria-description')?.includes('Δ'));
         await page.mouse.move(10,10);
         await page.screenshot({path:'build/preview.png'});
-        const fast=page.locator('#compare button[value="85"]');
-        await page.locator('#compare button[value="100"]').click();
-        assert.equal(await page.locator('[mod-port-symbol=b3_speed]').getAttribute('aria-valuenow'),'100');
-        await fast.click();
-        assert.equal(await page.locator('[mod-port-symbol=b3_speed]').getAttribute('aria-valuenow'),'85');
-        assert.equal(await fast.getAttribute('aria-pressed'),'true');
+        assert.equal(await page.locator('#compare, footer button').count(),0);
+        const speed=page.locator('[mod-port-symbol=b3_speed]');
+        await speed.press('ArrowUp');
+        const adjusted=Number(await speed.getAttribute('aria-valuenow'));
+        assert(adjusted>50 && adjusted<100);
         await page.locator('.ld-strip button').nth(5).click();
         assert.equal(await page.locator('[mod-port-symbol=b5_speed]').getAttribute('aria-valuenow'),'50');
         await page.locator('.ld-strip button').nth(3).click();
-        await page.locator('#compare button[value="50"]').click();
+        assert.equal(Number(await speed.getAttribute('aria-valuenow')),adjusted);
+        await speed.press('Enter');
         assert.equal(await page.locator('[mod-port-symbol=b3_speed]').getAttribute('aria-valuenow'),'50');
         await page.waitForFunction(()=>document.querySelector('[data-lvl=fast] b').textContent.startsWith('-'));
         // The real worklet continues EQ and detection while the plot is gone.
@@ -60,12 +60,11 @@ async function main(){
         await page.waitForFunction(()=>live.pre&&live.post&&live.dynamics);
         console.log('PASS worklet timeout, live Auto while asleep, and dual spectra on return');
         await page.locator('[aria-label="mode Manual"]').click();
-        assert(!(await fast.isVisible()));
+        assert(!(await speed.isVisible()));
         assert.equal(await page.locator('.ld-dyn .ld-dial:visible').count(),5);
         await page.locator('[mod-port-symbol=b3_threshold]').press('Home');
         await page.locator('[aria-label="mode Auto"]').click();
         assert.equal(await page.locator('.ld-dyn .ld-dial:visible').count(),3);
-        const speed=page.locator('[mod-port-symbol=b3_speed]');
         await speed.press('End');
         assert.equal(await speed.getAttribute('aria-valuenow'),'100');
         await page.waitForFunction(()=>document.querySelector('[data-lvl=fast] b').textContent.startsWith('-'));

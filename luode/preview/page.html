@@ -26,15 +26,6 @@ footer{justify-content:space-between;margin:16px 0;color:#a8b7c8;font-size:13px}
 #progress{height:3px;background:#283343;width:100%;margin:16px 0}
 #bar{transform-origin:left;transform:scaleX(0);background:#a2e8c9;height:100%}
 #error{color:#ffb6a1}
-#compare{display:flex;align-items:center;gap:7px}
-#compare[hidden]{display:none}
-#compare span{margin-right:5px}
-#compare button{font:600 13px system-ui;cursor:pointer;background:#212a36;color:#d4dfed;border:1px solid #374352;border-radius:6px;padding:6px 13px}
-#compare button:hover{border-color:#a2e8c9}
-#compare button[aria-pressed=true]{color:#10271d;background:#a2e8c9;border-color:#a2e8c9}
-#progress{height:3px;background:#283343;width:100%;margin:16px 0}
-#bar{transform-origin:left;transform:scaleX(0);background:#a2e8c9;height:100%}
-#error{color:#ffb6a1}
 details{border-top:1px solid #283343;padding:12px 0;color:#98aabd;font-size:12px}
 summary{cursor:pointer;width:max-content}
 details pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
@@ -56,15 +47,12 @@ code{font:inherit}
 <div id="error" role="alert"></div>
 <div id="stage">@@panel@@</div>
 <div id="progress"><div id="bar"></div></div>
-<footer><div id="compare" role="group" aria-labelledby="compare-label" hidden>
-<span id="compare-label"></span><button type="button" value="50">50%</button><button type="button" value="85">85%</button>
-<button type="button" value="100">100%</button></div>
-<span id="hint">Drag to tune. Scroll to adjust width. Use the power button to compare.</span>
+<footer><span>Drag to tune. Scroll to adjust width. Use the power button to compare.</span>
 <span>Browser demo &nbsp; / &nbsp; 0.7.1</span></footer>
 <details><summary>Playing tips and licenses</summary>
 <p>Turn your monitoring level down before pressing Play. The built-in bass riff has a quiet delayed layer to give the Side channel some signal. You can also load an audio file. Processing stays in your browser.</p>
 <p>The demo starts with the Mid focus, clean sides preset and both spectrum traces active. The plug-in starts flat with the analyser off. Drag a node to adjust frequency and gain. Hover over the graph to compare input and output levels. The Low cut knob reaches 5 Hz even though the graph starts at 20 Hz.</p>
-<p>Choose Cut or Boost. Auto uses the band’s fast level, its slower baseline and the full channel level. Sensitivity controls how readily the band reacts. Range limits the gain change. Compare Speed at 50%, 85% and 100% as the riff plays. Higher settings let the band recover sooner between notes. Select Manual for threshold, ratio, attack and release.</p>
+<p>Choose Cut or Boost. Auto uses the band’s fast level, its slower baseline and the full channel level. Sensitivity controls how readily the band reacts. Range limits the gain change. Turn up Speed to shorten the attack and let the band recover sooner between notes. Select Manual for threshold, ratio, attack and release.</p>
 <p>Keep the peak below 0 dBFS. Monitor adjusts the browser volume after the EQ. Only this browser demo has an output safety clipper.</p>
 <p><a style="color:#82e5d7" href="https://github.com/awkinnunen/audio-plugins/releases/download/luode-eq-v0.7.1/Luode-EQ-0.7.1-Source.zip">Complete source code</a></p>
 <pre id="credits"></pre></details>
@@ -93,25 +81,6 @@ function send(k,x){
 editor({type:'start',icon:{find:s=>document.querySelectorAll(s)},data,
         ports:Object.entries(controls).map(([symbol,value])=>({symbol,value}))},
         {set_port_value:send,patch_get:()=>{if(engine&&source)engine.port.postMessage(['display',1]);}});
-// Audition only the selected band's timing. Keep playback, learned levels,
-// edits and the other five bands intact when switching settings.
-const compare=byId('compare'),choices=compare.querySelectorAll('button');
-function compareSpeed(){
-    const dial=root.querySelector('.ld-dynamics:not([hidden]) .ld-dial[mod-port-symbol$="_speed"]:not([hidden])');
-    const key=dial?.getAttribute('mod-port-symbol'),band=key?.split('_')[0];
-    compare.hidden=!band||!controls[band+'_on']||!controls[band+'_dyn'];
-    byId('hint').hidden=!compare.hidden;
-    if(compare.hidden)return;
-    byId('compare-label').textContent='Speed · band '+band[1];
-    for(const button of choices){
-        const value=Number(button.value);
-        button.setAttribute('aria-pressed',String(controls[key]===value));
-        button.onclick=()=>{change(key,value);send(key,value);};
-    }
-}
-new MutationObserver(compareSpeed).observe(root.querySelector('.ld-strip'),
-    {subtree:true,attributes:true,attributeFilter:['aria-pressed']});
-compareSpeed();
 const power=root.querySelector('.ld-power');
 power.onclick=()=>{
     bypassed=!bypassed;
