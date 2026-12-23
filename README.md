@@ -2,13 +2,14 @@
 
 [Open the catalog](https://awkinnunen.github.io/audio-plugins/) to compare the sound demos, explore the panels and download the format for your system.
 
-[Install on MOD](https://awkinnunen.github.io/audio-plugins/#mod-install) with MOD Cloud Builder. The [eight install links, build recipes and corresponding sources](docs/mod-builder) cover Dwarf, Duo and Duo X. For the bass synth suite, install both JT and Helm.
+[Install on MOD](https://awkinnunen.github.io/audio-plugins/#mod-install) with MOD Cloud Builder. The [nine install links, build recipes and corresponding sources](docs/mod-builder) cover Dwarf, Duo and Duo X. For the bass synth suite, install both JT and Helm.
 
 **Double Tracker, Overglint and Deusva** · [Disclaimer and safety notice](desktop/Deusva-DISCLAIMER.txt). Turn down your monitoring volume before playing a demo.
 
 | Project | MOD Dwarf | Desktop |
 | --- | --- | --- |
 | [Double Tracker](https://github.com/awkinnunen/Double-Tracker) | Mono to stereo LV2 · [Interactive demo](https://awkinnunen.github.io/audio-plugins/#double-tracker) | [LV2, VST3 and AU](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1-meter.1) |
+| [Luode EQ](luode) | [Stereo dynamic EQ](https://builder.mod.audio/install/sdzq825m) · [Interactive demo](https://awkinnunen.github.io/audio-plugins/#luode) | [Linux LV2 and VST3](https://github.com/awkinnunen/audio-plugins/releases/tag/luode-eq-v0.6.0) |
 | [Overglint](https://github.com/awkinnunen/Overglint) | Stereo LV2 | [LV2, VST3, AU and JSFX](https://github.com/awkinnunen/Overglint/releases/tag/v1.2.1-meter.1) |
 | [Deusva](https://github.com/awkinnunen/Deusva) | Mono LV2 | [LV2, VST3 and AU](https://github.com/awkinnunen/Deusva/releases/tag/v1.1.0-ui.1) |
 | [Helm Bass Synth Suite](https://github.com/awkinnunen/Helm-Bass-Synth-Suite) | [JT and Helm](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/tag/v1.0.0-mod.1) use four CV links with ADF and YIN pitch detection | Dwarf only |
@@ -22,4 +23,4 @@ The [optimized plug-ins](https://awkinnunen.github.io/audio-plugins/#optimized) 
 
 The site is served from [docs](docs) with GitHub Pages. Preview it with `python3 -m http.server --directory docs --bind 127.0.0.1`. See [credits and licenses](https://awkinnunen.github.io/audio-plugins/credits.html) for the code, panels, patches, sample library and fonts.
 
-The [interactive players](web/README.md) run in the browser. Use **Upload** on any panel to try the same local recording with [Shimmizita Fast](https://awkinnunen.github.io/audio-plugins/#fast), [Double Tracker](https://awkinnunen.github.io/audio-plugins/#double-tracker), [Overglint](https://awkinnunen.github.io/audio-plugins/#overglint), [ZaMultiCompX2 Extended](https://awkinnunen.github.io/audio-plugins/#zam) and [Deusva](https://awkinnunen.github.io/audio-plugins/#deusva).
+The [interactive players](web/README.md) run in the browser. Use **Upload** or **Load audio** on a player to try the same local recording with [Shimmizita Fast](https://awkinnunen.github.io/audio-plugins/#fast), [Double Tracker](https://awkinnunen.github.io/audio-plugins/#double-tracker), [Overglint](https://awkinnunen.github.io/audio-plugins/#overglint), [ZaMultiCompX2 Extended](https://awkinnunen.github.io/audio-plugins/#zam), [Deusva](https://awkinnunen.github.io/audio-plugins/#deusva) and [Luode EQ](https://awkinnunen.github.io/audio-plugins/#luode).

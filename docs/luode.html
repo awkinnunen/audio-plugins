@@ -163,6 +163,24 @@ code{font:inherit}
 .luode_preview .ld-reader b {font-size:10px;font-weight:600;text-align:right;color:#e3edf8}
 .luode_preview .ld-readers.idle .ld-reader {opacity:.68}
 
+
+.embedded header {gap:8px;margin-bottom:14px}
+.embedded .source, .embedded .presets, .embedded .volume {gap:7px}
+.embedded #play {min-width:84px}
+.embedded #sound {max-width:107px}
+.embedded footer span+span {display:none}
+.embedded footer {margin:8px 0 2px}
+.embedded #progress {margin:10px 0}
+@media (max-width:730px){
+    .embedded .source {width:100%}
+    .embedded #gain {width:72px}
+    .embedded .volume {gap:5px}
+}
+@media (max-width:370px){
+    .embedded #sound {max-width:70px}
+    .embedded #play {min-width:73px}
+    .embedded #open {padding:0 6px}
+}
 </style>
 <main>
 <header>
@@ -236,6 +254,19 @@ code{font:inherit}
 <pre id="credits"></pre></details>
 </main>
 <script>
+const embedded = window.parent !== window && location.protocol !== 'file:';
+function announce(type, data={}) {
+    if(embedded) window.parent.postMessage({id:'luode', type, ...data}, location.origin);
+}
+if(embedded) {
+    document.body.style.padding='12px';
+    document.querySelector('details').hidden=true;
+    document.body.classList.add('embedded');
+    new ResizeObserver(()=>announce('demo-fit',{height:Math.ceil(document.body.getBoundingClientRect().height)})).observe(document.body);
+    window.addEventListener('message',e=>{
+        if(e.origin===location.origin && e.source===parent && e.data?.type==='demo-stop')stop();
+    });
+}
 'use strict';
 const byId=id=>document.getElementById(id);
 const schema={"keys": ["in_l", "in_r", "out_l", "out_r", "b1_on", "b1_shape", "b1_freq", "b1_gain", "b1_bw", "b1_target", "b1_dyn", "b1_threshold", "b1_range", "b1_ratio", "b1_attack", "b1_release", "b2_on", "b2_shape", "b2_freq", "b2_gain", "b2_bw", "b2_target", "b2_dyn", "b2_threshold", "b2_range", "b2_ratio", "b2_attack", "b2_release", "b3_on", "b3_shape", "b3_freq", "b3_gain", "b3_bw", "b3_target", "b3_dyn", "b3_threshold", "b3_range", "b3_ratio", "b3_attack", "b3_release", "b4_on", "b4_shape", "b4_freq", "b4_gain", "b4_bw", "b4_target", "b4_dyn", "b4_threshold", "b4_range", "b4_ratio", "b4_attack", "b4_release", "b5_on", "b5_shape", "b5_freq", "b5_gain", "b5_bw", "b5_target", "b5_dyn", "b5_threshold", "b5_range", "b5_ratio", "b5_attack", "b5_release", "b6_on", "b6_shape", "b6_freq", "b6_gain", "b6_bw", "b6_target", "b6_dyn", "b6_threshold", "b6_range", "b6_ratio", "b6_attack", "b6_release", "hp_on", "hp_freq", "hp_res", "hp_target", "lp_on", "lp_freq", "lp_res", "lp_target", "level", "spectrum", "reset_peak", "enabled", "delta1", "delta2", "delta3", "delta4", "delta5", "delta6", "peak", "fft0", "fft1", "fft2", "fft3", "fft4", "fft5", "fft6", "fft7", "fft8", "fft9", "fft10", "fft11", "fft12", "fft13", "fft14", "fft15", "fft16", "fft17", "fft18", "fft19", "fft20", "fft21", "fft22", "fft23", "fft24", "fft25", "fft26", "fft27", "fft28", "fft29", "latency", "post0", "post1", "post2", "post3", "post4", "post5", "post6", "post7", "post8", "post9", "post10", "post11", "post12", "post13", "post14", "post15", "post16", "post17", "post18", "post19", "post20", "post21", "post22", "post23", "post24", "post25", "post26", "post27", "post28", "post29", "b1_auto", "b1_sensitivity", "b2_auto", "b2_sensitivity", "b3_auto", "b3_sensitivity", "b4_auto", "b4_sensitivity", "b5_auto", "b5_sensitivity", "b6_auto", "b6_sensitivity", "fast1", "slow1", "ref1", "fast2", "slow2", "ref2", "fast3", "slow3", "ref3", "fast4", "slow4", "ref4", "fast5", "slow5", "ref5", "fast6", "slow6", "ref6", "fft_20hz", "post_20hz", "display_request", "display_notify"], "defaults": {"b1_on": 1, "b1_shape": 1, "b1_freq": 80, "b1_gain": 0, "b1_bw": 1, "b1_target": 0, "b1_dyn": 0, "b1_threshold": -24, "b1_range": 5, "b1_ratio": 3, "b1_attack": 10, "b1_release": 150, "b2_on": 1, "b2_shape": 0, "b2_freq": 160, "b2_gain": 0, "b2_bw": 0.6, "b2_target": 0, "b2_dyn": 0, "b2_threshold": -24, "b2_range": 5, "b2_ratio": 3, "b2_attack": 10, "b2_release": 150, "b3_on": 1, "b3_shape": 0, "b3_freq": 397, "b3_gain": 0, "b3_bw": 0.6, "b3_target": 0, "b3_dyn": 0, "b3_threshold": -24, "b3_range": 5, "b3_ratio": 3, "b3_attack": 10, "b3_release": 150, "b4_on": 1, "b4_shape": 0, "b4_freq": 1250, "b4_gain": 0, "b4_bw": 0.6, "b4_target": 0, "b4_dyn": 0, "b4_threshold": -24, "b4_range": 5, "b4_ratio": 3, "b4_attack": 10, "b4_release": 150, "b5_on": 1, "b5_shape": 0, "b5_freq": 2500, "b5_gain": 0, "b5_bw": 0.6, "b5_target": 0, "b5_dyn": 0, "b5_threshold": -24, "b5_range": 5, "b5_ratio": 3, "b5_attack": 10, "b5_release": 150, "b6_on": 1, "b6_shape": 2, "b6_freq": 8000, "b6_gain": 0, "b6_bw": 1, "b6_target": 0, "b6_dyn": 0, "b6_threshold": -24, "b6_range": 5, "b6_ratio": 3, "b6_attack": 10, "b6_release": 150, "hp_on": 0, "hp_freq": 30, "hp_res": 0.7, "hp_target": 0, "lp_on": 0, "lp_freq": 16000, "lp_res": 1, "lp_target": 0, "level": 0, "spectrum": 0, "reset_peak": 0, "enabled": 1, "b1_auto": 1, "b1_sensitivity": 50, "b2_auto": 1, "b2_sensitivity": 50, "b3_auto": 1, "b3_sensitivity": 50, "b4_auto": 1, "b4_sensitivity": 50, "b5_auto": 1, "b5_sensitivity": 50, "b6_auto": 1, "b6_sensitivity": 50}, "meters": {"delta1": 0, "delta2": 0, "delta3": 0, "delta4": 0, "delta5": 0, "delta6": 0, "peak": -100, "fft0": -100, "fft1": -100, "fft2": -100, "fft3": -100, "fft4": -100, "fft5": -100, "fft6": -100, "fft7": -100, "fft8": -100, "fft9": -100, "fft10": -100, "fft11": -100, "fft12": -100, "fft13": -100, "fft14": -100, "fft15": -100, "fft16": -100, "fft17": -100, "fft18": -100, "fft19": -100, "fft20": -100, "fft21": -100, "fft22": -100, "fft23": -100, "fft24": -100, "fft25": -100, "fft26": -100, "fft27": -100, "fft28": -100, "fft29": -100, "post0": -100, "post1": -100, "post2": -100, "post3": -100, "post4": -100, "post5": -100, "post6": -100, "post7": -100, "post8": -100, "post9": -100, "post10": -100, "post11": -100, "post12": -100, "post13": -100, "post14": -100, "post15": -100, "post16": -100, "post17": -100, "post18": -100, "post19": -100, "post20": -100, "post21": -100, "post22": -100, "post23": -100, "post24": -100, "post25": -100, "post26": -100, "post27": -100, "post28": -100, "post29": -100, "fast1": -100, "slow1": -100, "ref1": -100, "fast2": -100, "slow2": -100, "ref2": -100, "fast3": -100, "slow3": -100, "ref3": -100, "fast4": -100, "slow4": -100, "ref4": -100, "fast5": -100, "slow5": -100, "ref5": -100, "fast6": -100, "slow6": -100, "ref6": -100, "fft_20hz": -100, "post_20hz": -100}, "presets": {"default": ["Default", {}], "fretless": ["Fretless control", {"hp_on": 1, "hp_freq": 28, "lp_on": 1, "lp_freq": 8500, "lp_res": 0.8, "b1_gain": 1.5, "b2_freq": 230, "b2_gain": -1.4, "b3_freq": 420, "b3_dyn": 1, "b3_sensitivity": 59, "b3_threshold": -28, "b3_range": 3, "b4_freq": 1320, "b4_gain": 2.2, "b4_bw": 0.32, "b4_dyn": 1, "b4_sensitivity": 62, "b4_threshold": -24, "b4_range": 4, "b5_freq": 3200, "b5_gain": -1.5, "b6_freq": 6000, "b6_gain": -2, "level": -2}], "space": ["Mid focus, clean sides", {"hp_on": 1, "hp_freq": 125, "hp_target": 2, "b1_gain": 1, "b1_target": 1, "b2_freq": 240, "b2_gain": -2, "b2_target": 2, "b3_freq": 540, "b3_dyn": 1, "b3_sensitivity": 65, "b3_target": 1, "b3_threshold": -28, "b4_freq": 1650, "b4_gain": 2.5, "b4_target": 1, "b5_freq": 3700, "b5_dyn": 1, "b5_sensitivity": 68, "b5_threshold": -32, "b5_range": 4, "b5_target": 2, "b6_gain": 3, "b6_target": 2, "level": -3}], "edge": ["Dynamic bite", {"b2_freq": 200, "b2_dyn": 1, "b2_threshold": -32, "b2_range": 4, "b4_freq": 1450, "b4_dyn": 2, "b4_sensitivity": 60, "b4_threshold": -36, "b4_attack": 3, "b4_release": 80, "b4_range": 3, "b5_freq": 4200, "b5_bw": 0.4, "b5_dyn": 1, "b5_sensitivity": 64, "b5_threshold": -32, "b5_attack": 1, "b5_range": 5, "level": -3}]}},keys=schema.keys;
@@ -863,7 +894,7 @@ play.onclick=async()=>{
         await setup();await load();send('reset_peak',1);
         source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;
         data.requestFrame();
-        source.connect(engine);started=ctx.currentTime;source.start();play.textContent='■  Stop';advance();
+        announce('demo-play');source.connect(engine);started=ctx.currentTime;source.start();play.textContent='■  Stop';advance();
     }catch(e){byId('error').textContent=e.message;}
     finally{play.disabled=false;byId('open').disabled=false;}
 };

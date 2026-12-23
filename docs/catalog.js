@@ -16,6 +16,8 @@ const helm = mine+'Helm-Bass-Synth-Suite/releases/download/v1.0.0-mod.1/'
 const upstream = git+'danimourinho/bass-prism'
 const link = (url,text) => '<a href="'+url+'">'+text+' '+svg('external')+'</a>'
 const trackerFiles=mine+'Double-Tracker/releases/download/'+trackerTag+'/'
+const luodeTag = 'luode-eq-v0.6.0'
+const luodeFiles = native+'download/'+luodeTag+'/'
 const plugins = [
   {
     id:'double-tracker', name:'Double Tracker', type:'Bass & guitar doubler', repo:mine+'Double-Tracker',
@@ -27,6 +29,17 @@ const plugins = [
     info:'Version 0.2.1 displays Mix as original:double. Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
     demos:['double-tracker'], pkg:'DoubleTracker', version:'0.2.1', dwarf:trackerFiles+'DoubleTracker-0.2.1-dwarf.tar.gz',
     source:trackerFiles+'DoubleTracker-0.2.1-source.zip', release:trackerTag, macRelease:'v0.2.1-ui.2', packages:trackerFiles
+  },
+  {
+    id:'luode', name:'Luode EQ', type:'Stereo dynamic EQ', repo:mine+'audio-plugins',
+    project:mine+'audio-plugins/tree/main/luode',
+    art:[['luode.png','Linux · Auto'],['luode-manual.png','Linux · Manual'],['luode-mod.png','MOD Dwarf']],
+    text:'Tame a ringing note or bring out the attack of a bass line. Six bands follow the music in stereo, Mid or Side. Compare the input and output spectra while you adjust the curve.',
+    credit:link('https://github.com/x42/fil4.lv2/tree/v0.8.13','Based on the x42 fil4 equalizer'),
+    info:'Copy LuodeEQ.lv2 to ~/.lv2/ or LuodeEQ.vst3 to ~/.vst3/ and rescan your host. Linux x86-64 requires X11 or XWayland and Cairo. Use glibc 2.29 or newer for LV2 and 2.34 or newer for VST3. Supported project rates are 44.1–96 kHz.',
+    version:'0.6.0',dwarf:luodeFiles+'Luode-EQ-0.6.0-Dwarf.tar.gz', packages:luodeFiles, release:luodeTag,
+    source:luodeFiles+'Luode-EQ-0.6.0-Source.zip', formats:['dwarf','linux'],
+    desktopFiles:{LV2:'Luode-EQ-0.6.0-Linux-x86_64-LV2.zip',VST3:'Luode-EQ-0.6.0-Linux-x86_64-VST3.zip'}
   },
   {
     id:'overglint', name:'Overglint', type:'Audio enhancer', repo:mine+'Overglint',
@@ -108,7 +121,7 @@ const desktop = {
   mac:[['VST3','macOS-VST3','macOS-VST3.zip'],['AU','macOS-AU','macOS-AU.zip']]
 }
 const icons = {all:'grid',dwarf:'dwarf',linux:'linux',win:'win',mac:'mac'}
-const paths = p => p.id==='overglint' ? ['dwarf','linux','win','mac','jsfx'] : p.pkg ? ['dwarf','linux','win','mac'] : ['dwarf']
+const paths = p => p.formats ? p.formats : p.id==='overglint' ? ['dwarf','linux','win','mac','jsfx'] : p.pkg ? ['dwarf','linux','win','mac'] : ['dwarf']
 const play = (p,k) => '<button class="demo" data-demo="'+k+'" aria-label="Play '+(demos[k]||p.name)+' demo">'+svg('play')+(demos[k]||'Listen')+'</button>'
 function actions(p) {
   return `<div class="actions">
@@ -117,12 +130,13 @@ function actions(p) {
       ${modButtons(p)}
     </div>
     <div class="project-links">
-      <a href="${p.repo}" aria-label="${p.name} repository">${svg('github')}Repository</a>
+      <a href="${p.project||p.repo}" aria-label="${p.name} repository">${svg('github')}Repository</a>
       ${p.origin?link(p.origin,'Original'):''}
     </div>
   </div>`
 }
 const interactive={
+  luode:['Try Mid focus, clean sides','Press Play, then raise Sensitivity on band 3. Watch the Mid curve dip at 540 Hz on louder notes. Use the power button to compare.',540],
   'double-tracker':['Try Bright Pick','Adjust Timing, then hold Mono Check. At 55:45, Mix gives you 55% original and 45% double.',690],
   overglint:['Try Swansong','Move Dyno from Post to Pre and listen to the guitar attack. Follow the green and amber meters to see which bands change.',845],
   deusva:['Try a recorded bass','The Dwarf noise profile is ready. Loop the pause and use the footswitch to compare. Learn uses a quiet part of the same recording.',690],
@@ -151,7 +165,7 @@ function card(p) {
       <div class="copy">
         ${intro}${stats}
         <p class="try"><strong>${title}</strong>${tip}</p>
-        <div class="demos"><button class="demo" data-demo="${p.id}" aria-describedby="listen-safety">${svg('play')}Dry / FX</button>
+        <div class="demos">${tracks[p.id]?'<button class="demo" data-demo="'+p.id+'" aria-describedby="listen-safety">'+svg('play')+'Dry / FX</button>':''}
         <a href="${path}">Open full size ${svg('external')}</a>
         ${p.art?'<button class="demo" data-zoom="'+p.id+'">'+svg('expand')+'Panels</button>':''}</div>
         ${actions(p)}
@@ -172,6 +186,7 @@ function card(p) {
       actions(p)+'</div></article>'
 }
 const modBuilds=[
+  {id:'luode',name:'Luode EQ',href:'https://builder.mod.audio/install/sdzq825m'},
   {id:'double-tracker',name:'Double Tracker',href:'https://builder.mod.audio/install/ccugiioz'},
   {id:'overglint',name:'Overglint',href:'https://builder.mod.audio/install/cyjxyr_i'},
   {id:'deusva',name:'Deusva',href:'https://builder.mod.audio/install/ntzrrdi2'},
@@ -252,7 +267,7 @@ function files(p) {
       else if(key==='jsfx')choices=getfile(over+'JSFX.zip','JSFX',key)
       else for(const [fmt,suffix,old] of desktop[key]) {
         const base=key==='mac' && p.macRelease ? p.repo+'/releases/download/'+p.macRelease+'/' : builds
-        const archive=p.id==='double-tracker'?'DoubleTracker-0.2.1-'+suffix+'.zip':
+        const archive=p.desktopFiles?p.desktopFiles[fmt]:p.id==='double-tracker'?'DoubleTracker-0.2.1-'+suffix+'.zip':
           p.id==='overglint'?'Overglint-1.2.1-'+old:p.pkg+'-'+suffix+'.zip'
         choices+=getfile(base+archive,fmt,key)
       }
