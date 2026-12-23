@@ -1,0 +1,18 @@
+@prefix lv2: <http://lv2plug.in/ns/lv2core#> .
+@prefix atom: <http://lv2plug.in/ns/ext/atom#> .
+@prefix patch: <http://lv2plug.in/ns/ext/patch#> .
+@prefix urid: <http://lv2plug.in/ns/ext/urid#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix doap: <http://usefulinc.com/ns/doap#> .
+@prefix mod: <http://moddevices.com/ns/mod#> .
+@prefix modgui: <http://moddevices.com/ns/modgui#> .
+@prefix units: <http://lv2plug.in/ns/extensions/units#> .
+@prefix pp: <http://lv2plug.in/ns/ext/port-props#> .
+@prefix pg: <http://lv2plug.in/ns/ext/port-groups#> .
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
+<urn:plugarikehitys:luode-eq-stereo> a lv2:Plugin ; lv2:binary <luode.so> ; rdfs:seeAlso <luode.ttl>, <modgui.ttl> .
+<urn:plugarikehitys:luode-eq-stereo#default> a pset:Preset ; lv2:appliesTo <urn:plugarikehitys:luode-eq-stereo> ; rdfs:label "Default" ; rdfs:seeAlso <presets.ttl> .
+<urn:plugarikehitys:luode-eq-stereo#fretless> a pset:Preset ; lv2:appliesTo <urn:plugarikehitys:luode-eq-stereo> ; rdfs:label "Fretless control" ; rdfs:seeAlso <presets.ttl> .
+<urn:plugarikehitys:luode-eq-stereo#space> a pset:Preset ; lv2:appliesTo <urn:plugarikehitys:luode-eq-stereo> ; rdfs:label "Mid focus, clean sides" ; rdfs:seeAlso <presets.ttl> .
+<urn:plugarikehitys:luode-eq-stereo#edge> a pset:Preset ; lv2:appliesTo <urn:plugarikehitys:luode-eq-stereo> ; rdfs:label "Dynamic bite" ; rdfs:seeAlso <presets.ttl> .

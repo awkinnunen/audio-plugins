@@ -1,0 +1,259 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+#pragma once
+#include "spectrum.h"
+
+enum { QUANTUM=32, NB=6 };
+#include "automatic.h"
+typedef struct { double v, end, step; unsigned left; } Ramp;
+static inline void set(Ramp *r,double x,unsigned n) {
+    if(r->end==x && n)return;
+    r->end=x; r->left=n;
+    if(n)r->step=(x-r->v)/n;
+    else r->v=x;
+}
+static inline double ramp(Ramp *r) {
+    if(r->left)r->v=--r->left?r->v+r->step:r->end;
+    return r->v;
+}
+
+typedef struct {
+    Filter eq[3], detection;
+    Ramp mix[2];
+    unsigned count;
+    int target,shape,dyn;
+    double freq,width,base,applied;
+    double threshold,range,slope,attack,release;
+    double peak,delta;
+    unsigned hold,hold_time;
+    bool configured,automatic;
+    Automatic tracker;
+} Section;
+typedef struct {
+    Section sec[NB+2];
+    Ramp level;
+    unsigned phase,n_det,n_eq;
+    Section *det[NB], *active[NB+2];
+    bool primed,stereo_auto,stereo_eq,steady;
+} Bank;
+
+static inline int choice(float x) {return (int)(x+.5f);}
+static inline double db(double x){return x>1e-6?20*log10(x):-120;}
+static inline void route(Section *b,bool on,int target,unsigned fade) {
+    for(int i=0;i<2;i++)set(&b->mix[i],on&&(target==0||target==i+1),fade);
+}
+static inline void update_band(Section *b,unsigned n) {
+    const double g=limit(b->base+b->delta,-18,18);
+    aim(&b->eq[0],tone(b->shape,b->freq,b->width,g),n);
+    b->applied=g;
+}
+static void configure(Section *b,const float *p,const float *mode,double rate,int index,unsigned fade) {
+    const bool first=!b->configured;
+    const bool on=p[0]>=.5f;
+    if(index>=NB) {
+        const double f=limit(p[1]/rate,1e-5,.47);
+        if(first||b->freq!=f||b->width!=p[2]) {
+            b->freq=f; b->width=p[2];
+            if(index==NB) {
+                b->count=1;
+                aim(b->eq,highpass(f,p[2]),fade);
+            } else {
+                Biquad coef[3];
+                lowpass(f,p[2],rate,coef);
+                b->count=3;
+                for(int i=0;i<3;i++)aim(&b->eq[i],coef[i],fade);
+            }
+        }
+        route(b,on,choice(p[3]),fade);
+    } else {
+        const int shape=choice(p[1]), target=choice(p[5]), dyn=on?choice(p[6]):0;
+        const double f=limit(p[2]/rate,.0002,.47), bw=p[4];
+        bool newfilter=first||b->shape!=shape||b->freq!=f||b->width!=bw;
+        const bool automatic=mode[0]>=.5f;
+        const bool changed_detector=newfilter||b->target!=target||b->dyn!=dyn||b->automatic!=automatic;
+        b->automatic=automatic;
+        if(changed_detector) {
+            b->peak=0; b->hold=0;
+            if(dyn) {
+                memset(&b->detection,0,sizeof(Filter));
+                aim(&b->detection,sidechain(shape,f,bw),0);
+                if(automatic)auto_init(&b->tracker,rate,f*rate,bw,shape);
+            }
+        }
+        b->tracker.offset=.30*(mode[1]-50.);
+        if(!dyn||dyn!=b->dyn||target!=b->target)b->delta=0;
+        b->count=1;
+        b->target=target; b->dyn=dyn; b->width=bw; b->freq=f; b->shape=shape;
+        b->base=p[3]; b->threshold=p[7]; b->range=p[8]; b->slope=1.-1./p[9];
+        b->attack=-expm1(-1000.*QUANTUM/(p[10]*rate));
+        b->release=-expm1(-1000.*QUANTUM/(p[11]*rate));
+        b->hold_time=(unsigned)limit(.6/f,rate*.001,rate*.025);
+        if(newfilter || limit(b->base+b->delta,-18,18)!=b->applied)update_band(b,fade);
+        route(b,on&&(b->base!=0||dyn),target,fade);
+    }
+    b->configured=true;
+}
+
+static void setup(Bank *s,const float *p,const float *previous,double rate) {
+    const unsigned fade=s->primed?(unsigned)(.006*rate):0;
+    for(int i=0;i<NB+2;i++) {
+        unsigned start=i<NB?P_B1_ON+i*B_STRIDE:P_HP_ON+(i-NB)*4;
+        unsigned mode=P_B1_AUTO+i*AUTO_STRIDE;
+        if(!s->primed||memcmp(p+start,previous+start,(i<NB?B_STRIDE:4)*sizeof(float))||
+           (i<NB&&memcmp(p+mode,previous+mode,AUTO_STRIDE*sizeof(float))))
+            configure(s->sec+i,p+start,i<NB?p+mode:NULL,rate,i,fade);
+    }
+    if(!s->primed||p[P_LEVEL]!=previous[P_LEVEL])set(&s->level,linear(p[P_LEVEL]),fade);
+    // Keep filters that are fading or moving in the list until their
+    // coefficients have reached the target, including disabled sections.
+    s->n_det=s->n_eq=0;
+    s->stereo_auto=s->stereo_eq=s->steady=true;
+    for(int j=0;j<NB+2;j++) {
+        Section *b=s->sec+(j<2?NB+j:j-2);
+        if(b->eq[0].left||b->mix[0].left||b->mix[1].left||b->dyn)s->steady=false;
+        if(b->dyn) {
+            s->det[s->n_det++]=b;
+            if(b->target||!b->automatic)s->stereo_auto=false;
+        }
+        if(b->mix[0].v||b->mix[1].v||b->mix[0].left||b->mix[1].left||b->eq[0].left) {
+            s->active[s->n_eq++]=b;
+            if(b->mix[0].left||b->mix[1].left||!b->mix[0].v||!b->mix[1].v)s->stereo_eq=false;
+        }
+    }
+    s->primed=true;
+}
+
+static inline void detect(Section *b,double mid,double side) {
+    Filter *d=&b->detection;
+    // max(|M+S|, |M-S|) = |M|+|S|. One envelope for linked stereo.
+    double input=0;
+    if(b->target!=2)input+=fabs(tick(&d->c,d->m,mid));
+    if(b->target!=1)input+=fabs(tick(&d->c,d->m+1,side));
+    if(b->automatic) {
+        const double wide=b->target==1?fabs(mid):b->target==2?fabs(side):fabs(mid)+fabs(side);
+        auto_sample(&b->tracker,input,wide);
+        return;
+    }
+    if(input>=b->peak||!b->hold) {b->peak=input;b->hold=b->hold_time;}
+    else b->hold--;
+}
+static inline void dynamics(Section *b) {
+    double attack=b->attack,release=b->release;
+    double d=b->automatic ? automatic_gain(&b->tracker,b->range,&attack,&release)
+                          : limit((db(b->peak)-b->threshold)*b->slope,0,b->range);
+    if(b->dyn==1)d=-d;
+    b->delta+=(fabs(d)>fabs(b->delta)?attack:release)*(d-b->delta);
+    if(fabs(b->delta-d)<.00025)b->delta=d;
+    const double next=limit(b->base+b->delta,-18,18);
+    if(fabs(next-b->applied)>.001 || (b->delta==d&&next!=b->applied)) update_band(b,QUANTUM);
+}
+
+static inline void filter(Section *b,double *mid,double *side) {
+    const double wm=ramp(b->mix), ws=ramp(b->mix+1);
+    if(wm==0&&ws==0) {
+        if(b->eq[0].left)for(unsigned j=0;j<b->count;j++)advance(&b->eq[j]);
+        return;
+    }
+    double m=*mid, s=*side;
+    for(unsigned j=0;j<b->count;j++) {
+        Filter *e=b->eq+j;
+        advance(e);
+        if(wm)m=tick(&e->c,e->m,m);
+        if(ws)s=tick(&e->c,e->m+1,s);
+    }
+    *mid+=wm*(m-*mid);
+    *side+=ws*(s-*side);
+}
+static inline void sweep(Bank *bank) {
+    for(int i=0;i<NB+2;i++) {
+        Section *b=bank->sec+i;
+        if(b->dyn) {
+            dynamics(b);
+            quiet(b->detection.m);quiet(b->detection.m+1);
+        }
+        for(unsigned j=0;j<b->count;j++)for(int k=0;k<2;k++) {
+            Memory *m=b->eq[j].m+k;
+            if(!b->mix[k].v)*m=(Memory){0};
+            else quiet(m);
+        }
+    }
+}
+static inline void process(Bank *s,double l,double r,double *out_l,double *out_r) {
+    double m=(l+r)*.5, d=(l-r)*.5;
+    if(s->stereo_auto) {
+        const double wide=fabs(m)+fabs(d);
+        for(unsigned i=0;i<s->n_det;i++) {
+            Section *b=s->det[i];
+            Filter *f=&b->detection;
+            const double level=fabs(tick(&f->c,f->m,m))+fabs(tick(&f->c,f->m+1,d));
+            auto_sample(&b->tracker,level,wide);
+        }
+    } else for(unsigned i=0;i<s->n_det;i++)detect(s->det[i],m,d);
+    if(s->stereo_eq)for(unsigned i=0;i<s->n_eq;i++) {
+        Section *b=s->active[i];
+        double w=m,v=d;
+        for(unsigned j=0;j<b->count;j++) {
+            Filter *e=b->eq+j;
+            advance(e);
+            w=tick(&e->c,e->m,w);
+            v=tick(&e->c,e->m+1,v);
+        }
+        m+=w-m;
+        d+=v-d;
+    } else for(unsigned i=0;i<s->n_eq;i++) {
+        Section *b=s->active[i];
+        if(b->count==1&&!b->mix[0].left&&!b->mix[1].left) {
+            Filter *e=b->eq;
+            advance(e);
+            if(b->mix[0].v)m+=tick(&e->c,e->m,m)-m;
+            if(b->mix[1].v)d+=tick(&e->c,e->m+1,d)-d;
+        } else filter(b,&m,&d);
+    }
+    double gain=ramp(&s->level);
+    *out_l=(m+d)*gain;
+    *out_r=(m-d)*gain;
+    if(++s->phase==QUANTUM){s->phase=0;sweep(s);}
+}
+
+// Static path. The section coefficients, target and gain stay constant
+// until the next host block. Respect the 32-sample state cleanup cadence.
+typedef struct { double m,d; } SamplePair;
+static inline void steady_filter(Filter *f,SamplePair *restrict z,unsigned n,int mode) {
+    Memory x=f->m[0],y=f->m[1];
+    const Coef c=f->c;
+    for(unsigned j=0;j<n;j++) {
+        if(mode!=2)z[j].m+=tick(&c,&x,z[j].m)-z[j].m;
+        if(mode!=1)z[j].d+=tick(&c,&y,z[j].d)-z[j].d;
+    }
+    f->m[0]=x;f->m[1]=y;
+}
+// All three LP stages share the same fade. In steady stereo mode the
+// coefficients are fixed and there is only one mix after the full cascade.
+static inline void steady_lowpass(Filter *eq, SamplePair *restrict z, unsigned n) {
+    Filter *a=&eq[0], *b=&eq[1], *c=&eq[2];
+    Memory am=a->m[0], bm=b->m[0], cm=c->m[0];
+    Memory as=a->m[1], bs=b->m[1], cs=c->m[1];
+    for (unsigned j=0;j<n;++j) {
+        double m=z[j].m,d=z[j].d;
+        m=tick(&a->c,&am,m);d=tick(&a->c,&as,d);
+        m=tick(&b->c,&bm,m);d=tick(&b->c,&bs,d);
+        m=tick(&c->c,&cm,m);d=tick(&c->c,&cs,d);
+        z[j].m+=m-z[j].m;
+        z[j].d+=d-z[j].d;
+    }
+    a->m[0]=am;a->m[1]=as;
+    b->m[0]=bm;b->m[1]=bs;
+    c->m[0]=cm;c->m[1]=cs;
+}
+
+static inline void steady(Bank *s,SamplePair *z,unsigned n) {
+    for(unsigned i=0;i<s->n_eq;i++) {
+        Section *b=s->active[i];
+        if(b->count==1) {
+            if(b->mix[0].v&&b->mix[1].v)steady_filter(b->eq,z,n,0);
+            else steady_filter(b->eq,z,n,b->mix[0].v?1:2);
+        } else if (b->count==3 && b->mix[0].v && b->mix[1].v)steady_lowpass(b->eq,z,n);
+        else for(unsigned j=0;j<n;j++)filter(b,&z[j].m,&z[j].d);
+    }
+    s->phase+=n;
+    if(s->phase==QUANTUM){s->phase=0;sweep(s);}
+}

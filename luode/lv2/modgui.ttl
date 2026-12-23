@@ -1,0 +1,47 @@
+@prefix lv2: <http://lv2plug.in/ns/lv2core#> .
+@prefix atom: <http://lv2plug.in/ns/ext/atom#> .
+@prefix patch: <http://lv2plug.in/ns/ext/patch#> .
+@prefix urid: <http://lv2plug.in/ns/ext/urid#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix doap: <http://usefulinc.com/ns/doap#> .
+@prefix mod: <http://moddevices.com/ns/mod#> .
+@prefix modgui: <http://moddevices.com/ns/modgui#> .
+@prefix units: <http://lv2plug.in/ns/extensions/units#> .
+@prefix pp: <http://lv2plug.in/ns/ext/port-props#> .
+@prefix pg: <http://lv2plug.in/ns/ext/port-groups#> .
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
+
+<urn:plugarikehitys:luode-eq-stereo> modgui:gui [
+    modgui:resourcesDirectory <modgui> ;
+    modgui:iconTemplate <modgui/icon.html> ;
+    modgui:stylesheet <modgui/style.css> ;
+    modgui:javascript <modgui/editor.js> ;
+    modgui:screenshot <modgui/screenshot.png> ;
+    modgui:thumbnail <modgui/thumbnail.png> ;
+    modgui:brand "Plugarikehitys" ; modgui:label "Luode EQ" ;
+    modgui:monitoredOutputs [ lv2:symbol "delta1" ],
+        [ lv2:symbol "delta2" ],
+        [ lv2:symbol "delta3" ],
+        [ lv2:symbol "delta4" ],
+        [ lv2:symbol "delta5" ],
+        [ lv2:symbol "delta6" ],
+        [ lv2:symbol "peak" ],
+        [ lv2:symbol "fast1" ],
+        [ lv2:symbol "slow1" ],
+        [ lv2:symbol "ref1" ],
+        [ lv2:symbol "fast2" ],
+        [ lv2:symbol "slow2" ],
+        [ lv2:symbol "ref2" ],
+        [ lv2:symbol "fast3" ],
+        [ lv2:symbol "slow3" ],
+        [ lv2:symbol "ref3" ],
+        [ lv2:symbol "fast4" ],
+        [ lv2:symbol "slow4" ],
+        [ lv2:symbol "ref4" ],
+        [ lv2:symbol "fast5" ],
+        [ lv2:symbol "slow5" ],
+        [ lv2:symbol "ref5" ],
+        [ lv2:symbol "fast6" ],
+        [ lv2:symbol "slow6" ],
+        [ lv2:symbol "ref6" ] ] .

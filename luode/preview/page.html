@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luode EQ • Interactive demo</title>
+<style>
+:root {color-scheme:dark;font:14px/1.45 system-ui,sans-serif;color:#ecf0f7;background:#0e131a}
+body{margin:0;padding:24px 12px 0}
+main{width:min(956px,100%);margin:0 auto}
+#stage{position:relative;overflow:hidden}
+.luode_preview{transform-origin:top left}
+.luode_preview .ld-face{cursor:default}
+header,footer,.source,.presets,.volume {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin-bottom:20px;justify-content:space-between}
+header button,header select,#open {
+    box-sizing:border-box;font:inherit;font-weight:600;cursor:pointer;height:38px;border-radius:8px;
+    background:#212a36;color:#edf2f7;border:1px solid #374352;padding:0 12px;display:inline-flex;align-items:center
+}
+header button:hover,header select:hover,#open:hover {border-color:#a6c4df}
+#play{background:#a2e8c9;color:#10271d;border:1px solid #a2e8c9;min-width:102px;justify-content:center}
+#play:disabled{opacity:.55}
+#sound{max-width:175px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#gain{accent-color:#a2e8c9;width:90px;cursor:pointer}
+#sound,.volume,.presets{color:#c3d0de;font-size:13px}
+footer{justify-content:space-between;margin:16px 0;color:#a8b7c8;font-size:13px}
+#progress{height:3px;background:#283343;width:100%;margin:16px 0}
+#bar{transform-origin:left;transform:scaleX(0);background:#a2e8c9;height:100%}
+#error{color:#ffb6a1}
+details{border-top:1px solid #283343;padding:12px 0;color:#98aabd;font-size:12px}
+summary{cursor:pointer;width:max-content}
+details pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+code{font:inherit}
+@media(max-width:700px){body{padding:10px 6px}header{gap:8px;margin-bottom:12px}.source{gap:6px}#sound{max-width:115px}header button,header select,#open{padding:0 8px;height:34px}}
+@@css@@
+</style>
+<main>
+<header>
+ <div class="source">
+   <button id="play" type="button">▶ &nbsp; Play</button>
+   <span id="sound">Stereo bass riff</span>
+   <button id="open" type="button">Load audio…</button>
+   <input type="file" id="file" accept="audio/*" hidden>
+ </div>
+ <label class="presets">Preset <select id="preset"></select></label>
+ <label class="volume">Monitor <input type="range" min="0" max="1" value=".4" step=".01" id="gain"></label>
+</header>
+<div id="error" role="alert"></div>
+<div id="stage">@@panel@@</div>
+<div id="progress"><div id="bar"></div></div>
+<footer><span id="hint">Drag to tune. Scroll to adjust width. Use the power button to compare.</span>
+<span>Browser demo &nbsp; / &nbsp; 0.6.0</span></footer>
+<details><summary>Playing tips and licenses</summary>
+<p>Turn your monitoring level down before pressing Play. The built-in bass riff has a quiet delayed layer to give the Side channel some signal. You can also load an audio file. Processing stays in your browser.</p>
+<p>The demo starts with the Mid focus, clean sides preset and both spectrum traces active. The plug-in starts flat with the analyser off. Drag a node to adjust frequency and gain. Hover over the graph to compare input and output levels. The Low cut knob reaches 5 Hz even though the graph starts at 20 Hz.</p>
+<p>Choose Cut or Boost. Auto uses the band’s fast level, its slower baseline and the full channel level. Sensitivity controls how readily the band reacts. Range limits the gain change. Select Manual for threshold, ratio, attack and release.</p>
+<p>Keep the peak below 0 dBFS. Monitor adjusts the browser volume after the EQ. Only this browser demo has an output safety clipper.</p>
+<p><a style="color:#82e5d7" href="https://github.com/awkinnunen/audio-plugins/releases/download/luode-eq-v0.6.0/Luode-EQ-0.6.0-Source.zip">Complete source code</a></p>
+<pre id="credits"></pre></details>
+</main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const schema=@@schema@@,keys=schema.keys;
+const editor=@@editor@@;
+const data={},root=document.querySelector('.ld-face');
+const preset=byId('preset'),play=byId('play'),bar=byId('bar'),vol=byId('gain'),file=byId('file');
+let ctx,engine,volume,source,clip,started=0,buffer=null,bypassed=false,anim;
+const controls={...schema.defaults,...schema.presets.space[1],spectrum:3};
+const inputPorts=Object.keys(schema.defaults).map(k=>keys.indexOf(k));
+const inputs=()=>inputPorts.map(i=>controls[keys[i]]);
+function change(symbol,value){
+    editor({type:'change',symbol,value,data});
+}
+function send(k,x){
+    controls[k]=x;
+    if(engine)engine.port.postMessage([keys.indexOf(k),x]);
+    if(k==='reset_peak')controls[k]=0;
+    else if(k!=='enabled'&&k!=='spectrum')preset.value='custom';
+}
+editor({type:'start',icon:{find:s=>document.querySelectorAll(s)},data,
+        ports:Object.entries(controls).map(([symbol,value])=>({symbol,value}))},
+        {set_port_value:send,patch_get:()=>{if(engine&&source)engine.port.postMessage(['display',1]);}});
+const power=root.querySelector('.ld-power');
+power.onclick=()=>{
+    bypassed=!bypassed;
+    power.querySelector('span').className='ld-led '+(bypassed?'off':'on');
+    change(':bypass',+bypassed);send('enabled',+!bypassed);
+};
+for(const [k,[label]] of Object.entries(schema.presets))preset.add(new Option(label,k));
+const custom=new Option('Custom','custom');custom.disabled=true;preset.add(custom);
+preset.value='space';
+preset.onchange=()=>{
+    const values={...schema.defaults,...schema.presets[preset.value][1],spectrum:controls.spectrum,enabled:+!bypassed};
+    for(const [k,x] of Object.entries(values)){controls[k]=x;change(k,x);}
+    if(engine)engine.port.postMessage(['all',inputs()]);
+};
+function fit(){
+    const ratio=byId('stage').clientWidth/956;
+    root.parentElement.style.transform='scale('+ratio+')';
+    byId('stage').style.height=Math.ceil(568*ratio)+'px';
+}
+window.addEventListener('resize',fit);fit();
+function bytes(x){return Uint8Array.from(atob(x),c=>c.charCodeAt(0));}
+function gain(){if(volume)volume.gain.setTargetAtTime(vol.value**2,ctx.currentTime,.01);}
+vol.oninput=gain;
+async function setup(){
+    if(!ctx)ctx=new AudioContext({sampleRate:48000});
+    await ctx.resume();
+    if(engine)return;
+    if(!ctx.audioWorklet)throw Error('Use HTTPS or open the HTML file locally in a recent Chromium or Firefox browser.');
+    await ctx.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent(@@processor@@));
+    const module=await WebAssembly.compile(bytes('@@wasm@@'));
+    engine=new AudioWorkletNode(ctx,'luode-preview',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],
+        processorOptions:{module,count:keys.length,inputPorts,outputPorts:Object.keys(schema.meters).map(k=>keys.indexOf(k)),inputs:inputs(),reset:keys.indexOf('reset_peak')}});
+    engine.onprocessorerror=()=>{stop();byId('error').textContent='The audio processor stopped. Reload this page.';};
+    const meters=Object.keys(schema.meters);
+    engine.port.onmessage=e=>{if(source)e.data.forEach((v,i)=>change(meters[i],v));};
+    volume=ctx.createGain();volume.gain.value=vol.value**2;
+    clip=ctx.createWaveShaper();clip.curve=new Float32Array([-.9,0,.9]);
+    engine.connect(clip).connect(volume).connect(ctx.destination);
+}
+async function load(){
+    if(buffer)return;
+    const wav=await ctx.decodeAudioData(bytes('@@audio@@').buffer);
+    const x=wav.getChannelData(0),out=ctx.createBuffer(2,x.length,48000);
+    for(let i=0;i<2;i++){
+        const channel=out.getChannelData(i);
+        for(let t=0;t<x.length;t++){
+            const fade=Math.min(t/200,(x.length-t-1)/200,1);
+            channel[t]=fade*(x[t]*.83+(i?-1:1)*.23*x[(x.length+t-816)%x.length]);
+        }
+    }
+    buffer=out;
+}
+function advance(){
+    if(!source)return;
+    bar.style.transform='scaleX('+((ctx.currentTime-started)/buffer.duration%1)+')';
+    anim=requestAnimationFrame(advance);
+}
+function stop(){
+    if(!source)return;
+    source.stop();source.disconnect();source=null;
+    engine.port.postMessage(['restart',0]);
+    cancelAnimationFrame(anim);bar.style.transform='scaleX(0)';
+    play.textContent='▶  Play';
+    for(const [k,x] of Object.entries(schema.meters))change(k,x);
+}
+play.onclick=async()=>{
+    if(source){stop();return;}
+    byId('error').textContent='';
+    play.disabled=true;byId('open').disabled=true;
+    try{
+        await setup();await load();send('reset_peak',1);
+        source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;
+        data.requestFrame();
+        source.connect(engine);started=ctx.currentTime;source.start();play.textContent='■  Stop';advance();
+    }catch(e){byId('error').textContent=e.message;}
+    finally{play.disabled=false;byId('open').disabled=false;}
+};
+byId('open').onclick=()=>file.click();
+file.onchange=async()=>{
+    if(!file.files[0])return;
+    stop();play.disabled=true;byId('open').disabled=true;
+    try{
+        await setup();
+        buffer=await ctx.decodeAudioData(await file.files[0].arrayBuffer());
+        byId('sound').textContent=file.files[0].name;
+        byId('error').textContent='';
+    }catch(e){byId('error').textContent='Unable to open the file. '+e.message;}
+    finally{play.disabled=false;byId('open').disabled=false;file.value='';}
+};
+byId('credits').textContent=@@notices@@;
+</script>
+</html>

@@ -1,0 +1,103 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const fs=require('node:fs');
+const {pathToFileURL}=require('node:url');
+const {execFileSync}=require('node:child_process');
+const schema=JSON.parse(fs.readFileSync('build/schema.json','utf8'));
+async function main(){
+    const browser=await chromium.launch({executablePath:process.env.BROWSER_BIN||'/usr/bin/brave-browser',headless:true,args:['--mute-audio']});
+    try{
+        const page=await browser.newPage({viewport:{width:1070,height:785}});
+        page.setDefaultTimeout(4500);
+        const errors=[];
+        page.on('pageerror',e=>{errors.push(e.message);console.error(e);});
+        page.on('console',m=>{if(m.type()==='error')console.error(m.text());});
+        page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url());});
+        await page.goto(pathToFileURL(path.resolve('dist/Luode-EQ-0.6.0.html')).href);
+        const play=page.locator('#play');
+        await play.click();
+        await page.waitForFunction(()=>document.querySelector('#error').textContent||document.querySelector('.ld-peak strong').textContent.startsWith('-'));
+        assert.equal(await page.locator('#error').textContent(),'');
+        await page.waitForFunction(()=>document.querySelector('.ld-change b').textContent.startsWith('-'));
+        await page.waitForFunction(()=>{
+            const data=document.querySelector('canvas').getContext('2d').getImageData(560,195,460,14).data;
+            let total=0;
+            for(let i=0;i<data.length;i+=4) if(data[i+2]>90&&data[i+2]>data[i]+20)total++;
+            return total>80;
+        });
+        await page.locator('canvas').hover({position:{x:42,y:68}});
+        await page.waitForFunction(()=>document.querySelector('canvas').getAttribute('aria-description')?.startsWith('20.0 Hz'));
+        await page.locator('canvas').hover({position:{x:415,y:68}});
+        await page.waitForFunction(()=>document.querySelector('canvas').getAttribute('aria-description')?.includes('Δ'));
+        await page.mouse.move(10,10);
+        await page.screenshot({path:'build/preview.png'});
+        await page.waitForFunction(()=>document.querySelector('[data-lvl=fast] b').textContent.startsWith('-'));
+        // The real worklet continues EQ and detection while the plot is gone.
+        await page.evaluate(()=>{
+            const names=Object.keys(schema.meters);
+            engine.port.addEventListener('message',e=>{
+                const active=prefix=>names.some((k,i)=>k.startsWith(prefix)&&e.data[i]>-95);
+                window.live={pre:active('fft'),post:active('post'),dynamics:active('fast')};
+            });
+        });
+        await page.waitForFunction(()=>window.live?.pre&&live.post&&live.dynamics);
+        await page.evaluate(()=>document.querySelector('canvas').style.visibility='hidden');
+        await page.waitForFunction(()=>!live.pre&&!live.post&&live.dynamics);
+        assert.equal(await page.locator('[aria-label="spectrum In+Out"]').getAttribute('aria-pressed'),'true');
+        await page.evaluate(()=>document.querySelector('canvas').style.visibility='');
+        await page.waitForFunction(()=>live.pre&&live.post&&live.dynamics);
+        console.log('PASS worklet timeout, live Auto while asleep, and dual spectra on return');
+        await page.locator('[aria-label="mode Manual"]').click();
+        assert.equal(await page.locator('.ld-dyn .ld-dial:visible').count(),5);
+        await page.locator('[mod-port-symbol=b3_threshold]').press('Home');
+        await page.locator('[aria-label="mode Auto"]').click();
+        assert.equal(await page.locator('.ld-dyn .ld-dial:visible').count(),2);
+        await page.waitForFunction(()=>document.querySelector('[data-lvl=fast] b').textContent.startsWith('-'));
+        await page.locator('#preset').selectOption('fretless');
+        assert.equal(await page.locator('.ld-strip button span').nth(3).textContent(),'420 Hz');
+        await page.locator('.ld-power').click();
+        assert.equal(await page.locator('.ld-led.off').count(),1);
+        await page.locator('.ld-power').click();
+        assert.equal(await page.locator('.ld-led.on').count(),1);
+        await page.locator('[aria-label="dyn Boost"]').click();
+        assert.equal(await page.locator('#preset').inputValue(),'custom');
+        await play.click();
+        await page.locator('#file').setInputFiles('preview/bass.wav');
+        await page.waitForFunction(()=>document.querySelector('#sound').textContent==='bass.wav');
+        await play.click();
+        await page.waitForFunction(()=>document.querySelector('.ld-peak strong').textContent.startsWith('-'));
+        await play.click();
+        await page.setViewportSize({width:665,height:720});
+        await page.waitForFunction(()=>document.querySelector('.ld-face').getBoundingClientRect().right<=665);
+        const r=await page.locator('.ld-face').boundingBox();
+        assert(r.width>615&&r.x+r.width<=665);
+        assert.equal(await page.locator('#error').textContent(),'');
+        assert.deepEqual(errors,[]);
+        console.log('PASS offline AudioWorklet, stereo bass, meters, bypass, presets, own file, reduced width and no network');
+    }finally{await browser.close();}
+    const html=fs.readFileSync('dist/Luode-EQ-0.6.0.html','utf8');
+    const mod=new WebAssembly.Module(Buffer.from(html.match(/compile\(bytes\('([a-zA-Z0-9+/=]+)'\)/)[1],'base64'));
+    const api=new WebAssembly.Instance(mod).exports;api._initialize();
+    const N=schema.keys.length,io=new Float32Array(api.memory.buffer,api.luode_init(),N+256);
+    for(const auto of [0,1]) {
+    api.luode_init();
+    const settings={...schema.presets.space[1],b3_auto:auto,b5_auto:auto,b3_sensitivity:78};
+    const controls=schema.inputs.map(p=>settings[p.symbol]??p.default);
+    schema.inputs.forEach((p,i)=>{io[schema.keys.indexOf(p.symbol)]=controls[i];});
+    const raw=new Float32Array(2*32768);
+    for(let i=0;i<raw.length;i++)raw[i]=.25*Math.sin(i*i*.005);
+    const blob=Buffer.concat([Buffer.from(Float32Array.from(controls).buffer),Buffer.from(raw.buffer)]);
+    const native=execFileSync('build/host',['build/native/LuodeEQ.lv2/luode.so','render'],{input:blob});
+    const out=new Float32Array(native.buffer,native.byteOffset,raw.length);
+    let worst=0;
+    for(let i=0;i<raw.length;i+=256) {
+        for(let j=0;j<256;j++)io[N+j%2*128+(j>>1)]=raw[i+j];
+        api.luode_run(128);
+        for(let j=0;j<256;j++)worst=Math.max(worst,Math.abs(out[i+j]-io[N+j%2*128+(j>>1)]));
+    }
+    assert(worst<.000001);
+    console.log('PASS WebAssembly / LV2',auto?'Auto':'Manual','Mid/Side stereo sweep max difference',worst);
+    }
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});

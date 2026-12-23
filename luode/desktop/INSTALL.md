@@ -1,0 +1,19 @@
+# Luode EQ 0.6.0 for Linux x86-64
+
+Close your host, copy the complete LuodeEQ.lv2 folder to `~/.lv2/` or the LuodeEQ.vst3 folder to `~/.vst3/`, then open your host and search for Luode EQ. The editor uses X11 and Cairo. Connect stereo inputs and outputs. Use a project rate from 44.1 to 96 kHz.
+
+Start with a low monitoring level. Drag a node to adjust frequency and gain, scroll to change width, and double-click to toggle a band. Choose Cut or Boost for dynamics. Select In+Out to compare the spectra. The output has no limiter.
+
+## Editing
+
+Choose **Presets** to load Default, Fretless control, Mid focus, clean sides, or Dynamic bite. Each preset replaces all EQ and analyser settings while leaving the power switch alone. Default is flat, with analysis off. Double-click empty space in the graph to place an unused band. Hold Shift to fine-tune a drag. Click the peak readout to reset it.
+
+Each of the six bands can process Stereo, Mid or Side. **Auto** adapts dynamics to the input. Set Sensitivity for the amount of activity and Range for the maximum gain change. **Manual** exposes Threshold, Ratio, Attack and Release. Low cut and High cut have independent channel targets.
+
+The left scale shows gain. The right scale shows spectrum level in dBFS. Hover over the graph to see measured levels. The detectors continue processing when you turn the spectrum off. A host that disconnects the editor can take up to 2.5 seconds of processed audio to stop the FFT. LV2 uses the host's Atom message and meter support.
+
+## Compatibility
+
+Use Linux x86-64 with X11 or XWayland and the Cairo runtime. LV2 needs glibc 2.29 or newer and VST3 needs glibc 2.34 or newer. The plug-in has zero reported latency. Stay within 44.1–96 kHz. Outside this range the LV2 engine declines instantiation and the VST3 adapter passes audio through unchanged.
+
+The MOD Dwarf archive targets ARM64. Keep the desktop package and the MOD archive on their respective systems. Both LV2 builds use the same plug-in URI.

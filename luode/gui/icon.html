@@ -1,0 +1,58 @@
+<div class="mod-pedal luode{{{cns}}}">
+  <div class="ld-face" mod-role="drag-handle">
+    <div class="ld-top">
+      <img class="ld-mark" alt="" width="34" height="34" src="data:image/svg+xml;base64,@@MARK@@">
+      <div class="ld-name">Luode <em>EQ</em></div>
+      <span class="ld-model">DYNAMIC &nbsp; / &nbsp; M·S</span>
+      <div class="ld-legend"></div>
+      <span class="ld-mini">Spectrum</span>
+      <div class="ld-switch" data-field="spectrum"></div>
+      <button type="button" class="ld-peak" title="Reset output peak hold"><span>PEAK</span><strong>−∞</strong></button>
+      <button type="button" class="mod-footswitch ld-power" mod-role="bypass" aria-label="Toggle bypass">
+        <span class="ld-led on" mod-role="bypass-light"></span>
+      </button>
+    </div>
+    <div class="ld-plot">
+      <canvas width="1792" height="560" aria-label="Frequency response, 20 Hz to 20 kHz. Drag a node for frequency and gain, scroll for width. Use the Low cut dial below 20 Hz. Double-click empty space to place a band."></canvas>
+      <div class="ld-nodes"></div>
+    </div>
+    <div class="ld-strip"></div>
+    <div class="ld-controls">
+      <div class="ld-eq">
+        <div class="ld-bar">
+          <button type="button" class="ld-enable" aria-label="Enable selected band"></button>
+          <div class="ld-switch" data-field="shape"></div>
+          <div class="ld-switch" data-field="target"></div>
+        </div>
+        <div class="ld-knobs ld-main"></div>
+      </div>
+      <div class="ld-dynamics">
+        <div class="ld-bar">
+          <div class="ld-switch" data-field="dyn" aria-label="Dynamics"></div>
+          <div class="ld-switch" data-field="auto" aria-label="Dynamics control"></div>
+          <div class="ld-change" title="Dynamic gain change"><div><i></i></div><b>0.0 dB</b></div>
+        </div>
+        <div class="ld-knobs ld-dyn"></div>
+      </div>
+      <div class="ld-cut-note"><b></b><span></span></div>
+      <div class="ld-master">
+        <span class="ld-mini">Output</span>
+        <div class="ld-knobs ld-out"></div>
+      </div>
+    </div>
+    <div class="ld-bottom">
+      <span>Drag to tune &nbsp; · &nbsp; Scroll for width &nbsp; · &nbsp; Double-click to place or bypass a band</span>
+      <span>FIL4 &nbsp; / &nbsp; 48 kHz</span>
+    </div>
+  </div>
+  <div class="mod-pedal-input">
+    {{#effect.ports.audio.input}}
+    <div class="mod-input mod-input-disconnected" mod-role="input-audio-port" title="{{name}}" mod-port-symbol="{{symbol}}"><div class="mod-pedal-input-image"></div></div>
+    {{/effect.ports.audio.input}}
+  </div>
+  <div class="mod-pedal-output">
+    {{#effect.ports.audio.output}}
+    <div class="mod-output mod-output-disconnected" mod-role="output-audio-port" title="{{name}}" mod-port-symbol="{{symbol}}"><div class="mod-pedal-output-image"></div></div>
+    {{/effect.ports.audio.output}}
+  </div>
+</div>
