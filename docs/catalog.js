@@ -16,7 +16,7 @@ const helm = mine+'Helm-Bass-Synth-Suite/releases/download/v1.0.0-mod.1/'
 const upstream = git+'danimourinho/bass-prism'
 const link = (url,text) => '<a href="'+url+'">'+text+' '+svg('external')+'</a>'
 const trackerFiles=mine+'Double-Tracker/releases/download/'+trackerTag+'/'
-const luodeTag = 'luode-eq-v0.6.0'
+const luodeTag = 'luode-eq-v0.7.1'
 const luodeFiles = native+'download/'+luodeTag+'/'
 const plugins = [
   {
@@ -37,9 +37,9 @@ const plugins = [
     text:'Tame a ringing note or bring out the attack of a bass line. Six bands follow the music in stereo, Mid or Side. Compare the input and output spectra while you adjust the curve.',
     credit:link('https://github.com/x42/fil4.lv2/tree/v0.8.13','Based on the x42 fil4 equalizer'),
     info:'Copy LuodeEQ.lv2 to ~/.lv2/ or LuodeEQ.vst3 to ~/.vst3/ and rescan your host. Linux x86-64 requires X11 or XWayland and Cairo. Use glibc 2.29 or newer for LV2 and 2.34 or newer for VST3. Supported project rates are 44.1–96 kHz.',
-    version:'0.6.0',dwarf:luodeFiles+'Luode-EQ-0.6.0-Dwarf.tar.gz', packages:luodeFiles, release:luodeTag,
-    source:luodeFiles+'Luode-EQ-0.6.0-Source.zip', formats:['dwarf','linux'],
-    desktopFiles:{LV2:'Luode-EQ-0.6.0-Linux-x86_64-LV2.zip',VST3:'Luode-EQ-0.6.0-Linux-x86_64-VST3.zip'}
+    version:'0.7.1',dwarf:luodeFiles+'Luode-EQ-0.7.1-Dwarf.tar.gz', packages:luodeFiles, release:luodeTag,
+    source:luodeFiles+'Luode-EQ-0.7.1-Source.zip', formats:['dwarf','linux'],
+    desktopFiles:{LV2:'Luode-EQ-0.7.1-Linux-x86_64-LV2.zip',VST3:'Luode-EQ-0.7.1-Linux-x86_64-VST3.zip'}
   },
   {
     id:'overglint', name:'Overglint', type:'Audio enhancer', repo:mine+'Overglint',
@@ -136,7 +136,7 @@ function actions(p) {
   </div>`
 }
 const interactive={
-  luode:['Try Mid focus, clean sides','Press Play, then raise Sensitivity on band 3. Watch the Mid curve dip at 540 Hz on louder notes. Use the power button to compare.',540],
+  luode:['Compare the release on bass','Press Play and switch band 3 from 50% to 100% Speed. Listen for the cut at 540 Hz to ease off sooner between notes.',593],
   'double-tracker':['Try Bright Pick','Adjust Timing, then hold Mono Check. At 55:45, Mix gives you 55% original and 45% double.',690],
   overglint:['Try Swansong','Move Dyno from Post to Pre and listen to the guitar attack. Follow the green and amber meters to see which bands change.',845],
   deusva:['Try a recorded bass','The Dwarf noise profile is ready. Loop the pause and use the footswitch to compare. Learn uses a quiet part of the same recording.',690],
@@ -160,7 +160,7 @@ function card(p) {
   const stats=performanceDetails(p)
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v=10'
+    const path=p.id+'.html?v='+(p.id==='luode'?'11':'10')
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         ${intro}${stats}
@@ -186,7 +186,7 @@ function card(p) {
       actions(p)+'</div></article>'
 }
 const modBuilds=[
-  {id:'luode',name:'Luode EQ',href:'https://builder.mod.audio/install/sdzq825m'},
+  {id:'luode',name:'Luode EQ',href:'https://builder.mod.audio/install/7snvmop2'},
   {id:'double-tracker',name:'Double Tracker',href:'https://builder.mod.audio/install/ccugiioz'},
   {id:'overglint',name:'Overglint',href:'https://builder.mod.audio/install/cyjxyr_i'},
   {id:'deusva',name:'Deusva',href:'https://builder.mod.audio/install/ntzrrdi2'},

@@ -9,7 +9,7 @@
 | Project | MOD Dwarf | Desktop |
 | --- | --- | --- |
 | [Double Tracker](https://github.com/awkinnunen/Double-Tracker) | Mono to stereo LV2 · [Interactive demo](https://awkinnunen.github.io/audio-plugins/#double-tracker) | [LV2, VST3 and AU](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1-meter.1) |
-| [Luode EQ](luode) | [Stereo dynamic EQ](https://builder.mod.audio/install/sdzq825m) · [Interactive demo](https://awkinnunen.github.io/audio-plugins/#luode) | [Linux LV2 and VST3](https://github.com/awkinnunen/audio-plugins/releases/tag/luode-eq-v0.6.0) |
+| [Luode EQ](luode) | [Stereo dynamic EQ](https://builder.mod.audio/install/7snvmop2) · [Interactive demo](https://awkinnunen.github.io/audio-plugins/#luode) | [Linux LV2 and VST3](https://github.com/awkinnunen/audio-plugins/releases/tag/luode-eq-v0.7.1) |
 | [Overglint](https://github.com/awkinnunen/Overglint) | Stereo LV2 | [LV2, VST3, AU and JSFX](https://github.com/awkinnunen/Overglint/releases/tag/v1.2.1-meter.1) |
 | [Deusva](https://github.com/awkinnunen/Deusva) | Mono LV2 | [LV2, VST3 and AU](https://github.com/awkinnunen/Deusva/releases/tag/v1.1.0-ui.1) |
 | [Helm Bass Synth Suite](https://github.com/awkinnunen/Helm-Bass-Synth-Suite) | [JT and Helm](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/tag/v1.0.0-mod.1) use four CV links with ADF and YIN pitch detection | Dwarf only |
