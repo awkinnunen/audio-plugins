@@ -246,20 +246,21 @@ void lower() {
     double delta=v[P_DELTA1+band-1];
     std::snprintf(str,sizeof str,"%+.1f dB",delta);
     label(str,840,443,c,12,true,1);
-    line(730,443,768,443,dark,5);line(730,443,730+38*limit(std::abs(delta)/18,0,1),443,c,5);
+    line(730,443,768,443,dark,5);
+    if(delta && v[p+8]>0)line(730,443,730+38*limit(std::abs(delta)/v[p+8],0,1),443,c,5);
     if(!v[m]){
         dial(p+7,468,"Threshold",c);dial(p+9,552,"Ratio",c);
         dial(p+10,636,"Attack",c);dial(p+11,720,"Release",c);dial(p+8,804,"Range",c);
     } else {
-        dial(m+1,478,"Sensitivity",c);dial(p+8,574,"Range",c);
-        box(628,465,214,89,0x101924,6,0x28374a);
-        label("DETECTORS",638,478,muted,10,true,0);label("dBFS",833,478,muted,10,true,1);
+        dial(m+1,468,"Sensitivity",c);dial(P_B1_SPEED+band-1,550,"Speed",c);dial(p+8,632,"Range",c);
+        box(674,465,172,89,0x101924,6,0x28374a);
+        label("DETECTORS",681,478,muted,10,true,0);label("dBFS",839,478,muted,10,true,1);
         for(int j=0;j<3;++j) {
             double level=v[P_FAST1+METER_STRIDE*(band-1)+j],y=497+j*21;
-            label(j==0?"Fast":j==1?"Slow":"Reference",638,y,muted,11,false,0);
-            line(705,y,784,y,0x2c3949,5);
-            if(level>-100)line(705,y,705+79*limit((level+75)/75,0,1),y,j==2?0xa9bfff:c,5,j==1?.6:1);
-            std::snprintf(str,sizeof str,"%.1f",level);label(level<=-100?"—":str,833,y,ink,11,true,1);
+            label(j==0?"Fast":j==1?"Slow":"Reference",681,y,muted,11,false,0);
+            line(745,y,794,y,0x2c3949,5);
+            if(level>-100)line(745,y,745+49*limit((level+75)/75,0,1),y,j==2?0xa9bfff:c,5,j==1?.6:1);
+            std::snprintf(str,sizeof str,"%.1f",level);label(level<=-100?"—":str,839,y,ink,11,true,1);
         }
     }
 }

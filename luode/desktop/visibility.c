@@ -12,7 +12,7 @@ static void check(unsigned rate) {
     for(int i=0;i<N_INPUTS;++i)p[bounds[i].port]=bounds[i].initial;
     p[P_B3_GAIN]=6;p[P_B3_DYN]=1;p[P_B3_SENSITIVITY]=80;p[P_SPECTRUM]=3;
     memcpy(r,p,sizeof p); r[P_SPECTRUM]=0;
-    for(int k=4;k<P_DISPLAY_REQUEST;++k){connect_port(x,k,p+k);connect_port(reference,k,r+k);}
+    for(int k=4;k<N_PORTS;++k)if(k!=P_DISPLAY_REQUEST&&k!=P_DISPLAY_NOTIFY){connect_port(x,k,p+k);connect_port(reference,k,r+k);}
     float a[256],b[256],out[2][256],dry[2][256];
     for(int k=0;k<2;k++){
         connect_port(x,k,k?b:a);connect_port(reference,k,k?b:a);

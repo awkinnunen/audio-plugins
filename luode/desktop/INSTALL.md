@@ -1,4 +1,4 @@
-# Luode EQ 0.6.0 for Linux x86-64
+# Luode EQ 0.7.1 for Linux x86-64
 
 Close your host, copy the complete LuodeEQ.lv2 folder to `~/.lv2/` or the LuodeEQ.vst3 folder to `~/.vst3/`, then open your host and search for Luode EQ. The editor uses X11 and Cairo. Connect stereo inputs and outputs. Use a project rate from 44.1 to 96 kHz.
 
@@ -8,7 +8,7 @@ Start with a low monitoring level. Drag a node to adjust frequency and gain, scr
 
 Choose **Presets** to load Default, Fretless control, Mid focus, clean sides, or Dynamic bite. Each preset replaces all EQ and analyser settings while leaving the power switch alone. Default is flat, with analysis off. Double-click empty space in the graph to place an unused band. Hold Shift to fine-tune a drag. Click the peak readout to reset it.
 
-Each of the six bands can process Stereo, Mid or Side. **Auto** adapts dynamics to the input. Set Sensitivity for the amount of activity and Range for the maximum gain change. **Manual** exposes Threshold, Ratio, Attack and Release. Low cut and High cut have independent channel targets.
+Each of the six bands can process Stereo, Mid or Side. **Auto** adapts dynamics to the input. Set Sensitivity for the amount of activity and Range for the maximum gain change. Turn up **Speed** to shorten attack and release together on the selected band. Try 85–100% for bass. Above 50%, Speed now shortens release more strongly and lets the correction ease off as a note fades. Double-click to return to the original timing at 50%. **Manual** exposes Threshold, Ratio, Attack and Release. Low cut and High cut have independent channel targets.
 
 The left scale shows gain. The right scale shows spectrum level in dBFS. Hover over the graph to see measured levels. The detectors continue processing when you turn the spectrum off. A host that disconnects the editor can take up to 2.5 seconds of processed audio to stop the FFT. LV2 uses the host's Atom message and meter support.
 

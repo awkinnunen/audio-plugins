@@ -111,9 +111,10 @@
 .luode{{{cns}}} .ld-face.byp .ld-plot {opacity:.58}
 
 .luode{{{cns}}} .ld-dynamics .ld-switch button {padding:0 7px}
+.luode{{{cns}}} .ld-dyn .ld-dial {min-width:68px}
 .luode{{{cns}}} [data-field=auto] button:last-child {order:-1}
 .luode{{{cns}}} .ld-readers {
-    width:200px;padding:6px 9px 7px;background:#101721;border-radius:6px;
+    width:169px;padding:6px 7px 7px;background:#101721;border-radius:6px;
     box-shadow:inset 0 1px 2px #090e14,0 1px #3342547a;cursor:default;
 }
 .luode{{{cns}}} .ld-tags {
@@ -121,10 +122,10 @@
     font-weight:700;color:#9daec3;text-transform:uppercase;margin-bottom:3px;
 }
 .luode{{{cns}}} .ld-tags span+span {text-transform:none;letter-spacing:.3px}
-.luode{{{cns}}} .ld-reader {display:grid;grid-template-columns:61px 1fr 37px;align-items:center;gap:4px;
+.luode{{{cns}}} .ld-reader {display:grid;grid-template-columns:55px 1fr 34px;align-items:center;gap:4px;
     height:17px;font-size:10px;color:#c5d3e2}
 .luode{{{cns}}} .ld-track {height:5px;border-radius:2px;background:#2c3949;overflow:hidden}
-.luode{{{cns}}} .ld-track i {display:block;height:100%;background:var(--tone);transition:width 45ms linear}
+.luode{{{cns}}} .ld-track i {display:block;height:100%;background:var(--tone)}
 .luode{{{cns}}} [data-lvl=slow] i {opacity:.72}
 .luode{{{cns}}} [data-lvl=ref] i {background:#9ebcf2}
 .luode{{{cns}}} .ld-reader b {font-size:10px;font-weight:600;text-align:right;color:#e3edf8}

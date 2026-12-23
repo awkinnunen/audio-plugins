@@ -14,7 +14,7 @@ async function main(){
         page.on('pageerror',e=>{errors.push(e.message);console.error(e);});
         page.on('console',m=>{if(m.type()==='error')console.error(m.text());});
         page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url());});
-        await page.goto(pathToFileURL(path.resolve('dist/Luode-EQ-0.6.0.html')).href);
+        await page.goto(pathToFileURL(path.resolve('dist/Luode-EQ-0.7.1.html')).href);
         const play=page.locator('#play');
         await play.click();
         await page.waitForFunction(()=>document.querySelector('#error').textContent||document.querySelector('.ld-peak strong').textContent.startsWith('-'));
@@ -32,6 +32,17 @@ async function main(){
         await page.waitForFunction(()=>document.querySelector('canvas').getAttribute('aria-description')?.includes('Δ'));
         await page.mouse.move(10,10);
         await page.screenshot({path:'build/preview.png'});
+        const fast=page.locator('#compare button[value="85"]');
+        await page.locator('#compare button[value="100"]').click();
+        assert.equal(await page.locator('[mod-port-symbol=b3_speed]').getAttribute('aria-valuenow'),'100');
+        await fast.click();
+        assert.equal(await page.locator('[mod-port-symbol=b3_speed]').getAttribute('aria-valuenow'),'85');
+        assert.equal(await fast.getAttribute('aria-pressed'),'true');
+        await page.locator('.ld-strip button').nth(5).click();
+        assert.equal(await page.locator('[mod-port-symbol=b5_speed]').getAttribute('aria-valuenow'),'50');
+        await page.locator('.ld-strip button').nth(3).click();
+        await page.locator('#compare button[value="50"]').click();
+        assert.equal(await page.locator('[mod-port-symbol=b3_speed]').getAttribute('aria-valuenow'),'50');
         await page.waitForFunction(()=>document.querySelector('[data-lvl=fast] b').textContent.startsWith('-'));
         // The real worklet continues EQ and detection while the plot is gone.
         await page.evaluate(()=>{
@@ -49,12 +60,17 @@ async function main(){
         await page.waitForFunction(()=>live.pre&&live.post&&live.dynamics);
         console.log('PASS worklet timeout, live Auto while asleep, and dual spectra on return');
         await page.locator('[aria-label="mode Manual"]').click();
+        assert(!(await fast.isVisible()));
         assert.equal(await page.locator('.ld-dyn .ld-dial:visible').count(),5);
         await page.locator('[mod-port-symbol=b3_threshold]').press('Home');
         await page.locator('[aria-label="mode Auto"]').click();
-        assert.equal(await page.locator('.ld-dyn .ld-dial:visible').count(),2);
+        assert.equal(await page.locator('.ld-dyn .ld-dial:visible').count(),3);
+        const speed=page.locator('[mod-port-symbol=b3_speed]');
+        await speed.press('End');
+        assert.equal(await speed.getAttribute('aria-valuenow'),'100');
         await page.waitForFunction(()=>document.querySelector('[data-lvl=fast] b').textContent.startsWith('-'));
         await page.locator('#preset').selectOption('fretless');
+        assert.equal(await speed.getAttribute('aria-valuenow'),'50');
         assert.equal(await page.locator('.ld-strip button span').nth(3).textContent(),'420 Hz');
         await page.locator('.ld-power').click();
         assert.equal(await page.locator('.ld-led.off').count(),1);
@@ -76,13 +92,13 @@ async function main(){
         assert.deepEqual(errors,[]);
         console.log('PASS offline AudioWorklet, stereo bass, meters, bypass, presets, own file, reduced width and no network');
     }finally{await browser.close();}
-    const html=fs.readFileSync('dist/Luode-EQ-0.6.0.html','utf8');
+    const html=fs.readFileSync('dist/Luode-EQ-0.7.1.html','utf8');
     const mod=new WebAssembly.Module(Buffer.from(html.match(/compile\(bytes\('([a-zA-Z0-9+/=]+)'\)/)[1],'base64'));
     const api=new WebAssembly.Instance(mod).exports;api._initialize();
     const N=schema.keys.length,io=new Float32Array(api.memory.buffer,api.luode_init(),N+256);
     for(const auto of [0,1]) {
     api.luode_init();
-    const settings={...schema.presets.space[1],b3_auto:auto,b5_auto:auto,b3_sensitivity:78};
+    const settings={...schema.presets.space[1],b3_auto:auto,b5_auto:auto,b3_sensitivity:78,b3_speed:85,b5_speed:25};
     const controls=schema.inputs.map(p=>settings[p.symbol]??p.default);
     schema.inputs.forEach((p,i)=>{io[schema.keys.indexOf(p.symbol)]=controls[i];});
     const raw=new Float32Array(2*32768);

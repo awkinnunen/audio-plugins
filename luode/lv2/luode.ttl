@@ -29,7 +29,7 @@
     doap:name "Luode EQ" ;
     doap:license <https://spdx.org/licenses/GPL-2.0-or-later.html> ;
     mod:brand "Plugarikehitys" ; mod:label "Luode EQ" ;
-    lv2:minorVersion 10 ; lv2:microVersion 0 ;
+    lv2:minorVersion 12 ; lv2:microVersion 2 ;
     lv2:optionalFeature lv2:hardRTCapable, urid:map ;
     patch:readable <urn:plugarikehitys:luode-eq-stereo#spectrumFrame> ;
     rdfs:comment "Stereo dynamic EQ based on x42 fil4. Six bell or shelf bands with linked stereo, mid or side processing. Cut and Boost use automatic dynamics by default. Choose Manual for fixed timing and threshold. Independent low and high cuts. Drag nodes and scroll for width. Overlay 20 Hz to 20 kHz input and output spectra with extended bass resolution or disable analysis to save DSP." ;
@@ -231,4 +231,10 @@
         lv2:index 189 ; lv2:symbol "display_notify" ;
         lv2:name "Spectrum frames" ; lv2:designation lv2:control ;
         lv2:portProperty lv2:connectionOptional ; atom:bufferType atom:Sequence ;
-        atom:supports patch:Message ] .
+        atom:supports patch:Message ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 190 ; lv2:symbol "b1_speed" ; lv2:name "Band 1 speed" ; lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 50 ; pg:group <urn:plugarikehitys:luode-eq-stereo#b1> ; units:unit units:pc ; lv2:portProperty lv2:connectionOptional ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 191 ; lv2:symbol "b2_speed" ; lv2:name "Band 2 speed" ; lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 50 ; pg:group <urn:plugarikehitys:luode-eq-stereo#b2> ; units:unit units:pc ; lv2:portProperty lv2:connectionOptional ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 192 ; lv2:symbol "b3_speed" ; lv2:name "Band 3 speed" ; lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 50 ; pg:group <urn:plugarikehitys:luode-eq-stereo#b3> ; units:unit units:pc ; lv2:portProperty lv2:connectionOptional ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 193 ; lv2:symbol "b4_speed" ; lv2:name "Band 4 speed" ; lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 50 ; pg:group <urn:plugarikehitys:luode-eq-stereo#b4> ; units:unit units:pc ; lv2:portProperty lv2:connectionOptional ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 194 ; lv2:symbol "b5_speed" ; lv2:name "Band 5 speed" ; lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 50 ; pg:group <urn:plugarikehitys:luode-eq-stereo#b5> ; units:unit units:pc ; lv2:portProperty lv2:connectionOptional ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 195 ; lv2:symbol "b6_speed" ; lv2:name "Band 6 speed" ; lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 50 ; pg:group <urn:plugarikehitys:luode-eq-stereo#b6> ; units:unit units:pc ; lv2:portProperty lv2:connectionOptional ] .

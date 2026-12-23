@@ -295,6 +295,7 @@ function(event,funcs) {
     }
     function dial(parent,name,label) {
         const node=add('div',parent,'ld-dial');
+        if(name==='speed')node.title='Auto attack and release · 50% original · turn up for faster response';
         node.tabIndex=0;
         node.setAttribute('role','slider');node.setAttribute('aria-orientation','vertical');
         const text=add('span',node);
@@ -308,7 +309,7 @@ function(event,funcs) {
         dials.push(()=>{
             const k=keys[selected],isCut=cut(k);
             const automatic=!!v[k+'_auto'];
-            node.hidden=(name==='gain'&&isCut)||(name==='sensitivity'&&!automatic)||
+            node.hidden=(name==='gain'&&isCut)||(['sensitivity','speed'].includes(name)&&!automatic)||
                 (automatic&&['threshold','attack','release','ratio'].includes(name));
             key=field(isCut&&name==='bw'?'res':name);
             if(!spec[key])return;
@@ -323,7 +324,7 @@ function(event,funcs) {
             ring.style.setProperty('--end',Math.max(a,center)+'deg');
             ring.style.setProperty('--angle',(a-136)+'deg');
             val.textContent=name==='freq'?freq(x):name==='bw'?x.toFixed(3):
-                name==='sensitivity'?+x.toFixed(1)+' %':name==='ratio'?x.toFixed(1)+'∶1':name==='attack'||name==='release'?+x.toFixed(1)+' ms':
+                name==='sensitivity'||name==='speed'?+x.toFixed(1)+' %':name==='ratio'?x.toFixed(1)+'∶1':name==='attack'||name==='release'?+x.toFixed(1)+' ms':
                 (name==='range'?x.toFixed(1):sign(x))+' dB';
             node.setAttribute('aria-valuetext',val.textContent);
             text.textContent=desc;
@@ -350,7 +351,7 @@ function(event,funcs) {
         };
     }
     for(const [name,label] of [['freq','Frequency'],['gain','Gain'],['bw','Bandwidth']])dial($('.ld-main'),name,label);
-    for(const name of ['sensitivity','threshold','range','ratio','attack','release'])dial($('.ld-dyn'),name,name[0].toUpperCase()+name.slice(1));
+    for(const name of ['sensitivity','speed','threshold','range','ratio','attack','release'])dial($('.ld-dyn'),name,name[0].toUpperCase()+name.slice(1));
     dial($('.ld-out'),'level','Level');
     const display=add('div',$('.ld-dyn'),'ld-readers');
     const tags=add('div',display,'ld-tags');

@@ -102,7 +102,9 @@ async function run(browser) {
     assert(await box.locator('[aria-label="mode Auto"][aria-pressed=true]').isVisible());
     assert(await dial('b3_sensitivity').isVisible());
     assert(!(await dial('b3_threshold').isVisible()));
-    assert.equal(await box.locator('.ld-dyn .ld-dial:visible').count(),2);
+    assert.equal(await box.locator('.ld-dyn .ld-dial:visible').count(),3);
+    assert.equal(await dial('b3_speed').getAttribute('aria-valuetext'),'50 %');
+    assert(await box.locator('.ld-dyn').evaluate(n=>n.scrollWidth<=n.clientWidth));
     if(render) {
         await shoot('screenshot');
         await page.evaluate(()=>instances[0].icon.css('transform','scale(.5)'));
@@ -144,6 +146,7 @@ async function run(browser) {
     assert(await dial('b3_threshold').isVisible());
     assert(!(await box.locator('.ld-readers').isVisible()));
     assert(!(await dial('b3_sensitivity').isVisible()));
+    assert(!(await dial('b3_speed').isVisible()));
     await box.screenshot({path:path.join(root,'build/Manual.png'),omitBackground:true});
     assert.equal(await page.evaluate(()=>changes.length),0);
     await apply(Object.fromEntries(ports.map(p=>[p.symbol,p.ranges.default])));
@@ -161,11 +164,20 @@ async function run(browser) {
         await dial('b'+i+'_threshold').press('Home');
         await click('mode Auto');
         await dial('b'+i+'_sensitivity').press('End');
+        const speed='b'+i+'_speed';
+        assert.equal(await value(speed),50);
+        await dial(speed).press('End');
+        assert.equal(await value(speed),100);
         await click('mode Manual');
         assert.equal(await value('b'+i+'_threshold'),-72);
         assert.equal(await value('b'+i+'_sensitivity'),100);
         assert.equal(await value('b'+(i%6+1)+'_auto'),1);
         await click('mode Auto');
+        assert.equal(await value(speed),100);
+        await dial(speed).press('Home');
+        assert.equal(await value(speed),0);
+        await dial(speed).press('Enter');
+        assert.equal(await value(speed),50);
         await click('target Side');await click('dyn Cut');await click('shape Bell');
         for(const [k,x] of [['target',2],['dyn',1],['shape',0]])
             assert.equal(await value('b'+i+'_'+k),x);

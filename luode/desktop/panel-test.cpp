@@ -30,7 +30,19 @@ int main(){
             a.wheel(pos+7,db-10,1,false);a.paint(cr);
             if(!cut(band)) {
                 a.single(offsets[band]+6,1);
-                for(int state:{0,1}){a.single(mode(band),state);a.paint(cr);}
+                const int speed=P_B1_SPEED+band-1;
+                for(int state:{0,1}) {
+                    a.single(mode(band),state);a.paint(cr);
+                    bool found=false;
+                    for(int i=0;i<a.nzones;i++)found|=a.zones[i].port==speed;
+                    assert(found==bool(state));
+                }
+                a.press(550,507);a.motion(550,452,false);a.release();
+                assert(a.v[speed]>85 && a.v[speed]<86);
+                a.single(mode(band),0);a.paint(cr);
+                a.single(mode(band),1);a.paint(cr);
+                assert(a.v[speed]>85 && a.v[speed]<86);
+                a.single(speed,50);
             }
         }
         a.press(940,30);a.release();assert(!a.v[P_ENABLED]);
@@ -39,5 +51,5 @@ int main(){
         assert(!cairo_status(cr));
     }
     cairo_destroy(cr);cairo_surface_destroy(surface);
-    std::puts("PASS 96 control mappings, all presets, bands, gestures, bypass, Auto/Manual and scaling");
+    std::printf("PASS %d control mappings, all presets, bands, Speed gestures, bypass, Auto/Manual and scaling\n",N_INPUTS);
 }

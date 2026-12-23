@@ -39,16 +39,18 @@ root=Path('build/previous/0.3.0')
 if not all((root/f).exists() for f in ['luode.so','schema.json','host']):
     raise SystemExit
 old=json.loads((root/'schema.json').read_text())
-assert profile['keys']==old['keys']+['fft_20hz','post_20hz','display_request','display_notify']
+assert profile['keys']==old['keys']+['fft_20hz','post_20hz','display_request','display_notify']+[f'b{i}_speed' for i in range(1,7)]
 assert profile['outputs'][:-2]==old['outputs']
-assert all(profile[k]==old[k] for k in ('uri','inputs','presets','audio'))
+assert profile['inputs'][:-6]==old['inputs']
+assert all(profile[k]==old[k] for k in ('uri','presets','audio'))
+legacy={p['symbol']:p['default'] for p in old['inputs']}
 previous=[root/'host',root/'luode.so']
 rng=np.random.default_rng(42)
 samples=.01*rng.normal(size=(rate,2))+np.stack([.23*np.sin(2*np.pi*40*t),.4*np.sin(2*np.pi*349*t)],axis=1)
 for _,cfg in profile['presets'].values():
     for mode in (0,3):
         q=cfg|{'spectrum':mode}
-        assert np.array_equal(process(previous,q,samples),process(native,q,samples))
+        assert np.array_equal(process(previous,q,samples,controls=legacy),process(native,q,samples))
 print('PASS unchanged 0.3.0 indices, ports, presets and bit-identical output in 4 presets with spectra off and on')
 if not Path('build/spectrum-bench').exists():raise SystemExit
 for path in [root/'luode.so',Path(native[1])]:

@@ -80,7 +80,7 @@ static void run(LV2_Handle h,uint32_t n) {
             p[i]=v&&isfinite(*v)?limit(*v,s->lo,s->hi):s->initial;
             // A pre-0.3 host that connects none of a band's new controls
             // should continue processing with the original manual algorithm.
-            if(!v&&i>=P_B1_AUTO&&(i-P_B1_AUTO)%AUTO_STRIDE==0)p[i]=0;
+            if(!v&&i>=P_B1_AUTO&&i<=P_B6_AUTO&&(i-P_B1_AUTO)%AUTO_STRIDE==0)p[i]=0;
         }
         source=choice(p[P_SPECTRUM]);
         setup(&x->bank,p,x->previous,x->rate);

@@ -19,4 +19,4 @@ for key,value in {
 }.items():
     assert '@@'+key+'@@' in page
     page=page.replace('@@'+key+'@@',value)
-Path('dist/Luode-EQ-0.6.0.html').write_text(page.replace('{{{cns}}}','_preview'))
+Path('dist/Luode-EQ-0.7.1.html').write_text(page.replace('{{{cns}}}','_preview'))

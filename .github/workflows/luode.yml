@@ -1,4 +1,4 @@
-name: Publish Luode EQ 0.6.0
+name: Publish Luode EQ 0.7.1
 on:
   push:
     branches: [main]
@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: github.event.head_commit.message == 'Publish Luode EQ 0.6.0 for Linux and MOD Dwarf'
+    if: github.event.head_commit.message == 'Publish Luode EQ 0.7.1 for Linux and MOD Dwarf'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -17,16 +17,19 @@ jobs:
         working-directory: luode
         run: |
           set -euo pipefail
-          echo 'a48a3ca64ed972b29da076c8911a76bc85a9d2b0744ecd42c243c825b626668c  downloads/SHA256SUMS' | sha256sum --check
+          echo 'e333c78c88ab505bfaffa5398389e58c615a11000847d2a4639c796d81b76d87  downloads/SHA256SUMS' | sha256sum --check
           (cd downloads && sha256sum --check SHA256SUMS)
-          unzip -q downloads/*Source.zip -d source
-          unzip -q downloads/*-LV2.zip -d lv2-test
-          unzip -q downloads/*-VST3.zip -d vst3-test
+          unzip -q downloads/Luode-EQ-0.7.1-Source.zip -d source
+          unzip -q downloads/Luode-EQ-0.7.1-Linux-x86_64-LV2.zip -d lv2-test
+          unzip -q downloads/Luode-EQ-0.7.1-Linux-x86_64-VST3.zip -d vst3-test
           test -f source/Luode-EQ/dpf/dgl/src/pugl-upstream/include/pugl/pugl.h
           cmp source/Luode-EQ/src/plugin.c src/plugin.c
+          cmp source/Luode-EQ/src/automatic.h src/automatic.h
+          cmp source/Luode-EQ/src/engine.h src/engine.h
+          cmp source/Luode-EQ/tests/speed.py tests/speed.py
           cmp source/Luode-EQ/desktop/Processor.cpp desktop/Processor.cpp
           test -f vst3-test/LuodeEQ.vst3/Contents/x86_64-linux/LuodeEQ.so
-          tar -tzf downloads/*-Dwarf.tar.gz | grep -Fx LuodeEQ.lv2/luode.so
+          tar -tzf downloads/Luode-EQ-0.7.1-Dwarf.tar.gz | grep -Fx LuodeEQ.lv2/luode.so
           cc -std=c11 -O2 -Iinclude tests/host.c -ldl -lm -o test-host
           ./test-host lv2-test/LuodeEQ.lv2/luode.so
           cc -std=c11 -O2 -Iinclude -Isrc desktop/visibility.c -lm -o test-fft
@@ -44,13 +47,13 @@ jobs:
         working-directory: luode/downloads
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: luode-eq-v0.6.0
+          TAG: luode-eq-v0.7.1
         run: |
           set -euo pipefail
           sha256sum --check SHA256SUMS
-          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Luode EQ 0.6.0 · Linux and MOD Dwarf" \
-            --notes-file ../docs/release.md Luode-EQ-0.6.0-* SHA256SUMS
-          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name == "luode-eq-v0.6.0" and .draft) | .id')
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Luode EQ 0.7.1 · Linux and MOD Dwarf" \
+            --notes-file ../docs/release.md Luode-EQ-0.7.1-* SHA256SUMS
+          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name == "luode-eq-v0.7.1" and .draft) | .id')
           [[ "$release_id" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/releases/$release_id/assets" --jq '.[] | [.id,.name] | @tsv' > assets.tsv
           test "$(wc -l < assets.tsv)" -eq 6

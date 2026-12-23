@@ -98,9 +98,12 @@ static void setup(Bank *s,const float *p,const float *previous,double rate) {
     for(int i=0;i<NB+2;i++) {
         unsigned start=i<NB?P_B1_ON+i*B_STRIDE:P_HP_ON+(i-NB)*4;
         unsigned mode=P_B1_AUTO+i*AUTO_STRIDE;
+        Section *b=s->sec+i;
         if(!s->primed||memcmp(p+start,previous+start,(i<NB?B_STRIDE:4)*sizeof(float))||
            (i<NB&&memcmp(p+mode,previous+mode,AUTO_STRIDE*sizeof(float))))
-            configure(s->sec+i,p+start,i<NB?p+mode:NULL,rate,i,fade);
+            configure(b,p+start,i<NB?p+mode:NULL,rate,i,fade);
+        if(i<NB&&b->dyn&&b->automatic&&b->tracker.speed_percent!=p[P_B1_SPEED+i])
+            auto_timing(&b->tracker,rate,b->freq*rate,b->shape,p[P_B1_SPEED+i]);
     }
     if(!s->primed||p[P_LEVEL]!=previous[P_LEVEL])set(&s->level,linear(p[P_LEVEL]),fade);
     // Keep filters that are fading or moving in the list until their
@@ -138,7 +141,7 @@ static inline void detect(Section *b,double mid,double side) {
 }
 static inline void dynamics(Section *b) {
     double attack=b->attack,release=b->release;
-    double d=b->automatic ? automatic_gain(&b->tracker,b->range,&attack,&release)
+    double d=b->automatic ? automatic_gain(&b->tracker,b->range,fabs(b->delta),&attack,&release)
                           : limit((db(b->peak)-b->threshold)*b->slope,0,b->range);
     if(b->dyn==1)d=-d;
     b->delta+=(fabs(d)>fabs(b->delta)?attack:release)*(d-b->delta);

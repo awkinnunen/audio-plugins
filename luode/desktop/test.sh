@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 testdir=$(mktemp -d "$PWD/build/desktop/test.XXXXXXXX")
 trap 'rm -rf -- "$testdir"' EXIT
 for fmt in LV2 VST3; do
-    unzip -qq "dist/Luode-EQ-0.6.0-Linux-x86_64-$fmt.zip" -d "$testdir/$fmt"
+    unzip -qq "dist/Luode-EQ-0.7.1-Linux-x86_64-$fmt.zip" -d "$testdir/$fmt"
 done
 for so in "$testdir"/LV2/*.lv2/*.so "$testdir"/VST3/*.vst3/Contents/x86_64-linux/*.so; do
     ldd -r "$so" > "$testdir/dependencies"

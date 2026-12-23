@@ -105,7 +105,13 @@
     [ lv2:symbol "b5_auto" ; pset:value 1 ],
     [ lv2:symbol "b5_sensitivity" ; pset:value 50 ],
     [ lv2:symbol "b6_auto" ; pset:value 1 ],
-    [ lv2:symbol "b6_sensitivity" ; pset:value 50 ] .
+    [ lv2:symbol "b6_sensitivity" ; pset:value 50 ],
+    [ lv2:symbol "b1_speed" ; pset:value 50 ],
+    [ lv2:symbol "b2_speed" ; pset:value 50 ],
+    [ lv2:symbol "b3_speed" ; pset:value 50 ],
+    [ lv2:symbol "b4_speed" ; pset:value 50 ],
+    [ lv2:symbol "b5_speed" ; pset:value 50 ],
+    [ lv2:symbol "b6_speed" ; pset:value 50 ] .
 <urn:plugarikehitys:luode-eq-stereo#fretless> a pset:Preset ; lv2:appliesTo <urn:plugarikehitys:luode-eq-stereo> ; rdfs:label "Fretless control" ; lv2:port
     [ lv2:symbol "b1_on" ; pset:value 1 ],
     [ lv2:symbol "b1_shape" ; pset:value 1 ],
@@ -200,7 +206,13 @@
     [ lv2:symbol "b5_auto" ; pset:value 1 ],
     [ lv2:symbol "b5_sensitivity" ; pset:value 50 ],
     [ lv2:symbol "b6_auto" ; pset:value 1 ],
-    [ lv2:symbol "b6_sensitivity" ; pset:value 50 ] .
+    [ lv2:symbol "b6_sensitivity" ; pset:value 50 ],
+    [ lv2:symbol "b1_speed" ; pset:value 50 ],
+    [ lv2:symbol "b2_speed" ; pset:value 50 ],
+    [ lv2:symbol "b3_speed" ; pset:value 50 ],
+    [ lv2:symbol "b4_speed" ; pset:value 50 ],
+    [ lv2:symbol "b5_speed" ; pset:value 50 ],
+    [ lv2:symbol "b6_speed" ; pset:value 50 ] .
 <urn:plugarikehitys:luode-eq-stereo#space> a pset:Preset ; lv2:appliesTo <urn:plugarikehitys:luode-eq-stereo> ; rdfs:label "Mid focus, clean sides" ; lv2:port
     [ lv2:symbol "b1_on" ; pset:value 1 ],
     [ lv2:symbol "b1_shape" ; pset:value 1 ],
@@ -295,7 +307,13 @@
     [ lv2:symbol "b5_auto" ; pset:value 1 ],
     [ lv2:symbol "b5_sensitivity" ; pset:value 68 ],
     [ lv2:symbol "b6_auto" ; pset:value 1 ],
-    [ lv2:symbol "b6_sensitivity" ; pset:value 50 ] .
+    [ lv2:symbol "b6_sensitivity" ; pset:value 50 ],
+    [ lv2:symbol "b1_speed" ; pset:value 50 ],
+    [ lv2:symbol "b2_speed" ; pset:value 50 ],
+    [ lv2:symbol "b3_speed" ; pset:value 50 ],
+    [ lv2:symbol "b4_speed" ; pset:value 50 ],
+    [ lv2:symbol "b5_speed" ; pset:value 50 ],
+    [ lv2:symbol "b6_speed" ; pset:value 50 ] .
 <urn:plugarikehitys:luode-eq-stereo#edge> a pset:Preset ; lv2:appliesTo <urn:plugarikehitys:luode-eq-stereo> ; rdfs:label "Dynamic bite" ; lv2:port
     [ lv2:symbol "b1_on" ; pset:value 1 ],
     [ lv2:symbol "b1_shape" ; pset:value 1 ],
@@ -390,4 +408,10 @@
     [ lv2:symbol "b5_auto" ; pset:value 1 ],
     [ lv2:symbol "b5_sensitivity" ; pset:value 64 ],
     [ lv2:symbol "b6_auto" ; pset:value 1 ],
-    [ lv2:symbol "b6_sensitivity" ; pset:value 50 ] .
+    [ lv2:symbol "b6_sensitivity" ; pset:value 50 ],
+    [ lv2:symbol "b1_speed" ; pset:value 50 ],
+    [ lv2:symbol "b2_speed" ; pset:value 50 ],
+    [ lv2:symbol "b3_speed" ; pset:value 50 ],
+    [ lv2:symbol "b4_speed" ; pset:value 50 ],
+    [ lv2:symbol "b5_speed" ; pset:value 50 ],
+    [ lv2:symbol "b6_speed" ; pset:value 50 ] .

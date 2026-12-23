@@ -22,7 +22,7 @@ static void reset(void) {
 }
 static void start(void) {
     h=d->instantiate(d,sr,"./",NULL); assert(h);
-    for(int i=4;i<P_DISPLAY_REQUEST;i++)d->connect_port(h,i,p+i);
+    for(int i=4;i<N_PORTS;i++)if(i!=P_DISPLAY_REQUEST&&i!=P_DISPLAY_NOTIFY)d->connect_port(h,i,p+i);
     reset();
 }
 static void end(void) {d->deactivate(h);d->cleanup(h);}
@@ -175,10 +175,28 @@ static void mode_switches(void) {
     for(int k=P_FAST1;k<P_DISPLAY_REQUEST;k++)d->connect_port(h,k,p+k);
     puts("PASS switching Auto/Manual, live sensitivity, bypass, legacy and unconnected meter ports");
 }
+static void speed_changes(void) {
+    // Keep a steady note and vary Speed between and inside 32-frame quanta.
+    // Resetting the detector would lose both the correction and its baseline.
+    reset();
+    p[P_B3_FREQ]=80; p[P_B3_DYN]=1; p[P_B3_RANGE]=9;
+    for(unsigned pos=0;pos<96000;) {
+        const unsigned n=(pos/127)%2?63:127;
+        if(pos>=48000)p[P_B3_SPEED]=pos%2?100:0;
+        for(unsigned j=0;j<n;j++)l[j]=r[j]=(float)(.125*sin(TAU*80*(pos+j)/sr));
+        run(n,0);
+        if(pos>=48000) {
+            assert(p[P_SLOW3]>-21.4 && p[P_SLOW3]<-20.8);
+            assert(p[P_DELTA3]<-3.3 && p[P_DELTA3]>-3.5);
+        }
+        pos+=n;
+    }
+    puts("PASS Speed automation, unbroken 80 Hz correction and Slow history");
+}
 // Decode the wire layout independently of the plugin's output struct.
 static void notify_test(void) {
     h=d->instantiate(d,sr,"./",features); assert(h);
-    for(int i=4;i<P_DISPLAY_REQUEST;i++)d->connect_port(h,i,p+i);
+    for(int i=4;i<N_PORTS;i++)if(i!=P_DISPLAY_REQUEST&&i!=P_DISPLAY_NOTIFY)d->connect_port(h,i,p+i);
     FrameRequest msg=request(0);
     union { LV2_Atom_Sequence seq; uint32_t words[90]; } payload;
     d->connect_port(h,P_DISPLAY_REQUEST,&msg);
@@ -229,7 +247,8 @@ static void display_test(void) {
     h=d->instantiate(d,sr,"./",features);
     assert(h&&other);
     float q[N_PORTS]={0},out[2][256];
-    for(int i=4;i<P_DISPLAY_REQUEST;i++) {
+    for(int i=4;i<N_PORTS;i++) {
+        if(i==P_DISPLAY_REQUEST||i==P_DISPLAY_NOTIFY)continue;
         d->connect_port(h,i,p+i);
         d->connect_port(other,i,q+i);
     }
@@ -350,7 +369,7 @@ int main(int argc,char **argv) {
             assert(fwrite(input,sizeof(float)*2,used,stdout)==used);
         }
     } else {
-        audio();mode_switches();end();
+        audio();mode_switches();speed_changes();end();
         for(sr=44100;sr<=96000;sr=sr==44100?48000:sr*2){start();bass();stress();end();display_test();notify_test();}
         puts("PASS in-place, variable blocks, automation, extremes, invalid values at 44.1/48/96 kHz");
         dlclose(lib);return 0;

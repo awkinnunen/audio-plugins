@@ -192,7 +192,13 @@ enum Port {
     P_POST_20HZ = 187,
     P_DISPLAY_REQUEST = 188,
     P_DISPLAY_NOTIFY = 189,
-    N_PORTS, N_INPUTS = 96, N_METERS = 87, AUTO_STRIDE = P_B2_AUTO - P_B1_AUTO, METER_STRIDE = P_FAST2 - P_FAST1, B_STRIDE = P_B2_ON - P_B1_ON, FFT_BANDS = 31
+    P_B1_SPEED = 190,
+    P_B2_SPEED = 191,
+    P_B3_SPEED = 192,
+    P_B4_SPEED = 193,
+    P_B5_SPEED = 194,
+    P_B6_SPEED = 195,
+    N_PORTS, N_INPUTS = 102, N_METERS = 87, AUTO_STRIDE = P_B2_AUTO - P_B1_AUTO, METER_STRIDE = P_FAST2 - P_FAST1, B_STRIDE = P_B2_ON - P_B1_ON, FFT_BANDS = 31
 };
 typedef struct {float lo,hi,initial; unsigned port;} Spec;
 static const Spec bounds[N_INPUTS] = {
@@ -292,6 +298,12 @@ static const Spec bounds[N_INPUTS] = {
     {0,100,50,P_B5_SENSITIVITY},
     {0,1,1,P_B6_AUTO},
     {0,100,50,P_B6_SENSITIVITY},
+    {0,100,50,P_B1_SPEED},
+    {0,100,50,P_B2_SPEED},
+    {0,100,50,P_B3_SPEED},
+    {0,100,50,P_B4_SPEED},
+    {0,100,50,P_B5_SPEED},
+    {0,100,50,P_B6_SPEED},
 };
 static const unsigned output_ports[N_METERS] = {
     P_DELTA1,

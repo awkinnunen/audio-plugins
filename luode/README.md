@@ -1,10 +1,24 @@
-# Luode EQ 0.6.0
+# Luode EQ 0.7.1
 
 A stereo dynamic equalizer for Linux and MOD Dwarf. Six bell or shelf bands can follow changes in a performance. Separate low and high cuts can shape the stereo image. Every band has its own Stereo, Mid or Side target.
 
-[Download LV2, VST3, Dwarf and source](https://github.com/awkinnunen/audio-plugins/releases/tag/luode-eq-v0.6.0) · [Try it in your browser](https://awkinnunen.github.io/audio-plugins/luode.html) · [Linux installation](desktop/INSTALL.md)
+[Download LV2, VST3, Dwarf and source](https://github.com/awkinnunen/audio-plugins/releases/tag/luode-eq-v0.7.1) · [Try it in your browser](https://awkinnunen.github.io/audio-plugins/luode.html) · [Linux installation](desktop/INSTALL.md)
 
 ![Luode EQ running in REAPER with both spectrum traces, Mid and Side responses and the Auto detectors](docs/linux.png)
+
+## Faster recovery on bass
+
+Each band now has a **Speed** knob in Auto mode. Choose a band, turn it on and select **Cut** or **Boost**. Try **85%** on a bass line. If you still hear the cut on the next note, try **100%**. Double-click Speed to return to the original timing at **50%**. Use **Range** to limit the gain change in dB.
+
+Speed shortens both attack and release. Above 50%, release shortens more quickly. Auto can ease off as a note fades even when its share of the overall sound stays constant. A fresh attack lets a softer note trigger its own correction. Manual mode keeps its separate Attack and Release controls.
+
+In the [low shelf test](tests/speed.py), an 80 Hz note played for 200 ms under a 160 Hz shelf with Range set to 8.7 dB and Sensitivity at 68.7%. The table shows how long it took for the cut in dB to fall to 37% of its starting value once the note stopped or began to fade. The fading signal lost 13 dB every 100 ms. These are examples at 48 kHz with 128-frame blocks. Timing depends on the signal, filter and settings.
+
+| Speed | Sudden stop | Fading note |
+| --- | ---: | ---: |
+| 50% | 205 ms | 656 ms |
+| 85% | 40 ms | 120 ms |
+| 100% | 13 ms | 85 ms |
 
 ## First listen
 
@@ -25,9 +39,9 @@ The graph runs from 20 Hz to 20 kHz. The low cut knob reaches 5 Hz. The analyser
 
 ## MOD Dwarf
 
-Save your pedalboard and reduce the monitoring level before installing. Use the [MOD installation page](https://awkinnunen.github.io/audio-plugins/#mod-install) or the Dwarf archive from the release with the MOD SDK. Connect the two outputs to a stereo path. MOD firmware 1.13.5.3315 can flag a pedalboard as modified after an analyser read request. Set Spectrum to Off before saving to avoid this.
+Save your pedalboard and reduce the monitoring level before installing. Choose **Install on MOD** on the [Luode EQ page](https://awkinnunen.github.io/audio-plugins/#luode) or the Dwarf archive from the release with the MOD SDK. Connect the two outputs to a stereo path. MOD firmware 1.13.5.3315 can flag a pedalboard as modified after an analyser read request. Set Spectrum to Off before saving to avoid this.
 
-Luode keeps its own URI, `urn:plugarikehitys:luode-eq-stereo`, and the 190-port layout of the tested Dwarf version. Its LV2 metadata version is 10.0. Linux LV2 adds an X11 editor. The Dwarf build uses MOD GUI. Keep each binary on the platform it was built for.
+Luode keeps its own URI, `urn:plugarikehitys:luode-eq-stereo`, and all 190 existing LV2 port indices from version 0.6.0. Six optional Speed controls follow at indices 190–195. An unconnected Speed port defaults to 50%. The LV2 metadata version is 12.2. Linux LV2 adds an X11 editor. The Dwarf build uses MOD GUI. Keep each binary on the platform it was built for.
 
 ## Source and verification
 

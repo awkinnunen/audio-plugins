@@ -8,7 +8,7 @@ float* luode_init(void) {
     plugin.preview=true;
     if(!plugin.spectrum.plan)
         analyser_init(&plugin.plan,&plugin.spectrum,&plugin.post,plugin.rate);
-    for(int i=4;i<P_DISPLAY_REQUEST;i++)connect_port(&plugin,i,io+i);
+    for(int i=4;i<N_PORTS;i++)if(i!=P_DISPLAY_REQUEST&&i!=P_DISPLAY_NOTIFY)connect_port(&plugin,i,io+i);
     for(int i=0;i<4;i++)connect_port(&plugin,i,io+N_PORTS+(i%2)*128);
     reset(&plugin);
     return io;

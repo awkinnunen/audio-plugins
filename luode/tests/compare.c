@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Deterministic differential test for the 0.4.1 and optimized DSP binaries.
+// Compare the previous DSP with Speed both disconnected and at its default.
 #include <assert.h>
 #include <dlfcn.h>
 #include <math.h>
@@ -66,6 +66,8 @@ int main(int argc,char **argv) {
         float *p=a[0].p;
         unsigned total=0;
         for(int k=0;k<4100;k++) {
+            if(k%173==0)for(int j=P_B1_SPEED;j<=P_B6_SPEED;j++)
+                a[1].api->connect_port(a[1].h,j,(k/173)%2?NULL:a[1].p+j);
             if(k<2700) {
                 if(k%90==0)settings(p,(k/90)%10);
                 if(k%90==45)p[P_ENABLED]=0;
@@ -86,6 +88,7 @@ int main(int argc,char **argv) {
             if(k>=1800&&k<2700&&k%3==0) {
                 for(int j=0;j<4;j++) {
                     const Spec *v=&bounds[(int)(random_value()*N_INPUTS)];
+                    if(v->port>=P_B1_SPEED)continue;
                     p[v->port]=v->lo+random_value()*(v->hi-v->lo);
                 }
             }
