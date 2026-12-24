@@ -51,7 +51,7 @@ code{font:inherit}
 <span>Browser demo &nbsp; / &nbsp; 0.8.0</span></footer>
 <details><summary>Playing tips and licenses</summary>
 <p>Turn your monitoring level down before pressing Play. The built-in bass riff has a quiet delayed layer to give the Side channel some signal. You can also load an audio file. Processing stays in your browser.</p>
-<p>The demo starts with the Mid focus, clean sides preset and both spectrum traces active. The plug-in starts flat with the analyser off. Drag a node to adjust frequency and gain. Hover over the graph to compare input and output levels. The Low cut knob reaches 5 Hz even though the graph starts at 20 Hz.</p>
+<p>The demo opens with Five bands · Auto and both spectrum traces active. Band 3 cuts up to 12 dB at 540 Hz. Switch between Cut and Static to hear the difference. The plug-in starts flat with the analyser off. Drag a node to adjust frequency and gain. Hover over the graph to compare input and output levels. The Low cut knob reaches 5 Hz even though the graph starts at 20 Hz.</p>
 <p>Choose Cut or Boost. Auto uses the band’s fast level, its slower baseline and the full channel level. Sensitivity controls how readily the band reacts. Range limits the gain change. Turn up Speed to shorten the attack and let the band recover sooner between notes. Select Manual for threshold, ratio, attack and release.</p>
 <p>Keep the peak below 0 dBFS. Monitor adjusts the browser volume after the EQ. Only this browser demo has an output safety clipper.</p>
 <pre id="credits"></pre></details>
@@ -64,7 +64,7 @@ const editor=@@editor@@;
 const data={},root=document.querySelector('.ld-face');
 const preset=byId('preset'),play=byId('play'),bar=byId('bar'),vol=byId('gain'),file=byId('file');
 let ctx,engine,volume,source,clip,started=0,buffer=null,bypassed=false,anim;
-schema.presets.five=['Five bands · Auto',{b3_dyn:1,b3_sensitivity:65,b3_range:4}];
+schema.presets.five=['Five bands · Auto',{b3_dyn:1,b3_sensitivity:80,b3_speed:64,b3_range:12}];
 const controls={...schema.defaults,...schema.presets.five[1],spectrum:3};
 const inputPorts=Object.keys(schema.defaults).map(k=>keys.indexOf(k));
 const bands=Array.from({length:12},(_,i)=>['on','dyn','auto','speed'].map(tag=>keys.indexOf('b'+(i+1)+'_'+tag)));

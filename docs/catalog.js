@@ -141,7 +141,7 @@ function actions(p) {
   </div>`
 }
 const interactive={
-  luode:['Try the bass riff','Press Play and turn up Speed on band 3. Listen for the cut at 540 Hz to ease off sooner between notes.',593],
+  luode:['Try the bass riff','Press Play and switch band 3 between Cut and Static. Listen for the dip at 540 Hz as each note hits.',593],
   'double-tracker':['Try Bright Pick','Adjust Timing, then hold Mono Check. At 55:45, Mix gives you 55% original and 45% double.',690],
   overglint:['Try Swansong','Move Dyno from Post to Pre and listen to the guitar attack. Follow the green and amber meters to see which bands change.',845],
   deusva:['Try a recorded bass','The Dwarf noise profile is ready. Loop the pause and use the footswitch to compare. Learn uses a quiet part of the same recording.',690],
@@ -165,7 +165,7 @@ function card(p) {
   const stats=performanceDetails(p)
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v='+(p.id==='luode'?'14':'10')
+    const path=p.id+'.html?v='+(p.id==='luode'?'15':'10')
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         ${intro}${stats}

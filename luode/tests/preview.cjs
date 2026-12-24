@@ -15,6 +15,16 @@ async function main(){
         page.on('console',m=>{if(m.type()==='error')console.error(m.text());});
         page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url());});
         await page.goto(pathToFileURL(path.resolve('dist/Luode-EQ-0.8.0.html')).href);
+        async function checkDemoPreset() {
+            assert.equal(await page.locator('#preset').inputValue(),'five');
+            assert.equal(await page.locator('[data-band=b3] span').textContent(),'540 Hz');
+            for(const [key,value] of Object.entries({sensitivity:80,speed:64,range:12})){
+                const dial=page.locator('[mod-port-symbol=b3_'+key+']');
+                assert.equal(await dial.getAttribute('aria-valuenow'),String(value));
+                assert.equal(Number((await dial.locator('b').textContent()).split(' ')[0]),value);
+            }
+        }
+        await checkDemoPreset();
         const play=page.locator('#play');
         await play.click();
         await page.waitForFunction(()=>document.querySelector('#error').textContent||document.querySelector('.ld-peak strong').textContent.startsWith('-'));
@@ -36,7 +46,7 @@ async function main(){
         const speed=page.locator('[mod-port-symbol=b3_speed]');
         await speed.press('ArrowUp');
         const adjusted=Number(await speed.getAttribute('aria-valuenow'));
-        assert(adjusted>50 && adjusted<100);
+        assert(adjusted>64 && adjusted<100);
         await page.locator('[data-band=b5]').click();
         assert.equal(await page.locator('[mod-port-symbol=b5_speed]').getAttribute('aria-valuenow'),'50');
         await page.locator('[data-band=b3]').click();
@@ -71,6 +81,8 @@ async function main(){
         await page.locator('#preset').selectOption('fretless');
         assert.equal(await speed.getAttribute('aria-valuenow'),'50');
         assert.equal(await page.locator('[data-band=b3] span').textContent(),'420 Hz');
+        await page.locator('#preset').selectOption('five');
+        await checkDemoPreset();
         await page.locator('.ld-power').click();
         assert.equal(await page.locator('.ld-led.off').count(),1);
         await page.locator('.ld-power').click();
