@@ -18,7 +18,7 @@ for platform in Duo Duo-X; do
     fi
     "${compiler[@]}" -std=c11 -O3 -fno-math-errno -ffp-contract=off -Iinclude -Isrc -fPIC -shared \
         -fvisibility=hidden -Wl,--no-undefined,-z,now,-z,relro -s src/plugin.c -lm -o "$work/LuodeEQ.lv2/luode.so"
-    archive=dist/Luode-EQ-0.9.0-$platform.tar.gz
+    archive=dist/Luode-EQ-0.9.1-$platform.tar.gz
     tar --sort=name --owner=0 --group=0 --mtime=@0 --mode='u+rwX,go+rX,go-w' \
         -C "$work" -cf - LuodeEQ.lv2 | gzip -n >"$work/bundle.tar.gz"
     mv "$work/bundle.tar.gz" "$archive"

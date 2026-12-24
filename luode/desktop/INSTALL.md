@@ -1,4 +1,4 @@
-# Luode EQ 0.9.0 for Linux x86-64
+# Luode EQ 0.9.1 for Linux x86-64
 
 Close your host, copy the complete LuodeEQ.lv2 folder to `~/.lv2/` or the LuodeEQ.vst3 folder to `~/.vst3/`, then open your host and search for Luode EQ. The editor uses X11 and Cairo. Connect stereo inputs and outputs. Use a project rate from 44.1 to 96 kHz.
 
@@ -19,6 +19,10 @@ The left scale shows gain. The right scale shows spectrum level in dBFS. Hover o
 Use Linux x86-64 with X11 or XWayland and the Cairo runtime. LV2 needs glibc 2.29 or newer and VST3 needs glibc 2.34 or newer. The plug-in has zero reported latency. Stay within 44.1–96 kHz. Outside this range the LV2 engine declines instantiation and the VST3 adapter passes audio through unchanged.
 
 The MOD Dwarf archive targets ARM64. Keep the desktop package and the MOD archive on their respective systems. Both LV2 builds use the same plug-in URI.
+
+## New in 0.9.1
+
+Resize the editor freely in either direction. A taller window gives you a taller spectrum and longer level meters. In a wide window the graph expands while both control rows stay centered. Text and controls grow up to 110% of their default size at the display scale reported by your host.
 
 ## New in 0.9.0
 

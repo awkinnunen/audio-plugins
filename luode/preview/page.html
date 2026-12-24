@@ -47,8 +47,8 @@ code{font:inherit}
 <div id="error" role="alert"></div>
 <div id="stage">@@panel@@</div>
 <div id="progress"><div id="bar"></div></div>
-<footer><span>+ adds a band. − removes the selection. Double-click the graph to place a band.</span>
-<span>Browser demo &nbsp; / &nbsp; 0.9.0</span></footer>
+<footer><span>⛶ expands the editor. Press Esc to return. Double-click the graph to add a band.</span>
+<span>Browser demo &nbsp; / &nbsp; 0.9.1</span></footer>
 <details><summary>Playing tips and licenses</summary>
 <p>Turn your monitoring level down before pressing Play. The built-in bass riff has a quiet delayed layer to give the Side channel some signal. You can also load an audio file. Processing stays in your browser.</p>
 <p>The demo opens with Five bands · Auto and both spectrum traces active. Band 3 cuts up to 12 dB at 540 Hz. Switch between Cut and Static to hear the difference. The plug-in starts flat with the analyser off. Drag a node to adjust frequency and gain. Hover over the graph to compare input and output levels. The Low cut knob reaches 5 Hz even though the graph starts at 20 Hz.</p>
@@ -56,6 +56,7 @@ code{font:inherit}
 <p>Try <b>Tilt · Balance</b>. Band 3 pivots at 145 Hz. Cut balances the low and high sides. Boost exaggerates their contrast. Drag the node horizontally to change the pivot, or vertically for a fixed tilt. The label shows the closest note and cents from it at A4 = 440 Hz.</p>
 <p>The thin line above Out holds each peak for 650 ms, then falls by 24 dB per second. The narrow In and Out bars show the louder sample peak of the two channels. Click Peak to clear held maxima.</p>
 <p>Keep the peak below 0 dBFS. Monitor adjusts the browser volume after the EQ. Only this browser demo has an output safety clipper.</p>
+<p><a style="color:#82e5d7" href="https://github.com/awkinnunen/audio-plugins/releases/download/luode-eq-v0.9.1/Luode-EQ-0.9.1-Source.zip">Complete source code</a></p>
 <pre id="credits"></pre></details>
 </main>
 <script>
@@ -63,7 +64,7 @@ code{font:inherit}
 const byId=id=>document.getElementById(id);
 const schema=@@schema@@,keys=schema.keys;
 const editor=@@editor@@;
-const data={},root=document.querySelector('.ld-face');
+const data={},root=document.querySelector('.ld-face'),pedal=root.parentElement;
 const preset=byId('preset'),play=byId('play'),bar=byId('bar'),vol=byId('gain'),file=byId('file');
 let ctx,engine,volume,source,clip,started=0,buffer=null,bypassed=false,anim;
 schema.presets.five=['Five bands · Auto',{b3_dyn:1,b3_sensitivity:80,b3_speed:64,b3_range:12}];
@@ -101,10 +102,29 @@ preset.onchange=()=>{
 };
 function fit(){
     const ratio=byId('stage').clientWidth/956;
-    root.parentElement.style.transform='scale('+ratio+')';
+    pedal.style.transform='scale('+ratio+')';
     byId('stage').style.height=Math.ceil(568*ratio)+'px';
 }
 window.addEventListener('resize',fit);fit();
+// Keep playback running in the same frame when the catalog expands it.
+const embedded=window.parent!==window;
+function notifyHost(type,fields={}){
+    if(embedded)window.parent.postMessage({id:'luode',type,...fields},location.origin==='null'?'*':location.origin);
+}
+if(embedded){
+    const view=pedal.querySelector('dialog.ld-view');
+    const reportSize=()=>{
+        if(!view?.open)notifyHost('demo-fit',{height:Math.ceil(document.body.getBoundingClientRect().height)});
+    };
+    new ResizeObserver(reportSize).observe(document.body);
+    if(view)new MutationObserver(()=>{
+        notifyHost('demo-expand',{open:view.open});
+        if(!view.open)requestAnimationFrame(reportSize);
+    }).observe(view,{attributes:true,attributeFilter:['open']});
+    window.addEventListener('message',e=>{
+        if(e.source===window.parent&&e.origin===location.origin&&e.data?.type==='demo-stop')stop();
+    });
+}
 function bytes(x){return Uint8Array.from(atob(x),c=>c.charCodeAt(0));}
 function gain(){if(volume)volume.gain.setTargetAtTime(vol.value**2,ctx.currentTime,.01);}
 vol.oninput=gain;
@@ -165,6 +185,7 @@ play.onclick=async()=>{
         source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;
         data.requestFrame();
         source.connect(engine);started=ctx.currentTime;source.start();play.textContent='■  Stop';advance();
+        notifyHost('demo-play');
     }catch(e){byId('error').textContent=e.message;}
     finally{play.disabled=false;byId('open').disabled=false;}
 };

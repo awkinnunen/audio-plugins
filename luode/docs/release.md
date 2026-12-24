@@ -1,23 +1,20 @@
-# Luode EQ 0.9.0
+# Luode EQ 0.9.1
 
-Tilt pivots around the selected frequency. In dynamic mode **Cut** balances lows and highs, while **Boost** accentuates shifts in either direction. Try **Tilt · Balance** in the [browser demo](https://awkinnunen.github.io/audio-plugins/#luode).
+Give the spectrum more room. On MOD and in the [browser demo](https://awkinnunen.github.io/audio-plugins/luode.html?v=17), select **⛶** beside the power switch. Use the same button or **Esc** to return. Select **In+Out** to show both traces.
 
-The new display gives the spectrum more room, labels each band with its nearest note and shows cents while dragging. The thin line holds recent output peaks for 650 ms. In and Out meters stay visible with the spectrum off. Mid is green, Side is blue and Stereo is yellow.
+On Linux, drag any edge of the LV2 or VST3 window. The spectrum and level meters fill the extra space while controls stay centered at a comfortable size. [See the wide and tall layouts](https://github.com/awkinnunen/audio-plugins/tree/luode-eq-v0.9.1/luode#make-room-for-the-spectrum).
 
-Linux and the browser demo analyse 241 points per trace at 46.9 updates per second at 48 kHz. MOD keeps 31 points per trace and 11.7 updates per second. The browser handles drawing and decay.
+## Install
 
-## Measured on MOD Dwarf
+- **MOD Dwarf, Duo and Duo X** — Save your board, lower the monitoring level and choose **Install on MOD** on the [Luode page](https://awkinnunen.github.io/audio-plugins/#luode). The matching device archives also work with the MOD SDK. Refresh your browser after installing.
+- **Linux x86-64** — Extract the complete `LuodeEQ.lv2` folder into `~/.lv2/` or `LuodeEQ.vst3` into `~/.vst3/`. Restart your host. Both formats use X11 or XWayland and Cairo.
+- **Offline demo** — Open the downloaded Demo HTML file in a browser with AudioWorklet support. Your audio stays on your computer.
+- **First Dwarf install from Linux** — The optional `.pyz` checks the package by default. Run it with Python 3 and `--install` for a new installation. Use the MOD link for updates.
 
-Five static bands used 2.78% of one core. Five Auto bands used 7.33% with the spectrum off, 12.83% with both spectra visible and 6.93% with the panel hidden. The same setup in 0.8.0 used 6.81%, 12.12% and 7.06%, respectively. The 0.9.0 Off test includes the new level meters.
+## Compatibility and checks
 
-[Full results](https://awkinnunen.github.io/audio-plugins/luode-cpu.html) cover 18 settings and five display modes. Each value is the median of five runs of one stereo instance on a Dwarf at 48 kHz with 256-frame blocks.
+LV2 16.2 keeps the same URI and all 324 ports. The DSP binaries for each MOD device are byte-identical to their 0.9.0 counterparts. The [Dwarf CPU results](https://awkinnunen.github.io/audio-plugins/luode-cpu.html) were measured on 0.9.0.
 
-## Installation and compatibility
+Both editors were tested in REAPER on Linux. Project settings were restored and the 48 kHz, 24-bit renders matched sample for sample. The hardware test used two Luode instances on a Dwarf. Connections, controller assignments and live parameter values matched after the upgrade. Duo and Duo X were tested under ARM emulation.
 
-- **Linux** — extract the complete `LuodeEQ.lv2` folder into `~/.lv2/` or `LuodeEQ.vst3` into `~/.vst3/`. Restart the host. Check older VST3 automation lanes that select shelf types by normalized value.
-- **MOD** — save your board and turn down monitoring before installing the matching SDK archive. Refresh the browser after the update. LV2 16.0 keeps the same URI and the previous 322 port indices. Two optional meter outputs are new. The Starless 19 save fix remains in place.
-- **Source** — the full source ZIP includes DPF and Pugl. The MOD source archive supplies the Cloud Builder recipe.
-
-REAPER 7.86 loaded both Linux editors, recovered settings and produced identical 24-bit renders at 48 kHz. The Dwarf package was installed and tested on hardware. Duo and Duo X were tested under ARM emulation.
-
-[Source and usage](https://github.com/awkinnunen/audio-plugins/tree/luode-eq-v0.9.0/luode) · [GPL v2 or later](https://github.com/awkinnunen/audio-plugins/blob/luode-eq-v0.9.0/luode/COPYING)
+[Complete source](https://github.com/awkinnunen/audio-plugins/releases/download/luode-eq-v0.9.1/Luode-EQ-0.9.1-Source.zip) · [GPL v2 or later](https://github.com/awkinnunen/audio-plugins/blob/luode-eq-v0.9.1/luode/COPYING)

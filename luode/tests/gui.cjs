@@ -40,7 +40,7 @@ async function run(browser) {
     await page.addStyleTag({content:'body{margin:0;background:transparent} .preview{position:absolute;top:104px;transform-origin:top left}'+
         read(path.join(gui,'style.css')).replaceAll('{{{cns}}}','_sdk')});
     for (const name of ['lib/jquery-1.9.1.min.js','lib/jquery-ui-1.10.1.custom.min.js',
-                        'lib/jquery.mousewheel.min.js','lib/mustache.js','lib/sprintf-0.6.js','modgui.js']) {
+                        'lib/jquery.ba-resize.min.js','lib/jquery.mousewheel.min.js','lib/mustache.js','lib/sprintf-0.6.js','modgui.js']) {
         const override=name==='modgui.js'&&process.env.MOD_GUI_JS;
         await page.addScriptTag({path:override||path.join(ui,'js',name)});
     }
@@ -56,7 +56,8 @@ async function run(browser) {
                 change:(port,value)=>changes.push([port,value])});
             host.jsCallback = Function('return ('+js+')')();
             host.render('unit'+i, icon=>{
-                icon.addClass('preview').css({left:(100+i*1160)+'px'}).appendTo('body');
+                // Fixed board coordinates with room for the first pedal's 125% zoom test.
+                icon.addClass('preview').css({position:'absolute',left:(100+i*1420)+'px'}).appendTo('body');
                 icon.find('[mod-role=input-audio-port]').addClass('mod-audio-input input-connected');
                 icon.find('[mod-role=output-audio-port]').addClass('mod-audio-output output-connected');
             },true);
@@ -113,6 +114,41 @@ async function run(browser) {
         await shoot('thumbnail');
         await page.evaluate(()=>instances[0].icon.css('transform','scale(1)'));
     }
+    // The modal must escape a zoomed pedalboard without resizing its sockets.
+    const expand=box.locator('.ld-expand');
+    const zoom=z=>page.evaluate(z=>instances[0].icon.css('transform','scale('+z+')'),z);
+    const sockets=()=>page.locator('.preview [mod-role$="-audio-port"]').evaluateAll(ports=>
+        ports.map(p=>{const r=p.getBoundingClientRect();return [r.x,r.y,r.width,r.height];}));
+    await zoom(.5);await frame();
+    const attached=await sockets(),original=await box.boundingBox();
+    assert.equal(attached.length,8);
+    await expand.click();
+    for(const [width,height] of [[1066,1059],[1640,820],[1920,1080],[768,1024],[850,460]]){
+        await page.setViewportSize({width,height});await frame();
+        const s=Math.min(1.1,width/956,height/568);
+        const near=(a,b)=>assert(Math.abs(a-b)<1.1,a+' vs '+b);
+        const r=await box.boundingBox();
+        near(r.x,0);near(r.y,0);near(r.width,width);near(r.height,height);
+        const c=await box.locator('canvas').boundingBox();
+        near(c.width,width-60*s);near(c.height,height-264*s);
+        for(const row of ['.ld-top','.ld-strip','.ld-controls','.ld-bottom']){
+            const bar=await box.locator(row).boundingBox();
+            near(bar.width,896*s);near(bar.x+bar.width/2,width/2);
+        }
+        assert.deepEqual(await sockets(),attached);
+        assert.equal(await page.locator('dialog[open]').count(),1);
+        if(render&&[1066,1640].includes(width)){
+            await page.mouse.move(2,2);await frame();
+            await page.screenshot({path:path.join(root,'build','expanded-'+width+'.png')});
+        }
+    }
+    await page.keyboard.press('Escape');await frame();
+    assert.equal(await page.locator('dialog[open]').count(),0);
+    await page.setViewportSize({width:2400,height:910});await frame();
+    assert.deepEqual(await box.boundingBox(),original);
+    assert.deepEqual(await sockets(),attached);
+    assert.equal(await page.evaluate(()=>changes.length),0);
+    await zoom(1);await frame();
     if(fs.existsSync(meters)) {
         const measured=JSON.parse(read(meters));
         for(const tag of ['fast','slow','ref']){
@@ -306,6 +342,20 @@ async function run(browser) {
         assert.equal(await value('b3_gain'),0);
     }
     await page.evaluate(()=>instances[0].icon.css('transform','scale(1)'));
+    await expand.click();await frame();
+    const bounds=await box.locator('canvas').boundingBox(),third=await node(3).boundingBox();
+    const s=1.1;
+    await page.mouse.move(third.x+third.width/2,third.y+third.height/2);await page.mouse.down();
+    await page.mouse.move(bounds.x+42*s+(bounds.width-124*s)*2/3,
+                         bounds.y+(bounds.height-16*s)/2+(bounds.height-44*s)*.3,{steps:5});
+    await page.mouse.up();await frame();
+    assert(Math.abs(await value('b3_gain')+12)<.2);
+    assert(Math.abs(await value('b3_freq')-2000)<20);
+    await expand.click();await frame();
+    assert.equal(await page.locator('dialog[open]').count(),0);
+    assert(Math.abs(await value('b3_gain')+12)<.2);
+    await dial('b3_gain').dblclick();await dial('b3_freq').dblclick();
+    console.log('PASS expanded editor, two pedals, zoom, resize, drag, Escape, button and jack positions');
     await box.locator('canvas').dblclick({position:{x:462,y:84}});
     assert(await page.evaluate(()=>Object.entries(instances[0].controls).some(([k,p])=>k.endsWith('_gain')&&p.value>8)));
     assert(await page.evaluate(()=>changes.every(c=>c[0].startsWith('unit0/'))));

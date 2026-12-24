@@ -189,7 +189,7 @@ spec+=f"""
     doap:name "Luode EQ" ;
     doap:license <https://spdx.org/licenses/GPL-2.0-or-later.html> ;
     mod:brand "Plugarikehitys" ; mod:label "Luode EQ" ;
-    lv2:minorVersion 16 ; lv2:microVersion 0 ;
+    lv2:minorVersion 16 ; lv2:microVersion 2 ;
     lv2:optionalFeature lv2:hardRTCapable, urid:map ;
     patch:readable <{uri}#spectrumFrame> ;
     rdfs:comment "Stereo dynamic EQ based on x42 fil4. Five initial bands, expandable to twelve bell or shelf bands with linked stereo, mid or side processing. Cut and Boost use automatic dynamics by default. Choose Manual for fixed timing and threshold. Tilt pivots around the band frequency. Dynamic Cut balances lows and highs, Boost increases contrast. Independent low and high cuts. Drag nodes and scroll for width. Overlay 20 Hz to 20 kHz input and output spectra with extended bass resolution or disable analysis to save DSP." ;

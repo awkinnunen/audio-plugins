@@ -70,8 +70,9 @@ void curves() {
             }
         }
     }
-    constexpr int steps=470;
-    double path[6][steps+1];
+    constexpr int maxSteps=1200;
+    const int steps=std::clamp(int((right-left)*.5),470,maxSteps);
+    double path[6][maxSteps+1];
     for(int n=0;n<=steps;++n) {
         const double a=TAU*20*std::pow(1000.,n/double(steps))/rate;
         const double c=std::cos(a),s=std::sin(a);
@@ -95,7 +96,7 @@ void curves() {
         flushLine(!split?stereo:j&1?side:mid,j>=2?1.3:2.2,(v[P_ENABLED]?1.:.28)*(j>=2?.56:1),j>=2?4:j==1?7:0);
     }
 }
-static double sy(double db){return top+(bottom-top)*limit(-db/96.,0,1);}
+double sy(double db) const {return top+(bottom-top)*limit(-db/96.,0,1);}
 void spectrumLine(int trace) {
     const int c=trace==2?peakColor:trace?outColor:inColor;
     const auto *level=trace==2?scope.peak:scope.live[trace];
@@ -141,7 +142,7 @@ void levelBar(double x,int p,const char *name,int c) {
     }
     box(x-4,top-5,8,3,db>0?0xff5255:0x374456,1);
     for(int tick:{-6,-12,-24,-48,-72})line(x-4,sy(tick),x+4,sy(tick),dark,1,.65);
-    label(name,x,347,c,10,true);
+    label(name,x,bottom+13,c,10,true);
 }
 void plotSpectrum(int mode){
     if(!mode)return;
@@ -162,14 +163,16 @@ void plotSpectrum(int mode){
     }
 }
 void graph() {
-    box(22,48,936,310,0x101822,10,0x303f51);
+    box(left-40,top-10,right-left+122,bottom-top+34,0x101822,10,0x303f51);
     char str[100]; const int mode=v[P_ENABLED]?int(v[P_SPECTRUM]):0;
-    for(int db=-18;db<=18;db+=6){
-        line(left,gy(db),right,gy(db),db?0x233141:0x536575,db?1:1.4);
+    const bool tall=bottom-top>=500;
+    for(int db=-18;db<=18;db+=tall?3:6){
+        line(left,gy(db),right,gy(db),db%6?0x1b2735:db?0x233141:0x536575,db?1:1.4);
         std::snprintf(str,sizeof str,db?"%+d":"%d",db);
         label(str,55,gy(db),db?muted:ink,11,false,1);
     }
-    for(int db:{0,-12,-24,-48,-72,-96}){
+    for(int db=0;db>=-96;db-=12){
+        if(!tall&&db!=-12&&db%24)continue;
         std::snprintf(str,sizeof str,"%d",db);
         label(str,right+20,sy(db),muted,10);
     }
@@ -180,10 +183,10 @@ void graph() {
         line(q,top,q,bottom,tick?0x263646:0x1b2735);
         if(!tick)continue;
         if(f>=1000)std::snprintf(str,sizeof str,"%dk",f/1000);else std::snprintf(str,sizeof str,"%d",f);
-        label(str,q-(f==20000?6:0),347,muted,11);
+        label(str,q-(f==20000?6:0),bottom+13,muted,11);
     }
-    label("dB",39,347,muted,10);label("dBFS",899,347,muted,10);
-    levelBar(923,P_IN_METER,"In",inColor);levelBar(944,P_OUT_METER,"Out",outColor);
+    label("dB",39,bottom+13,muted,10);label("dBFS",right+23,bottom+13,muted,10);
+    levelBar(right+47,P_IN_METER,"In",inColor);levelBar(right+68,P_OUT_METER,"Out",outColor);
     cairo_save(cr);cairo_rectangle(cr,left,top,right-left,bottom-top);cairo_clip(cr);
     plotSpectrum(mode);
     curves();
@@ -288,7 +291,7 @@ void strip(int p,double x,double y,double w,int c) {
             }
             flushLine(col,1.8);
         } else label(texts[i],x+dw/2,y+14,chosen?dark:channels?routes[i]:muted,11,true);
-        zone(x,y-(p==P_SPECTRUM?5:0),dw,28,p,i);x+=dw;
+        zone(x,y,dw,28,p,i);x+=dw;
     }
 }
 void lower() {
@@ -374,15 +377,10 @@ void lower() {
         }
     }
 }
-void paint(cairo_t* context) {
-    cr=context;dirty=false;nzones=0;lastFrame=ms();
-    cairo_save(cr);color(0x1b2532);cairo_paint(cr);
-    cairo_translate(cr,ox,oy);cairo_scale(cr,scale,scale);
-    cairo_set_line_join(cr,CAIRO_LINE_JOIN_ROUND);cairo_set_line_cap(cr,CAIRO_LINE_CAP_ROUND);
-    cairo_save(cr);cairo_translate(cr,0,-5);
+void header() {
     mark(); label("Luode",68,29,ink,23,true,0);label("EQ",152,29,muted,22,false,0);
     box(204,16,115,27,0x121c28,5,0x354356);label("Presets    ▾",261,29,ink,12,true);
-    zone(204,11,115,27,0,menu);
+    zone(204,16,115,27,0,menu);
     bool split=false;
     for(int k=0;k<nodes;k++)if(v[offsets[k]]&&v[target(k)])split=true;
     if(split) {
@@ -394,27 +392,47 @@ void paint(cairo_t* context) {
     label("PEAK",791,29,muted,11,true);
     char str[72];std::snprintf(str,sizeof str,"%+.1f dB",v[P_PEAK]);
     label(v[P_PEAK]<=-100?"−∞ dB":str,899,29,v[P_PEAK]>0?0xff816e:mint,12,true,1);
-    zone(769,6,136,35,0,peak);
+    zone(769,11,136,35,0,peak);
     int status=v[P_ENABLED]?mint:0xef9368;
     box(923,12,35,35,0x0d1520,17);
     cairo_arc(cr,940.5,30,9,-.15*TAU,.65*TAU);flushLine(status,2.1);
-    line(940.5,18,940.5,28,status,2.1);zone(920,5,40,40,P_ENABLED,toggle);
-    cairo_restore(cr);
-    graph();lower();
+    line(940.5,18,940.5,28,status,2.1);zone(920,10,40,40,P_ENABLED,toggle);
+}
+void footer() {
+    lower();
     if(overShape>=0&&!cut(band)&&drag<0) {
         box(86,397,136,25,0x0b121d,6,0x45596b);
         label(controls[param[offsets[band]+1]].items[overShape],154,409,ink,11,true);
     }
-    label(v[P_ENABLED]?"Drag a node to tune    ·    Scroll for width    ·    Double-click to bypass or add a band    ·    Shift for fine adjustment":"BYPASSED    ·    Press the power button to enable the EQ",24,586,v[P_ENABLED]?muted:status,11,false,0);
+    label(v[P_ENABLED]?"Drag a node to tune    ·    Scroll for width    ·    Double-click to bypass or add a band    ·    Shift for fine adjustment":"BYPASSED    ·    Press the power button to enable the EQ",24,586,v[P_ENABLED]?muted:0xef9368,11,false,0);
+    char str[72];
     std::snprintf(str,sizeof str,"%d / %d BANDS    /    %g kHz",count,int(BAND_COUNT),rate/1000.);
     label(str,956,586,muted,11,true,1);
-    if(opened) {
-        box(204,49,221,136,0x243445,7,0x607a93);
-        for(int i=0;i<4;++i) {
-            label(presets[i].name,220,67+33*i,ink,12,true,0);
-            zone(204,50+33*i,221,33,i,program);
-            if(i<3)line(213,83+33*i,415,83+33*i,0x354a5e);
-        }
+}
+void presetMenu() {
+    box(204,49,221,136,0x243445,7,0x607a93);
+    for(int i=0;i<4;++i) {
+        label(presets[i].name,220,67+33*i,ink,12,true,0);
+        zone(204,50+33*i,221,33,i,program);
+        if(i<3)line(213,83+33*i,415,83+33*i,0x354a5e);
     }
+}
+void drawBar(double offsetY,void (Panel::*draw)()) {
+    // Apply the same translation to the artwork and its pointer targets.
+    const int start=nzones;
+    cairo_save(cr);cairo_translate(cr,barX,offsetY);
+    (this->*draw)();
+    cairo_restore(cr);
+    for(int i=start;i<nzones;++i){zones[i].x+=barX;zones[i].y+=offsetY;}
+}
+void paint(cairo_t* context) {
+    cr=context;dirty=false;nzones=0;lastFrame=ms();
+    cairo_save(cr);color(0x1b2532);cairo_paint(cr);
+    cairo_scale(cr,scale,scale);
+    cairo_set_line_join(cr,CAIRO_LINE_JOIN_ROUND);cairo_set_line_cap(cr,CAIRO_LINE_CAP_ROUND);
+    drawBar(-5,&Panel::header);
+    graph();
+    drawBar(lowerY,&Panel::footer);
+    if(opened)drawBar(0,&Panel::presetMenu);
     cairo_restore(cr);cr=nullptr;
 }

@@ -14,7 +14,7 @@ class NativeUI final : public UI, private luode::Panel {
     }
     void sampleRateChanged(double r) override { rate=r;dirty=true; }
     void onCairoDisplay(const DGL_NAMESPACE::CairoGraphicsContext& ctx) override {
-        layout(getWidth(),getHeight());
+        layout(getWidth(),getHeight(),getScaleFactor());
         paint(ctx.handle);
     }
     void uiIdle() override {
@@ -49,7 +49,7 @@ public:
     NativeUI() {
         rate=getSampleRate();
         meterSource=getPluginInstancePointer();
-        setGeometryConstraints(luode::width,luode::height,true);
+        setGeometryConstraints(luode::width,luode::height,false);
     }
     ~NativeUI() override { release(); }
 };

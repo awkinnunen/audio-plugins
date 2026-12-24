@@ -77,16 +77,28 @@ function(event,funcs) {
     /*RESPONSE*/
     // Both traces and the node editor share the same three decades.
     // The high-pass dial still reaches below the left edge.
-    const left=42,right=814,zero=144,scale=6.5;
+    const left=42;
+    let plotW,plotH,right,bottom,zero,scale,points;
     const minHz=centers[0],maxHz=centers[centers.length-1],span=Math.log(maxHz/minHz);
     const X=f=>left+(right-left)*Math.log(clamp(f,minHz,maxHz)/minHz)/span;
     const F=x=>minHz*Math.exp(span*clamp((x-left)/(right-left),0,1));
     const meterKey=(prefix,i)=>prefix+(i===0?'_20hz':i-1);
     const Y=g=>zero-g*scale;
-    const points=Array.from({length:right-left+1},(_,i)=>{
-        let w=tau*F(i+left)/fs;
-        return [Math.cos(w),Math.sin(w)];
-    });
+    function sizeGraph(w,h,ratio){
+        plotW=w;plotH=h;right=w-82;bottom=h-29;
+        zero=(h-16)/2;scale=(h-44)/40;
+        // More room for the curve never changes the FFT request or its resolution.
+        const steps=Math.min(1200,right-left);
+        if(!points||points.length!==steps+1)points=Array.from({length:steps+1},(_,i)=>{
+            const a=tau*minHz*Math.exp(span*i/steps)/fs;
+            return [Math.cos(a),Math.sin(a)];
+        });
+        const cw=Math.round(w*ratio),ch=Math.round(h*ratio);
+        if(canvas.width!==cw)canvas.width=cw;
+        if(canvas.height!==ch)canvas.height=ch;
+        hover=-1;showTip=false;schedule();
+    }
+    sizeGraph(896,304,2);
     /*SCOPE*/
     let detail=null;
     const raw=(prefix,i)=>detail?detail[(prefix==='post'?frequencies.length:0)+i]:v[meterKey(prefix,i)]??-100;
@@ -118,10 +130,10 @@ function(event,funcs) {
                 span.append(document.createTextNode(text));
             }
         }
-        ctx.setTransform(2,0,0,2,0,0);
-        const gradient=ctx.createLinearGradient(0,0,0,304);
+        ctx.setTransform(canvas.width/plotW,0,0,canvas.height/plotH,0,0);
+        const gradient=ctx.createLinearGradient(0,0,0,plotH);
         gradient.addColorStop(0,'#141c27');gradient.addColorStop(1,'#0b111a');
-        ctx.fillStyle=gradient;ctx.fillRect(0,0,896,304);
+        ctx.fillStyle=gradient;ctx.fillRect(0,0,plotW,plotH);
         function line(x1,y1,x2,y2,stroke,w=1){
             ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
             ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke();
@@ -133,28 +145,29 @@ function(event,funcs) {
             const f=base*j;
             if(f<minHz||f>maxHz)continue;
             const x=X(f),major=labels.includes(f);
-            line(x,11,x,275,major?'#2a3544':'#1c2633');
-            if(major){ctx.fillStyle='#a5b6c8';ctx.fillText(f>=1000?(f/1000)+'k':f,x-(f===maxHz?8:0),289);}
+            line(x,11,x,bottom,major?'#2a3544':'#1c2633');
+            if(major){ctx.fillStyle='#a5b6c8';ctx.fillText(f>=1000?(f/1000)+'k':f,x-(f===maxHz?8:0),bottom+14);}
         }
         ctx.textAlign='right';
-        for(let g=-18;g<=18;g+=6){
-            line(left,Y(g),right,Y(g),g?'#293240':'#637083');
+        const tall=plotH-44>=500;
+        for(let g=-18;g<=18;g+=tall?3:6){
+            line(left,Y(g),right,Y(g),g%6?'#1c2633':g?'#293240':'#637083');
             ctx.fillStyle=g?'#97a9bf':'#dae2ec';
             ctx.fillText((g>0?'+':'')+g,32,Y(g));
         }
-        ctx.fillStyle='#9eadc1';ctx.fillText('dB',24,289);
-        const sy=x=>15-258/96*clamp(x,-96,0);
-        meters(sy);
-        ctx.save();ctx.beginPath();ctx.rect(left,9,right-left,266);ctx.clip();
+        ctx.fillStyle='#9eadc1';ctx.fillText('dB',24,bottom+14);
+        const sy=x=>15-(bottom-17)/96*clamp(x,-96,0);
+        meters(sy,tall);
+        ctx.save();ctx.beginPath();ctx.rect(left,9,right-left,bottom-9);ctx.clip();
         const active=v[':bypass']?0:v.spectrum,dual=active===3,hasIn=!!(active&1),hasOut=!!(active&2);
         if(active)advance(performance.now());
         const inLevel=i=>liveIn[i],outLevel=i=>liveOut[i],xs=frequencies.map(X);
         function spectrum(level,color,dashed,halo,alpha){
-            const fill=ctx.createLinearGradient(0,20,0,275);
+            const fill=ctx.createLinearGradient(0,20,0,bottom);
             fill.addColorStop(0,color+alpha);fill.addColorStop(1,color+'08');
             const a=pathFor(xs,frequencies.map((_,i)=>sy(level(i))));
             const under=new Path2D(a);
-            under.lineTo(right,275);under.lineTo(left,275);under.closePath();
+            under.lineTo(right,bottom);under.lineTo(left,bottom);under.closePath();
             ctx.fillStyle=fill;ctx.fill(under);
             ctx.setLineDash(dashed?[5,3]:[]);
             ctx.lineWidth=halo+1.5;ctx.strokeStyle='#0c131d80';ctx.stroke(a);
@@ -171,7 +184,7 @@ function(event,funcs) {
         const sums=[new Float64Array(points.length),new Float64Array(points.length)];
         function trace(data,color,width,fill,dashed){
             ctx.beginPath();ctx.setLineDash(dashed?[7,4]:[]);
-            for(let i=0;i<data.length;i++)ctx.lineTo(i+left,Y(data[i]));
+            for(let i=0;i<data.length;i++)ctx.lineTo(left+(right-left)*i/(data.length-1),Y(data[i]));
             ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();ctx.setLineDash([]);
             if(fill){ctx.lineTo(right,zero);ctx.lineTo(left,zero);ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
         }
@@ -201,7 +214,7 @@ function(event,funcs) {
             const selectedBin=hover>=0&&!showTip&&hover<frequencies.length;
             if(selectedBin) {
                 const x=X(frequencies[hover]);
-                line(x,11,x,275,'#d7e5ff55');
+                line(x,11,x,bottom,'#d7e5ff55');
                 for(const [active,level,color] of [[hasOut,outLevel,outputColor],[hasIn,inLevel,inputColor]]){
                     if(!active)continue;
                     ctx.beginPath();ctx.arc(x,sy(level(hover)),3,0,tau);
@@ -524,7 +537,7 @@ function(event,funcs) {
     }
     const xy=e=>{
         const r=plot.getBoundingClientRect();
-        return [(e.clientX-r.left)*896/r.width,(e.clientY-r.top)*304/r.height];
+        return [(e.clientX-r.left)*plotW/r.width,(e.clientY-r.top)*plotH/r.height];
     };
     keys.forEach((k,i)=>{
         const tab=button(cut(k)?$('.ld-strip'):rail,'ld-band','',()=>choose(i));
@@ -581,10 +594,61 @@ function(event,funcs) {
     plot.ondblclick=e=>{
         if(e.target!==canvas)return;
         const [x,y]=xy(e);
-        if(x>=left&&x<=right&&y>=9&&y<=275)newBand(F(x),(zero-y)/scale);
+        if(x>=left&&x<=right&&y>=9&&y<=bottom)newBand(F(x),(zero-y)/scale);
     };
     listen($('.ld-enable'),()=>toggle(keys[selected]));
     listen($('.ld-peak'),()=>{send('reset_peak',1);v.reset_peak=0;maxOut.fill(-100);schedule();});
+    // A native modal escapes the board's transform and clipping. The pedal,
+    // sockets and host bindings stay in place, with just one canvas and timer.
+    const expand=$('.ld-expand'),view=document.createElement('dialog');
+    if(typeof view.showModal==='function'&&typeof ResizeObserver==='function'){
+        view.className='ld-view';
+        view.setAttribute('aria-label','Luode EQ');
+        root.after(view);
+        expand.hidden=false;
+        function fit(){
+            if(!view.open)return;
+            const w=view.clientWidth,h=view.clientHeight;
+            if(!w||!h)return;
+            const s=Math.min(1.10,w/956,h/568);
+            root.style.width=w/s+'px';root.style.height=h/s+'px';
+            root.style.transform='scale('+s+')';
+            const pw=plot.clientWidth,ph=plot.clientHeight;
+            // Bound the backing buffer on high-resolution screens.
+            const ratio=Math.min(2,Math.sqrt(8000000/(pw*ph)),8192/pw,8192/ph);
+            sizeGraph(pw,ph,ratio);
+        }
+        const resize=new ResizeObserver(fit);
+        function label(open){
+            expand.setAttribute('aria-expanded',String(open));
+            expand.title=open?'Return to pedalboard (Esc)':'Expand editor';
+            expand.setAttribute('aria-label',expand.title);
+        }
+        function restore(){
+            if(root.parentNode!==view)return;
+            resize.disconnect();
+            const first=+slider.value;
+            if(view.open)view.close();
+            view.before(root);
+            root.style.width=root.style.height=root.style.transform='';
+            sizeGraph(896,304,2);showIndex(first);label(false);
+            expand.focus({preventScroll:true});
+        }
+        listen(expand,()=>{
+            if(view.open){restore();return;}
+            const first=+slider.value;
+            view.append(root);
+            try{view.showModal();}catch(e){restore();return;}
+            label(true);fit();showIndex(first);resize.observe(view);
+            expand.focus({preventScroll:true});
+        });
+        view.oncancel=e=>{e.preventDefault();restore();};
+        view.onclose=()=>{if(!view.open)restore();};
+        // Keep board shortcuts and dragging inactive during modal edits.
+        for(const name of ['keydown','keyup','pointerdown','mousedown','touchstart','click','dblclick'])
+            view.addEventListener(name,e=>e.stopPropagation());
+        view.addEventListener('wheel',e=>{e.stopPropagation();e.preventDefault();},{passive:false});
+    }
     state.spectrumFrame=frame=>{
         // Read-only patch:Set, 2 header values followed by two complete traces.
         // Never mix an old source or malformed payload into a newer selection.

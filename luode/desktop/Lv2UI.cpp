@@ -21,6 +21,7 @@ struct Editor final : Panel {
     LV2UI_Write_Function send=nullptr;
     LV2UI_Controller host=nullptr;
     const LV2UI_Touch* touch=nullptr;
+    double displayScale=1;
     Query query{};
     uint32_t eventId=0,setId=0,valueId=0,vectorId=0,floatId=0;
     void writeControl(unsigned p,float value) override { send(host,p,sizeof value,0,&value); }
@@ -40,8 +41,14 @@ struct Editor final : Panel {
         eventId=id(LV2_ATOM__eventTransfer);
         struct Option {uint32_t context,subject,key,size,type;const void* value;};
         const auto sr=id("http://lv2plug.in/ns/ext/parameters#sampleRate");
+        const auto scaleKey=id(LV2_UI__scaleFactor);
         for(auto* o=static_cast<const Option*>(options);o&&o->key;++o) {
-            if(o->key!=sr||!o->value)continue;
+            if(!o->value)continue;
+            if(o->key==scaleKey&&o->size==sizeof(float)&&o->type==floatId) {
+                float value;std::memcpy(&value,o->value,sizeof value);
+                if(std::isfinite(value)&&value>=1)displayScale=value;
+            }
+            if(o->key!=sr)continue;
             if(o->size==sizeof(float)&&o->type==id(LV2_ATOM__Float)) {
                 float value;std::memcpy(&value,o->value,sizeof value);
                 if(value>=44100&&value<=96000)rate=value;
@@ -74,7 +81,7 @@ struct Editor final : Panel {
     int w=width,h=height;
     void resize(int a,int b) {
         if(a<=0||b<=0||(w==a&&h==b))return;
-        w=a;h=b;layout(a,b);
+        w=a;h=b;layout(a,b,displayScale);
         cairo_xlib_surface_set_size(surface,w,h);
     }
     void idle() {

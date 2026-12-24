@@ -15,7 +15,7 @@
 }
 .luode{{{cns}}} .ld-face button:focus-visible, .luode{{{cns}}} .ld-dial:focus-visible {outline:1px solid #fff;outline-offset:1px}
 .luode{{{cns}}} .ld-top, .luode{{{cns}}} .ld-bar, .luode{{{cns}}} .ld-legend, .luode{{{cns}}} .ld-change, .luode{{{cns}}} .ld-bottom {display:flex;align-items:center}
-.luode{{{cns}}} .ld-top {height:45px;gap:12px}
+.luode{{{cns}}} .ld-top {height:45px;gap:10px;white-space:nowrap}
 .luode{{{cns}}} .ld-mark {display:block;pointer-events:none}
 .luode{{{cns}}} .ld-name {font-size:23px;font-weight:700;letter-spacing:-1.1px;line-height:1}
 .luode{{{cns}}} .ld-name em {font-weight:400;font-style:normal;color:#a9bbcb;letter-spacing:-1px}
@@ -36,6 +36,21 @@
 .luode{{{cns}}} .ld-top .ld-switch button[aria-pressed=true] {background:#c9d6e5}
 .luode{{{cns}}} .ld-face .ld-peak {gap:7px;min-width:110px;padding:5px 0;justify-content:space-between}
 .luode{{{cns}}} .ld-peak strong {color:#94efcc;font-size:11px}
+.luode{{{cns}}} .ld-face .ld-expand {
+    flex:none;width:31px;height:31px;border-radius:6px;border:1px solid #414f60;
+    color:#c8d8e9;background:#141d29;
+}
+.luode{{{cns}}} .ld-expand svg {width:21px;height:21px;pointer-events:none}
+.luode{{{cns}}} .ld-expand:hover, .luode{{{cns}}} .ld-expand[aria-expanded=true] {border-color:#57b9ab;color:var(--tone);background:#193433}
+.luode{{{cns}}} .ld-expand[aria-expanded=false] path:last-child, .luode{{{cns}}} .ld-expand[aria-expanded=true] path:first-child {display:none}
+.luode{{{cns}}} dialog.ld-view {
+    position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;
+    background:#181e26;margin:0;padding:0;border:0;overflow:hidden;overscroll-behavior:contain;
+}
+.luode{{{cns}}} .ld-view::backdrop {background:#181e26}
+.luode{{{cns}}} .ld-view .ld-face {inset:0 auto auto 0;transform-origin:top left;cursor:default;border-radius:0;box-shadow:none}
+.luode{{{cns}}} .ld-view .ld-face > div {width:896px;margin-inline:auto}
+.luode{{{cns}}} .ld-view .ld-face > .ld-plot {width:100%;height:calc(100% - 264px)}
 .luode{{{cns}}} .ld-face .ld-power {
     background:#10151d;border:1px solid #414a55;border-radius:50%;height:32px;width:32px;
     box-shadow:0 2px 2px #0f141b,inset 0 1px 3px #0008;
@@ -47,7 +62,7 @@
     width:896px;height:304px;background:#0d121b;position:relative;overflow:hidden;border-radius:8px;
     box-shadow:0 0 0 1px #06090f,0 1px 0 1px #5360736b;cursor:crosshair;touch-action:none;
 }
-.luode{{{cns}}} .ld-plot canvas {display:block;width:896px;height:304px}
+.luode{{{cns}}} .ld-plot canvas {display:block;width:100%;height:100%}
 .luode{{{cns}}} .ld-face .ld-node {
     width:21px;height:21px;transform:translate(-50%,-50%);border-radius:50%;position:absolute;
     box-shadow:0 0 0 1px #0009,0 1px 6px #000b;border:2px solid var(--ink);background:#192331;

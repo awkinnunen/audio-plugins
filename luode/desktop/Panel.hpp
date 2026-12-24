@@ -15,7 +15,7 @@ using Clock = std::chrono::steady_clock;
 inline double ms() {
     return std::chrono::duration<double,std::milli>(Clock::now().time_since_epoch()).count();
 }
-constexpr int width=980, height=602, left=62, right=876, top=58, bottom=334;
+constexpr int width=980, height=602, left=62, top=58, baseRight=876, baseBottom=334;
 constexpr int colors[]={0xacc6df,0xffa345,0xffd85a,0x82e99f,0x44e0d9,0x77aeff,0xd7a0ff,0xff9585,0x55e6bd,0xfac471,0x8ad2ff,0xe89ce7,0xbdd876,0xf590b4};
 constexpr int ink=0xeaf0f6, muted=0x9cadc1, mint=0x62e9c3, dark=0x0f1721;
 constexpr int last=BAND_COUNT+1, nodes=last+1, visible=5;
@@ -28,10 +28,6 @@ inline int freq(int b) {return offsets[b]+(cut(b)?1:2);}
 inline int target(int b) {return offsets[b]+(cut(b)?3:5);}
 inline int wide(int b) {return offsets[b]+(cut(b)?2:4);}
 inline int mode(int b) {return ports(b).mode;}
-inline double hz(double x) {return 20*std::pow(1000.,limit((x-left)/(right-left),0,1));}
-inline double xf(double f) {return left+(right-left)*std::log10(std::max(20.,f)/20)/3;}
-inline double gy(double db) {return (top+bottom)*.5-db*(bottom-top)/40;}
-inline double dbAt(double y) {return limit(((top+bottom)*.5-y)*40/(bottom-top),-18,18);}
 inline int spectrumPort(int k,bool post) {
     return k ? (post?P_POST0:P_FFT0)+k-1 : (post?P_POST_20HZ:P_FFT_20HZ);
 }
@@ -46,7 +42,8 @@ struct Panel {
     bool sliding=false;
     double thumbOffset=0;
     float v[N_PORTS]={};
-    double rate=48000,scale=1,ox=0,oy=0;
+    double rate=48000,scale=1,barX=0,lowerY=0;
+    double right=baseRight,bottom=baseBottom;
     int band=3,drag=-1,second=-1,previous=-1,nzones=0;
     double startX=0,startY=0,lastX=-1,lastY=-1,clickTime=-1e6,startValue=0,startGain=0;
     double hover=-1,lastFrame=-1e6,nextRequest=0;
@@ -69,11 +66,21 @@ struct Panel {
     virtual ~Panel()=default;
     virtual void writeControl(unsigned p,float value)=0;
     virtual void gesture(unsigned p,bool begin)=0;
-    double x(double a) const {return (a-ox)/scale;}
-    double y(double b) const {return (b-oy)/scale;}
-    void layout(int w,int h) {
-        scale=std::max(.01,std::min(w/double(width),h/double(height)));
-        ox=(w-width*scale)*.5; oy=(h-height*scale)*.5; dirty=true;
+    double x(double a) const {return a/scale;}
+    double y(double b) const {return b/scale;}
+    double hz(double x) const {return 20*std::pow(1000.,limit((x-left)/(right-left),0,1));}
+    double xf(double f) const {return left+(right-left)*std::log10(std::max(20.,f)/20)/3;}
+    double gy(double db) const {return (top+bottom)*.5-db*(bottom-top)/40;}
+    double dbAt(double y) const {return limit(((top+bottom)*.5-y)*40/(bottom-top),-18,18);}
+    void layout(int w,int h,double displayScale=1) {
+        // Keep text and controls uniform. Only the plot stretches independently on each axis.
+        const double cap=1.10*std::max(1.,displayScale);
+        const double s=std::max(.01,std::min({w/double(width),h/double(height),cap}));
+        const double extraW=std::max(0.,w/s-width), extraH=std::max(0.,h/s-height);
+        if(scale==s&&barX==extraW*.5&&lowerY==extraH)return;
+        scale=s;barX=extraW*.5;lowerY=extraH;
+        right=baseRight+extraW;bottom=baseBottom+extraH;
+        hover=-1;overShape=-1;clickTime=-1e6;nzones=0;dirty=true;
     }
     bool shown(int b) const {return cut(b)||v[offsets[b]]||v[ports(b).position]>0;}
     int index(int b) const {
@@ -136,7 +143,7 @@ struct Panel {
         single(t.position,count+1);single(t.base,1);choose(n);
     }
     void moveThumb(double a) {
-        scrollTo(int(std::round((a-railX-thumbOffset)*count/railW)));
+        scrollTo(int(std::round((a-barX-railX-thumbOffset)*count/railW)));
     }
     void receive(unsigned p,float value) {
         if(p>=N_PORTS||!std::isfinite(value))return;
@@ -216,7 +223,7 @@ struct Panel {
             if(z.option==less){removeBand();return;}
             if(z.option==scroll && count>visible){
                 const double w=double(railW)/count;
-                thumbOffset=a-railX-first*w;
+                thumbOffset=a-z.x-first*w;
                 if(thumbOffset<0||thumbOffset>w*visible)thumbOffset=w*visible*.5;
                 sliding=true;moveThumb(a);return;
             }
@@ -261,7 +268,7 @@ struct Panel {
     }
     void wheel(double a,double b,double delta,bool fine) {
         if(opened||drag>=0||sliding)return;
-        if(a>=railX&&a<=railX+railW&&b>=360&&b<=421){
+        if(a-barX>=railX&&a-barX<=railX+railW&&b-lowerY>=360&&b-lowerY<=421){
             if(delta)scrollTo(first+(delta>0?-1:1));
             return;
         }

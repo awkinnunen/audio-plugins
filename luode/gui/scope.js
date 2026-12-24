@@ -68,13 +68,14 @@
         }
         return path;
     }
-    function meters(sy){
+    function meters(sy,tall){
         ctx.textAlign='center';ctx.textBaseline='middle';
         ctx.font='10px "DejaVu Sans",sans-serif';
         ctx.fillStyle='#9eadc1';
-        for(const db of [0,-12,-24,-48,-72,-96])ctx.fillText(String(db),right+20,sy(db));
-        ctx.fillText('dBFS',right+22,289);
-        for(const [x,k,label,c] of [[861,'in_meter','In',inputColor],[882,'out_meter','Out',outputColor]]){
+        for(let db=0;db>=-96;db-=12)
+            if(tall||db===-12||db%24===0)ctx.fillText(String(db),right+20,sy(db));
+        ctx.fillText('dBFS',right+22,bottom+14);
+        for(const [x,k,label,c] of [[right+47,'in_meter','In',inputColor],[right+68,'out_meter','Out',outputColor]]){
             const db=v[':bypass']?-100:v[k]??-100, y=sy(db);
             ctx.fillStyle='#253142';ctx.fillRect(x-4,sy(0),8,sy(-96)-sy(0));
             ctx.fillStyle=c;ctx.fillRect(x-4,y,8,sy(-96)-y);
@@ -84,6 +85,6 @@
             }
             ctx.fillStyle=db>0?'#ff5255':'#374456';ctx.fillRect(x-4,8,8,3);
             ctx.fillStyle=c;ctx.font='bold 10px "DejaVu Sans",sans-serif';
-            ctx.fillText(label,x,289);
+            ctx.fillText(label,x,bottom+14);
         }
     }

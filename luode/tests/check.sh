@@ -15,7 +15,7 @@ checker=${BUNDLE_CHECKER:-$HOME/.codex/skills/mod-dwarf/scripts/check_bundle.py}
 bin=LuodeEQ.lv2/luode.so
 ./build.sh
 python3 -B tests/install.py
-archive=dist/Luode-EQ-0.9.0-Dwarf.tar.gz
+archive=dist/Luode-EQ-0.9.1-Dwarf.tar.gz
 python3 -B "$checker" --sdk --json "$archive" >build/bundle.json
 mkdir -p build/unpacked
 rm -rf build/unpacked/LuodeEQ.lv2

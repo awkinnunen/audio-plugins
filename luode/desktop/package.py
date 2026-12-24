@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory(dir=build) as temp:
             assert so.read_bytes()[18:20]==b'\x3e\x00'
         for path in ('CREDITS.md','COPYING','desktop/INSTALL.md','desktop/NOTICES.txt'):
             shutil.copyfile(root/path,directory/Path(path).name)
-        filename = dist/f'Luode-EQ-0.9.0-Linux-x86_64-{fmt}.zip'
+        filename = dist/f'Luode-EQ-0.9.1-Linux-x86_64-{fmt}.zip'
         with zipfile.ZipFile(filename,'w') as archive:
             for path in sorted(directory.rglob('*')):
                 if not path.is_file(): continue

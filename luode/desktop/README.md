@@ -19,11 +19,13 @@ Run `ZIG=/path/to/zig CC_ARM=/path/to/aarch64-linux-gcc ./tools/build-mod-varian
 
 ## Verification
 
-The 0.9.0 [analyser test](detail-test.c) checks overlapping FFT windows at 44.1, 48 and 96 kHz, small Atom buffers, silent input, display wake-up and identical audio with analysis switched on and off. At 48 kHz the analyser publishes 241 points per trace every 1,024 samples. The LV2 editor can use the 31 legacy meter values when a host forwards those controls without the high-resolution frame. The VST3 editor reads completed frames from a triple buffer. Check older VST3 automation lanes that select shelf types using normalized values. Shape now has four positions.
+The 0.9.1 [panel test](panel-test.cpp) checks pointer coordinates in tall, wide, small and HiDPI layouts. In REAPER, resize both editors while playing, move a node across the expanded graph and restore the original size. The [MOD test](../tests/gui.cjs) checks two simultaneous instances, cable sockets, host zoom, drag, Escape and the expand button. [Browser checks](../tests/preview.cjs) cover the standalone editor and audio processing.
+
+The [analyser test](detail-test.c) checks overlapping FFT windows at 44.1, 48 and 96 kHz, small Atom buffers, silent input, display wake-up and identical audio with analysis switched on and off. At 48 kHz the analyser publishes 241 points per trace every 1,024 samples. The LV2 editor can use the 31 legacy meter values when a host forwards those controls without the high-resolution frame. The VST3 editor reads completed frames from a triple buffer. Check older VST3 automation lanes that select shelf types using normalized values. Shape now has four positions.
 
 The desktop check unpacks both ZIPs, resolves shared libraries, loads the LV2 binary, exercises automation, bypass, the analyser and its idle timeout, and draws the native editor at multiple sample rates. To repeat the plug-in checks in a DAW, load each format separately, enable In+Out, move a band and switch between Auto and Manual. Save the project, close it and reload it before comparing the settings and rendering.
 
-REAPER 7.86 opened both 0.9.0 editors in an isolated Linux environment. The test added bands up to twelve, changed band 12 Speed and gain, removed band 2 and reopened saved projects. Both formats recovered the settings and rendered identical 24-bit samples at 48 kHz. The [DSP test](../tests/bands.py) exercises all twelve automatic detectors and checks neutral slots and Mid/Side isolation.
+REAPER 7.86 opened both 0.9.1 editors in an isolated Linux environment. The test added bands up to twelve, changed band 12 Speed and gain, removed band 2 and reopened saved projects. Both formats recovered the settings and rendered identical 24-bit samples at 48 kHz. The [DSP test](../tests/bands.py) exercises all twelve automatic detectors and checks neutral slots and Mid/Side isolation.
 
 To run the timing tests, install NumPy and run these commands from the Luode source directory after building the Linux plug-ins.
 

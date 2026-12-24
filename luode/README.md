@@ -1,8 +1,16 @@
-# Luode EQ 0.9.0
+# Luode EQ 0.9.1
 
 A stereo dynamic equalizer for Linux and MOD devices. Start with five bands, then add up to twelve. Each band can work on Stereo, Mid or Side. Low cut and high cut stay at the ends of the strip.
 
-[Download 0.9.0](https://github.com/awkinnunen/audio-plugins/releases/tag/luode-eq-v0.9.0) · [Install on MOD](https://awkinnunen.github.io/audio-plugins/#luode) · [Try it in the browser](https://awkinnunen.github.io/audio-plugins/luode.html)
+[Download 0.9.1](https://github.com/awkinnunen/audio-plugins/releases/tag/luode-eq-v0.9.1) · [Install on MOD](https://awkinnunen.github.io/audio-plugins/#luode) · [Try it in the browser](https://awkinnunen.github.io/audio-plugins/luode.html)
+
+## Make room for the spectrum
+
+On MOD and in the browser demo, press **⛶** beside the power switch. The graph fills the browser window. Press the same button or **Esc** to return. Your settings, pedal position and cable connections stay in place. If the traces are hidden, select **In+Out**.
+
+![Luode EQ in the expanded MOD view](docs/mod-expanded.png)
+
+On Linux, resize the LV2 or VST3 window in either direction. The controls grow up to 110% at the host display scale, then stay centered while the graph keeps growing. In a [tall editor](docs/linux-tall.png) the gain grid has 3 dB steps.
 
 ## Dynamic Tilt
 
@@ -10,7 +18,7 @@ Choose the fourth filter icon. Drag the node horizontally to set the pivot frequ
 
 **Cut** tilts away from the stronger side of the spectrum. **Boost** tilts towards it. Both can swing in either direction. Start at 0 dB with Range at 5 dB, then play the **Tilt · Balance** preset in the browser demo to hear the balance change around 145 Hz. The preset is exclusive to the demo.
 
-![Luode EQ with dynamic Tilt in REAPER](docs/linux.png)
+![Wide Luode EQ window with dynamic Tilt in REAPER](docs/linux.png)
 
 ## Reading the graph
 
@@ -55,11 +63,13 @@ Turn down your monitors and connect both channels. The default response is flat.
 
 The graph runs from 20 Hz to 20 kHz. Low cut reaches 5 Hz. At 48 kHz the Linux and browser analysers produce 241 points per trace at 46.9 updates per second. MOD keeps 31 points per trace at 11.7 updates per second. The MOD browser handles rounding and peak decay. Closing the editor lets the FFT and level bars go to sleep after 2.5 seconds of processed audio on supported hosts. Dynamic bands keep working.
 
-## MOD Dwarf
+## MOD Dwarf, Duo and Duo X
+
+Use **Install on MOD** on the [Luode page](https://awkinnunen.github.io/audio-plugins/#luode) or choose the release archive for your device. The optional Dwarf Python installer is for first-time installation from Linux. It leaves an existing installation in place.
 
 Save your pedalboard and reduce the monitoring level before installing a bundle with the MOD SDK. Use the archive for your own device. The Dwarf build was tested on hardware. The Duo and Duo X builds have only been tested under emulation.
 
-LV2 16.0 keeps the URI `urn:plugarikehitys:luode-eq-stereo`, all 322 existing indices and the read-only spectrum property introduced for Starless 19. The two optional level outputs bring the total to 324 ports. All 204 host controls keep their indices. Tilt adds a fourth Shape value. Check any older VST3 automation that stored a shelf selection as a normalized value.
+Version 0.9.1 uses LV2 16.2. It retains the URI `urn:plugarikehitys:luode-eq-stereo`, all 324 ports and all 204 control indices. The Dwarf DSP binary is identical to 0.9.0. The [Dwarf measurements](docs/dwarf.md) were taken with 0.9.0. The new view changes drawing in the browser.
 
 Refresh the MOD editor after installing. Some MOD firmware versions flag the board as modified when the visible panel requests meters, even when the spectrum is off. These requests leave EQ settings unchanged.
 
