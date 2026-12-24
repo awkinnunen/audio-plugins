@@ -13,7 +13,7 @@ The builds below date from 22–23 December 2026. For Octo Xros, use the mono bu
 | Open in MOD Cloud Builder | LV2 | Source archive | Build recipe |
 | --- | --- | --- | --- |
 | [Double Tracker](https://builder.mod.audio/install/ccugiioz) | 2.0 | [0.2.1 meter update](https://github.com/awkinnunen/Double-Tracker/archive/9f89161e133227164f343c839628e574278d54f5.tar.gz) | [double-tracker.mk](double-tracker.mk) |
-| [Luode EQ](https://builder.mod.audio/install/7snvmop2) | 12.2 | [0.7.1](https://github.com/awkinnunen/audio-plugins/releases/download/luode-eq-v0.7.1/Luode-EQ-0.7.1-MOD-source.tar.gz) | [luode-eq.mk](luode-eq.mk) |
+| [Luode EQ](https://builder.mod.audio/install/3m1l72od) | 14.0 | [0.8.0](https://github.com/awkinnunen/audio-plugins/releases/download/luode-eq-v0.8.0/Luode-EQ-0.8.0-MOD-source.tar.gz) | [luode-eq.mk](luode-eq.mk) |
 | [Overglint](https://builder.mod.audio/install/cyjxyr_i) | 6.0 | [1.2.1 meter update](https://github.com/awkinnunen/Overglint/archive/693bbc18d63d9de5b54dcaa7994ec91ae7607cf5.tar.gz) | [overglint.mk](overglint.mk) |
 | [Deusva](https://builder.mod.audio/install/ntzrrdi2) | 2.4 | [v1.1.0-ui.1](https://github.com/awkinnunen/Deusva/archive/5f9cfafbf4aee329d0ed42243f3669539a8f9c57.tar.gz) | [deusva.mk](deusva.mk) |
 | [Octo Xros (mono)](https://builder.mod.audio/install/1yf08nyk) | 0.6 | [octo-v1.0.0-ui.2 with dependencies](https://github.com/awkinnunen/PunkXros_LSTM/releases/download/octo-v1.0.0-ui.2/OctoXros-source.tar.gz) | [octo-xros.mk](octo-xros.mk) |

@@ -16,7 +16,7 @@ const helm = mine+'Helm-Bass-Synth-Suite/releases/download/v1.0.0-mod.1/'
 const upstream = git+'danimourinho/bass-prism'
 const link = (url,text) => '<a href="'+url+'">'+text+' '+svg('external')+'</a>'
 const trackerFiles=mine+'Double-Tracker/releases/download/'+trackerTag+'/'
-const luodeTag = 'luode-eq-v0.7.1'
+const luodeTag = 'luode-eq-v0.8.0'
 const luodeFiles = native+'download/'+luodeTag+'/'
 const plugins = [
   {
@@ -33,13 +33,18 @@ const plugins = [
   {
     id:'luode', name:'Luode EQ', type:'Stereo dynamic EQ', repo:mine+'audio-plugins',
     project:mine+'audio-plugins/tree/main/luode',
-    art:[['luode.png','Linux · Auto'],['luode-manual.png','Linux · Manual'],['luode-mod.png','MOD Dwarf']],
-    text:'Tame a ringing note or bring out the attack of a bass line. Six bands follow the music in stereo, Mid or Side. Compare the input and output spectra while you adjust the curve.',
+    art:[['luode.png?v=080','Linux · Auto'],['luode-manual.png?v=080','Linux · Manual'],['luode-mod.png?v=080','MOD Dwarf']],
+    text:'Tame a ringing note or bring out the attack of a bass line. Start with five bands and add up to twelve. Use Stereo, Mid or Side on each band. Compare the input and output spectra while you adjust the curve.',
     credit:link('https://github.com/x42/fil4.lv2/tree/v0.8.13','Based on the x42 fil4 equalizer'),
+    cpu:{
+      readings:[['5 static bands','2.39%'],['5 Auto bands','6.81%'],['5 Auto + In/Out','12.12%']],
+      note:'Luode EQ 0.8.0. The first two readings have the spectrum off. With five Auto bands and the panel closed, CPU use fell to 7.06%. Both analysers sleep after 2.5 seconds while Auto keeps working. Twelve Auto bands used 14.22% with the spectrum off. Each value is the median of five runs.',
+      source:'luode-cpu.html'
+    },
     info:'Copy LuodeEQ.lv2 to ~/.lv2/ or LuodeEQ.vst3 to ~/.vst3/ and rescan your host. Linux x86-64 requires X11 or XWayland and Cairo. Use glibc 2.29 or newer for LV2 and 2.34 or newer for VST3. Supported project rates are 44.1–96 kHz.',
-    version:'0.7.1',dwarf:luodeFiles+'Luode-EQ-0.7.1-Dwarf.tar.gz', packages:luodeFiles, release:luodeTag,
-    source:luodeFiles+'Luode-EQ-0.7.1-Source.zip', formats:['dwarf','linux'],
-    desktopFiles:{LV2:'Luode-EQ-0.7.1-Linux-x86_64-LV2.zip',VST3:'Luode-EQ-0.7.1-Linux-x86_64-VST3.zip'}
+    version:'0.8.0',dwarf:luodeFiles+'Luode-EQ-0.8.0-Dwarf.tar.gz', packages:luodeFiles, release:luodeTag,
+    source:luodeFiles+'Luode-EQ-0.8.0-Source.zip', formats:['dwarf','linux'],
+    desktopFiles:{LV2:'Luode-EQ-0.8.0-Linux-x86_64-LV2.zip',VST3:'Luode-EQ-0.8.0-Linux-x86_64-VST3.zip'}
   },
   {
     id:'overglint', name:'Overglint', type:'Audio enhancer', repo:mine+'Overglint',
@@ -160,7 +165,7 @@ function card(p) {
   const stats=performanceDetails(p)
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v='+(p.id==='luode'?'12':'10')
+    const path=p.id+'.html?v='+(p.id==='luode'?'13':'10')
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         ${intro}${stats}
@@ -186,7 +191,7 @@ function card(p) {
       actions(p)+'</div></article>'
 }
 const modBuilds=[
-  {id:'luode',name:'Luode EQ',href:'https://builder.mod.audio/install/7snvmop2'},
+  {id:'luode',name:'Luode EQ',href:'https://builder.mod.audio/install/3m1l72od'},
   {id:'double-tracker',name:'Double Tracker',href:'https://builder.mod.audio/install/ccugiioz'},
   {id:'overglint',name:'Overglint',href:'https://builder.mod.audio/install/cyjxyr_i'},
   {id:'deusva',name:'Deusva',href:'https://builder.mod.audio/install/ntzrrdi2'},
@@ -278,6 +283,10 @@ function files(p) {
     const pack=p.pkg&&p.id!=='overglint'&&p.id!=='double-tracker'
     if(p.desktopTag)html+='<div class="sources">'+link(p.repo+'/releases/download/'+p.release+'/SHA256SUMS','MOD checksums')+link(builds+'SHA256SUMS','Desktop checksums')+'</div>'
     if(pack)html+='<p class="fine">Linux editors require glibc 2.38 and GLIBCXX_3.4.32 or newer. Windows uses the '+link('https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170','Visual C++ x64 runtime')+'. Mac builds are ad hoc signed and unnotarized.</p>'
+    if(p.id==='luode'){
+      html+='<div class="row"><div><strong>MOD Duo</strong><small>ARMv7 · tested in emulation</small></div>'+getfile(builds+'Luode-EQ-0.8.0-Duo.tar.gz','LV2')+'</div>'
+      html+='<div class="row"><div><strong>MOD Duo X</strong><small>ARM64 · tested in emulation</small></div>'+getfile(builds+'Luode-EQ-0.8.0-Duo-X.tar.gz','LV2')+'</div>'
+    }
     if(p.packages){
       html+='<div class="sources">'+link(p.repo+'/releases/tag/'+p.release,'Release '+p.version)+
         link(p.source,p.desktopSource?'LV2 source':'Complete source')+(p.desktopSource?link(p.desktopSource,'Desktop source'):'')+
