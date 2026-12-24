@@ -1,5 +1,5 @@
-# Luode EQ 0.9.0 for MOD Dwarf, Duo X and Duo
-LUODE_EQ_VERSION = 0.9.0
+# Luode EQ 0.9.1 for MOD Dwarf, Duo X and Duo
+LUODE_EQ_VERSION = 0.9.1
 LUODE_EQ_SITE = https://github.com/awkinnunen/audio-plugins/releases/download/luode-eq-v$(LUODE_EQ_VERSION)
 LUODE_EQ_SOURCE = Luode-EQ-$(LUODE_EQ_VERSION)-MOD-source.tar.gz
 LUODE_EQ_LICENSE = GPL-2.0+

@@ -48,7 +48,7 @@ code{font:inherit}
 }
 .luode_preview .ld-face button:focus-visible, .luode_preview .ld-dial:focus-visible {outline:1px solid #fff;outline-offset:1px}
 .luode_preview .ld-top, .luode_preview .ld-bar, .luode_preview .ld-legend, .luode_preview .ld-change, .luode_preview .ld-bottom {display:flex;align-items:center}
-.luode_preview .ld-top {height:45px;gap:12px}
+.luode_preview .ld-top {height:45px;gap:10px;white-space:nowrap}
 .luode_preview .ld-mark {display:block;pointer-events:none}
 .luode_preview .ld-name {font-size:23px;font-weight:700;letter-spacing:-1.1px;line-height:1}
 .luode_preview .ld-name em {font-weight:400;font-style:normal;color:#a9bbcb;letter-spacing:-1px}
@@ -69,6 +69,21 @@ code{font:inherit}
 .luode_preview .ld-top .ld-switch button[aria-pressed=true] {background:#c9d6e5}
 .luode_preview .ld-face .ld-peak {gap:7px;min-width:110px;padding:5px 0;justify-content:space-between}
 .luode_preview .ld-peak strong {color:#94efcc;font-size:11px}
+.luode_preview .ld-face .ld-expand {
+    flex:none;width:31px;height:31px;border-radius:6px;border:1px solid #414f60;
+    color:#c8d8e9;background:#141d29;
+}
+.luode_preview .ld-expand svg {width:21px;height:21px;pointer-events:none}
+.luode_preview .ld-expand:hover, .luode_preview .ld-expand[aria-expanded=true] {border-color:#57b9ab;color:var(--tone);background:#193433}
+.luode_preview .ld-expand[aria-expanded=false] path:last-child, .luode_preview .ld-expand[aria-expanded=true] path:first-child {display:none}
+.luode_preview dialog.ld-view {
+    position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;
+    background:#181e26;margin:0;padding:0;border:0;overflow:hidden;overscroll-behavior:contain;
+}
+.luode_preview .ld-view::backdrop {background:#181e26}
+.luode_preview .ld-view .ld-face {inset:0 auto auto 0;transform-origin:top left;cursor:default;border-radius:0;box-shadow:none}
+.luode_preview .ld-view .ld-face > div {width:896px;margin-inline:auto}
+.luode_preview .ld-view .ld-face > .ld-plot {width:100%;height:calc(100% - 264px)}
 .luode_preview .ld-face .ld-power {
     background:#10151d;border:1px solid #414a55;border-radius:50%;height:32px;width:32px;
     box-shadow:0 2px 2px #0f141b,inset 0 1px 3px #0008;
@@ -80,7 +95,7 @@ code{font:inherit}
     width:896px;height:304px;background:#0d121b;position:relative;overflow:hidden;border-radius:8px;
     box-shadow:0 0 0 1px #06090f,0 1px 0 1px #5360736b;cursor:crosshair;touch-action:none;
 }
-.luode_preview .ld-plot canvas {display:block;width:896px;height:304px}
+.luode_preview .ld-plot canvas {display:block;width:100%;height:100%}
 .luode_preview .ld-face .ld-node {
     width:21px;height:21px;transform:translate(-50%,-50%);border-radius:50%;position:absolute;
     box-shadow:0 0 0 1px #0009,0 1px 6px #000b;border:2px solid var(--ink);background:#192331;
@@ -219,6 +234,12 @@ code{font:inherit}
       <span class="ld-mini">Spectrum</span>
       <div class="ld-switch" data-field="spectrum"></div>
       <button type="button" class="ld-peak" title="Reset output peak hold"><span>PEAK</span><strong>−∞</strong></button>
+      <button type="button" class="ld-expand" hidden aria-label="Expand editor" title="Expand editor" aria-haspopup="dialog" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 4H4V9M15 4H20V9M4 15V20H9M20 15V20H15"/>
+          <path d="M4 9H9V4M15 4V9H20M4 15H9V20M15 20V15H20"/>
+        </svg>
+      </button>
       <button type="button" class="mod-footswitch ld-power" mod-role="bypass" aria-label="Toggle bypass">
         <span class="ld-led on" mod-role="bypass-light"></span>
       </button>
@@ -264,8 +285,8 @@ code{font:inherit}
   </div>
   </div></div>
 <div id="progress"><div id="bar"></div></div>
-<footer><span>+ adds a band. − removes the selection. Double-click the graph to place a band.</span>
-<span>Browser demo &nbsp; / &nbsp; 0.9.0</span></footer>
+<footer><span>⛶ expands the editor. Press Esc to return. Double-click the graph to add a band.</span>
+<span>Browser demo &nbsp; / &nbsp; 0.9.1</span></footer>
 <details><summary>Playing tips and licenses</summary>
 <p>Turn your monitoring level down before pressing Play. The built-in bass riff has a quiet delayed layer to give the Side channel some signal. You can also load an audio file. Processing stays in your browser.</p>
 <p>The demo opens with Five bands · Auto and both spectrum traces active. Band 3 cuts up to 12 dB at 540 Hz. Switch between Cut and Static to hear the difference. The plug-in starts flat with the analyser off. Drag a node to adjust frequency and gain. Hover over the graph to compare input and output levels. The Low cut knob reaches 5 Hz even though the graph starts at 20 Hz.</p>
@@ -273,7 +294,7 @@ code{font:inherit}
 <p>Try <b>Tilt · Balance</b>. Band 3 pivots at 145 Hz. Cut balances the low and high sides. Boost exaggerates their contrast. Drag the node horizontally to change the pivot, or vertically for a fixed tilt. The label shows the closest note and cents from it at A4 = 440 Hz.</p>
 <p>The thin line above Out holds each peak for 650 ms, then falls by 24 dB per second. The narrow In and Out bars show the louder sample peak of the two channels. Click Peak to clear held maxima.</p>
 <p>Keep the peak below 0 dBFS. Monitor adjusts the browser volume after the EQ. Only this browser demo has an output safety clipper.</p>
-<p><a style="color:#82e5d7" href="https://github.com/awkinnunen/audio-plugins/releases/download/luode-eq-v0.9.0/Luode-EQ-0.9.0-Source.zip">Complete source code</a></p>
+<p><a style="color:#82e5d7" href="https://github.com/awkinnunen/audio-plugins/releases/download/luode-eq-v0.9.1/Luode-EQ-0.9.1-Source.zip">Complete source code</a></p>
 <pre id="credits"></pre></details>
 </main>
 <script>
@@ -402,16 +423,28 @@ const editor=function(event,funcs) {
 
     // Both traces and the node editor share the same three decades.
     // The high-pass dial still reaches below the left edge.
-    const left=42,right=814,zero=144,scale=6.5;
+    const left=42;
+    let plotW,plotH,right,bottom,zero,scale,points;
     const minHz=centers[0],maxHz=centers[centers.length-1],span=Math.log(maxHz/minHz);
     const X=f=>left+(right-left)*Math.log(clamp(f,minHz,maxHz)/minHz)/span;
     const F=x=>minHz*Math.exp(span*clamp((x-left)/(right-left),0,1));
     const meterKey=(prefix,i)=>prefix+(i===0?'_20hz':i-1);
     const Y=g=>zero-g*scale;
-    const points=Array.from({length:right-left+1},(_,i)=>{
-        let w=tau*F(i+left)/fs;
-        return [Math.cos(w),Math.sin(w)];
-    });
+    function sizeGraph(w,h,ratio){
+        plotW=w;plotH=h;right=w-82;bottom=h-29;
+        zero=(h-16)/2;scale=(h-44)/40;
+        // More room for the curve never changes the FFT request or its resolution.
+        const steps=Math.min(1200,right-left);
+        if(!points||points.length!==steps+1)points=Array.from({length:steps+1},(_,i)=>{
+            const a=tau*minHz*Math.exp(span*i/steps)/fs;
+            return [Math.cos(a),Math.sin(a)];
+        });
+        const cw=Math.round(w*ratio),ch=Math.round(h*ratio);
+        if(canvas.width!==cw)canvas.width=cw;
+        if(canvas.height!==ch)canvas.height=ch;
+        hover=-1;showTip=false;schedule();
+    }
+    sizeGraph(896,304,2);
         // SPDX-License-Identifier: GPL-2.0-or-later
     // Time is in milliseconds. Hold the actual OUT maximum, independent
     // of the short release on the two live curves. Audio never passes here.
@@ -482,13 +515,14 @@ const editor=function(event,funcs) {
         }
         return path;
     }
-    function meters(sy){
+    function meters(sy,tall){
         ctx.textAlign='center';ctx.textBaseline='middle';
         ctx.font='10px "DejaVu Sans",sans-serif';
         ctx.fillStyle='#9eadc1';
-        for(const db of [0,-12,-24,-48,-72,-96])ctx.fillText(String(db),right+20,sy(db));
-        ctx.fillText('dBFS',right+22,289);
-        for(const [x,k,label,c] of [[861,'in_meter','In',inputColor],[882,'out_meter','Out',outputColor]]){
+        for(let db=0;db>=-96;db-=12)
+            if(tall||db===-12||db%24===0)ctx.fillText(String(db),right+20,sy(db));
+        ctx.fillText('dBFS',right+22,bottom+14);
+        for(const [x,k,label,c] of [[right+47,'in_meter','In',inputColor],[right+68,'out_meter','Out',outputColor]]){
             const db=v[':bypass']?-100:v[k]??-100, y=sy(db);
             ctx.fillStyle='#253142';ctx.fillRect(x-4,sy(0),8,sy(-96)-sy(0));
             ctx.fillStyle=c;ctx.fillRect(x-4,y,8,sy(-96)-y);
@@ -498,7 +532,7 @@ const editor=function(event,funcs) {
             }
             ctx.fillStyle=db>0?'#ff5255':'#374456';ctx.fillRect(x-4,8,8,3);
             ctx.fillStyle=c;ctx.font='bold 10px "DejaVu Sans",sans-serif';
-            ctx.fillText(label,x,289);
+            ctx.fillText(label,x,bottom+14);
         }
     }
 
@@ -532,10 +566,10 @@ const editor=function(event,funcs) {
                 span.append(document.createTextNode(text));
             }
         }
-        ctx.setTransform(2,0,0,2,0,0);
-        const gradient=ctx.createLinearGradient(0,0,0,304);
+        ctx.setTransform(canvas.width/plotW,0,0,canvas.height/plotH,0,0);
+        const gradient=ctx.createLinearGradient(0,0,0,plotH);
         gradient.addColorStop(0,'#141c27');gradient.addColorStop(1,'#0b111a');
-        ctx.fillStyle=gradient;ctx.fillRect(0,0,896,304);
+        ctx.fillStyle=gradient;ctx.fillRect(0,0,plotW,plotH);
         function line(x1,y1,x2,y2,stroke,w=1){
             ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
             ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke();
@@ -547,28 +581,29 @@ const editor=function(event,funcs) {
             const f=base*j;
             if(f<minHz||f>maxHz)continue;
             const x=X(f),major=labels.includes(f);
-            line(x,11,x,275,major?'#2a3544':'#1c2633');
-            if(major){ctx.fillStyle='#a5b6c8';ctx.fillText(f>=1000?(f/1000)+'k':f,x-(f===maxHz?8:0),289);}
+            line(x,11,x,bottom,major?'#2a3544':'#1c2633');
+            if(major){ctx.fillStyle='#a5b6c8';ctx.fillText(f>=1000?(f/1000)+'k':f,x-(f===maxHz?8:0),bottom+14);}
         }
         ctx.textAlign='right';
-        for(let g=-18;g<=18;g+=6){
-            line(left,Y(g),right,Y(g),g?'#293240':'#637083');
+        const tall=plotH-44>=500;
+        for(let g=-18;g<=18;g+=tall?3:6){
+            line(left,Y(g),right,Y(g),g%6?'#1c2633':g?'#293240':'#637083');
             ctx.fillStyle=g?'#97a9bf':'#dae2ec';
             ctx.fillText((g>0?'+':'')+g,32,Y(g));
         }
-        ctx.fillStyle='#9eadc1';ctx.fillText('dB',24,289);
-        const sy=x=>15-258/96*clamp(x,-96,0);
-        meters(sy);
-        ctx.save();ctx.beginPath();ctx.rect(left,9,right-left,266);ctx.clip();
+        ctx.fillStyle='#9eadc1';ctx.fillText('dB',24,bottom+14);
+        const sy=x=>15-(bottom-17)/96*clamp(x,-96,0);
+        meters(sy,tall);
+        ctx.save();ctx.beginPath();ctx.rect(left,9,right-left,bottom-9);ctx.clip();
         const active=v[':bypass']?0:v.spectrum,dual=active===3,hasIn=!!(active&1),hasOut=!!(active&2);
         if(active)advance(performance.now());
         const inLevel=i=>liveIn[i],outLevel=i=>liveOut[i],xs=frequencies.map(X);
         function spectrum(level,color,dashed,halo,alpha){
-            const fill=ctx.createLinearGradient(0,20,0,275);
+            const fill=ctx.createLinearGradient(0,20,0,bottom);
             fill.addColorStop(0,color+alpha);fill.addColorStop(1,color+'08');
             const a=pathFor(xs,frequencies.map((_,i)=>sy(level(i))));
             const under=new Path2D(a);
-            under.lineTo(right,275);under.lineTo(left,275);under.closePath();
+            under.lineTo(right,bottom);under.lineTo(left,bottom);under.closePath();
             ctx.fillStyle=fill;ctx.fill(under);
             ctx.setLineDash(dashed?[5,3]:[]);
             ctx.lineWidth=halo+1.5;ctx.strokeStyle='#0c131d80';ctx.stroke(a);
@@ -585,7 +620,7 @@ const editor=function(event,funcs) {
         const sums=[new Float64Array(points.length),new Float64Array(points.length)];
         function trace(data,color,width,fill,dashed){
             ctx.beginPath();ctx.setLineDash(dashed?[7,4]:[]);
-            for(let i=0;i<data.length;i++)ctx.lineTo(i+left,Y(data[i]));
+            for(let i=0;i<data.length;i++)ctx.lineTo(left+(right-left)*i/(data.length-1),Y(data[i]));
             ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();ctx.setLineDash([]);
             if(fill){ctx.lineTo(right,zero);ctx.lineTo(left,zero);ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
         }
@@ -615,7 +650,7 @@ const editor=function(event,funcs) {
             const selectedBin=hover>=0&&!showTip&&hover<frequencies.length;
             if(selectedBin) {
                 const x=X(frequencies[hover]);
-                line(x,11,x,275,'#d7e5ff55');
+                line(x,11,x,bottom,'#d7e5ff55');
                 for(const [active,level,color] of [[hasOut,outLevel,outputColor],[hasIn,inLevel,inputColor]]){
                     if(!active)continue;
                     ctx.beginPath();ctx.arc(x,sy(level(hover)),3,0,tau);
@@ -938,7 +973,7 @@ const editor=function(event,funcs) {
     }
     const xy=e=>{
         const r=plot.getBoundingClientRect();
-        return [(e.clientX-r.left)*896/r.width,(e.clientY-r.top)*304/r.height];
+        return [(e.clientX-r.left)*plotW/r.width,(e.clientY-r.top)*plotH/r.height];
     };
     keys.forEach((k,i)=>{
         const tab=button(cut(k)?$('.ld-strip'):rail,'ld-band','',()=>choose(i));
@@ -995,10 +1030,61 @@ const editor=function(event,funcs) {
     plot.ondblclick=e=>{
         if(e.target!==canvas)return;
         const [x,y]=xy(e);
-        if(x>=left&&x<=right&&y>=9&&y<=275)newBand(F(x),(zero-y)/scale);
+        if(x>=left&&x<=right&&y>=9&&y<=bottom)newBand(F(x),(zero-y)/scale);
     };
     listen($('.ld-enable'),()=>toggle(keys[selected]));
     listen($('.ld-peak'),()=>{send('reset_peak',1);v.reset_peak=0;maxOut.fill(-100);schedule();});
+    // A native modal escapes the board's transform and clipping. The pedal,
+    // sockets and host bindings stay in place, with just one canvas and timer.
+    const expand=$('.ld-expand'),view=document.createElement('dialog');
+    if(typeof view.showModal==='function'&&typeof ResizeObserver==='function'){
+        view.className='ld-view';
+        view.setAttribute('aria-label','Luode EQ');
+        root.after(view);
+        expand.hidden=false;
+        function fit(){
+            if(!view.open)return;
+            const w=view.clientWidth,h=view.clientHeight;
+            if(!w||!h)return;
+            const s=Math.min(1.10,w/956,h/568);
+            root.style.width=w/s+'px';root.style.height=h/s+'px';
+            root.style.transform='scale('+s+')';
+            const pw=plot.clientWidth,ph=plot.clientHeight;
+            // Bound the backing buffer on high-resolution screens.
+            const ratio=Math.min(2,Math.sqrt(8000000/(pw*ph)),8192/pw,8192/ph);
+            sizeGraph(pw,ph,ratio);
+        }
+        const resize=new ResizeObserver(fit);
+        function label(open){
+            expand.setAttribute('aria-expanded',String(open));
+            expand.title=open?'Return to pedalboard (Esc)':'Expand editor';
+            expand.setAttribute('aria-label',expand.title);
+        }
+        function restore(){
+            if(root.parentNode!==view)return;
+            resize.disconnect();
+            const first=+slider.value;
+            if(view.open)view.close();
+            view.before(root);
+            root.style.width=root.style.height=root.style.transform='';
+            sizeGraph(896,304,2);showIndex(first);label(false);
+            expand.focus({preventScroll:true});
+        }
+        listen(expand,()=>{
+            if(view.open){restore();return;}
+            const first=+slider.value;
+            view.append(root);
+            try{view.showModal();}catch(e){restore();return;}
+            label(true);fit();showIndex(first);resize.observe(view);
+            expand.focus({preventScroll:true});
+        });
+        view.oncancel=e=>{e.preventDefault();restore();};
+        view.onclose=()=>{if(!view.open)restore();};
+        // Keep board shortcuts and dragging inactive during modal edits.
+        for(const name of ['keydown','keyup','pointerdown','mousedown','touchstart','click','dblclick'])
+            view.addEventListener(name,e=>e.stopPropagation());
+        view.addEventListener('wheel',e=>{e.stopPropagation();e.preventDefault();},{passive:false});
+    }
     state.spectrumFrame=frame=>{
         // Read-only patch:Set, 2 header values followed by two complete traces.
         // Never mix an old source or malformed payload into a newer selection.
@@ -1030,7 +1116,7 @@ const editor=function(event,funcs) {
     observe.observe(canvas);
 }
 ;
-const data={},root=document.querySelector('.ld-face');
+const data={},root=document.querySelector('.ld-face'),pedal=root.parentElement;
 const preset=byId('preset'),play=byId('play'),bar=byId('bar'),vol=byId('gain'),file=byId('file');
 let ctx,engine,volume,source,clip,started=0,buffer=null,bypassed=false,anim;
 schema.presets.five=['Five bands · Auto',{b3_dyn:1,b3_sensitivity:80,b3_speed:64,b3_range:12}];
@@ -1068,10 +1154,29 @@ preset.onchange=()=>{
 };
 function fit(){
     const ratio=byId('stage').clientWidth/956;
-    root.parentElement.style.transform='scale('+ratio+')';
+    pedal.style.transform='scale('+ratio+')';
     byId('stage').style.height=Math.ceil(568*ratio)+'px';
 }
 window.addEventListener('resize',fit);fit();
+// Keep playback running in the same frame when the catalog expands it.
+const embedded=window.parent!==window;
+function notifyHost(type,fields={}){
+    if(embedded)window.parent.postMessage({id:'luode',type,...fields},location.origin==='null'?'*':location.origin);
+}
+if(embedded){
+    const view=pedal.querySelector('dialog.ld-view');
+    const reportSize=()=>{
+        if(!view?.open)notifyHost('demo-fit',{height:Math.ceil(document.body.getBoundingClientRect().height)});
+    };
+    new ResizeObserver(reportSize).observe(document.body);
+    if(view)new MutationObserver(()=>{
+        notifyHost('demo-expand',{open:view.open});
+        if(!view.open)requestAnimationFrame(reportSize);
+    }).observe(view,{attributes:true,attributeFilter:['open']});
+    window.addEventListener('message',e=>{
+        if(e.source===window.parent&&e.origin===location.origin&&e.data?.type==='demo-stop')stop();
+    });
+}
 function bytes(x){return Uint8Array.from(atob(x),c=>c.charCodeAt(0));}
 function gain(){if(volume)volume.gain.setTargetAtTime(vol.value**2,ctx.currentTime,.01);}
 vol.oninput=gain;
@@ -1132,6 +1237,7 @@ play.onclick=async()=>{
         source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;
         data.requestFrame();
         source.connect(engine);started=ctx.currentTime;source.start();play.textContent='■  Stop';advance();
+        notifyHost('demo-play');
     }catch(e){byId('error').textContent=e.message;}
     finally{play.disabled=false;byId('open').disabled=false;}
 };
