@@ -1,5 +1,5 @@
 # Double Tracker for MOD Dwarf
-DOUBLE_TRACKER_VERSION = 9f89161e133227164f343c839628e574278d54f5
+DOUBLE_TRACKER_VERSION = c55485a5cea24d3a94af517c0d8eda89bea675f5
 DOUBLE_TRACKER_SITE = $(call github,awkinnunen,Double-Tracker,$(DOUBLE_TRACKER_VERSION))
 DOUBLE_TRACKER_LICENSE = GPL-3.0, ISC
 DOUBLE_TRACKER_LICENSE_FILES = COPYING NOTICES.md dwarf/include/LV2-header-notice.txt
@@ -45,7 +45,7 @@ The audio processing and port layout are unchanged.
 -    mod:brand "Plugarikehitys" ; mod:label "Double Tracker" ;
 +    mod:brand "awkinnunen" ; mod:label "Double Tracker" ;
      rdfs:comment "A single adaptive double with a dry low band for bass and guitar. Mono in, stereo out." ;
-     lv2:minorVersion 2 ; lv2:microVersion 0 ;
+     lv2:minorVersion 2 ; lv2:microVersion 2 ;
      lv2:optionalFeature lv2:hardRTCapable ;
      lv2:port
 @@ -123,5 +136,5 @@

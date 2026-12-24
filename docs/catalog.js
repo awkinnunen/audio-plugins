@@ -6,8 +6,8 @@ const mine = git+'awkinnunen/'
 const native = mine+'audio-plugins/releases/'
 const tag = 'desktop-2026-12-21-wave'
 const zamFiles=mine+'ZaMultiCompX2-Extended/releases/download/v1.0.2-ui.1/ZaMultiCompX2-Extended-1.0.2-'
-const overTag='v1.2.1-meter.1'
-const trackerTag='v0.2.1-meter.1'
+const overTag='v1.2.1-mod.1'
+const trackerTag='v0.2.1-mod.1'
 const deusvaTag='v1.1.0-ui.1'
 const overFiles=mine+'Overglint/releases/download/'+overTag+'/'
 const over=overFiles+'Overglint-1.2.1-'
@@ -16,7 +16,7 @@ const helm = mine+'Helm-Bass-Synth-Suite/releases/download/v1.0.0-mod.1/'
 const upstream = git+'danimourinho/bass-prism'
 const link = (url,text) => '<a href="'+url+'">'+text+' '+svg('external')+'</a>'
 const trackerFiles=mine+'Double-Tracker/releases/download/'+trackerTag+'/'
-const luodeTag = 'luode-eq-v0.8.0'
+const luodeTag = 'luode-eq-v0.8.0-mod.1'
 const luodeFiles = native+'download/'+luodeTag+'/'
 const plugins = [
   {
@@ -24,9 +24,9 @@ const plugins = [
     text:'Real-time doubling with controls to reduce phase cancellation in mono. A second voice follows your attack with small changes in timing, pitch and touch. Keep the low notes centred and let the upper strings spread out.',
     cpu:{
       readings:[['Default settings','5.40%']],
-      note:'Median of four runs with a 16-second bass recording on version 0.2. The latest MOD build optimizes the stereo output and pauses meter updates when the panel is hidden.'
+      note:'Median of four runs with a 16-second bass recording on version 0.2. The 0.2.1 MOD build optimizes the stereo output and pauses meter updates when the panel is hidden.'
     },
-    info:'Version 0.2.1 displays Mix as original:double. Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
+    info:'MOD LV2 2.2 fixes pedalboard saving on Starless 19. Version 0.2.1 displays Mix as original:double. Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
     demos:['double-tracker'], pkg:'DoubleTracker', version:'0.2.1', dwarf:trackerFiles+'DoubleTracker-0.2.1-dwarf.tar.gz',
     source:trackerFiles+'DoubleTracker-0.2.1-source.zip', release:trackerTag, macRelease:'v0.2.1-ui.2', packages:trackerFiles
   },
@@ -41,7 +41,7 @@ const plugins = [
       note:'Luode EQ 0.8.0. The first two readings have the spectrum off. With five Auto bands and the panel closed, CPU use fell to 7.06%. Both analysers sleep after 2.5 seconds while Auto keeps working. Twelve Auto bands used 14.22% with the spectrum off. Each value is the median of five runs.',
       source:'luode-cpu.html'
     },
-    info:'Copy LuodeEQ.lv2 to ~/.lv2/ or LuodeEQ.vst3 to ~/.vst3/ and rescan your host. Linux x86-64 requires X11 or XWayland and Cairo. Use glibc 2.29 or newer for LV2 and 2.34 or newer for VST3. Supported project rates are 44.1–96 kHz.',
+    info:'MOD LV2 14.2 fixes pedalboard saving on Starless 19. Copy LuodeEQ.lv2 to ~/.lv2/ or LuodeEQ.vst3 to ~/.vst3/ and rescan your host. Linux x86-64 requires X11 or XWayland and Cairo. Use glibc 2.29 or newer for LV2 and 2.34 or newer for VST3. Supported project rates are 44.1–96 kHz.',
     version:'0.8.0',dwarf:luodeFiles+'Luode-EQ-0.8.0-Dwarf.tar.gz', packages:luodeFiles, release:luodeTag,
     source:luodeFiles+'Luode-EQ-0.8.0-Source.zip', formats:['dwarf','linux'],
     desktopFiles:{LV2:'Luode-EQ-0.8.0-Linux-x86_64-LV2.zip',VST3:'Luode-EQ-0.8.0-Linux-x86_64-VST3.zip'}
@@ -56,7 +56,7 @@ const plugins = [
       note:'These figures predate the MOD meter update. With all four Dyno bands active, the stereo test used 14.23% in Pre, 14.41% in Parallel and 14.46% in Post. The same test used 4.78% with Dyno and Exciter off. A recorded bass part used 16.10% in Post.',
       source:mine+'Overglint/blob/'+overTag+'/docs/dyno.md#dwarf-performance'
     },
-    info:'Listen to the guitar attack and vocal consonants in Josh Woodward’s “Swansong”. Dyno follows Upward Comp on Presence and Air. Each band has two meters. The Exciter has its own mix. No added latency.',
+    info:'MOD LV2 6.2 fixes pedalboard saving on Starless 19. Listen to the guitar attack and vocal consonants in Josh Woodward’s “Swansong”. Dyno follows Upward Comp on Presence and Air. Each band has two meters. The Exciter has its own mix. No added latency.',
     demos:['overglint'], pkg:'Overglint', version:'1.2.1', dwarf:over+'Dwarf-LV2.tar.gz',
     source:over+'LV2-source.zip', release:overTag, macRelease:'v1.2.1-ui.2', packages:overFiles, desktopSource:over+'source.zip'
   },{
@@ -191,9 +191,9 @@ function card(p) {
       actions(p)+'</div></article>'
 }
 const modBuilds=[
-  {id:'luode',name:'Luode EQ',href:'https://builder.mod.audio/install/3m1l72od'},
-  {id:'double-tracker',name:'Double Tracker',href:'https://builder.mod.audio/install/ccugiioz'},
-  {id:'overglint',name:'Overglint',href:'https://builder.mod.audio/install/cyjxyr_i'},
+  {id:'luode',name:'Luode EQ',href:'https://builder.mod.audio/install/rtpl_h93'},
+  {id:'double-tracker',name:'Double Tracker',href:'https://builder.mod.audio/install/x_a82zcg'},
+  {id:'overglint',name:'Overglint',href:'https://builder.mod.audio/install/4rskn19p'},
   {id:'deusva',name:'Deusva',href:'https://builder.mod.audio/install/ntzrrdi2'},
   {id:'fast',name:'Shimmizita Fast',href:'https://builder.mod.audio/install/mvt0m8c_'},
   {id:'zam',name:'ZaMultiCompX2 Extended',href:'https://builder.mod.audio/install/pcbtsimk'},
