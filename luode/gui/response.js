@@ -24,6 +24,11 @@
                 [b*b,0,0,1,-2*(1-b),(1-b)**2],shelf(1/3,.444,.5,true)];
         }
         const bw=v[k+'_bw'],g=10**(db*.05),shape=v[k+'_shape'];
+        if(shape===3){
+            const t=shelf(f,Math.SQRT1_2/Math.sqrt(1+bw*bw),g*g,true);
+            for(let j=0;j<3;j++)t[j]/=g;
+            return [t];
+        }
         if(shape)return [shelf(f,clamp(.2129+bw/2.25,.25,2),g,shape===2)];
         const b=7*bw*f/Math.sqrt(g), k2=(1-b)/(1+b), a1=-Math.cos(tau*f)*(1+k2), x=.5*(g-1)*(1-k2);
         return [[1+x,a1,k2-x,1,a1,k2]];

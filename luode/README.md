@@ -1,14 +1,22 @@
-# Luode EQ 0.8.0
+# Luode EQ 0.9.0
 
 A stereo dynamic equalizer for Linux and MOD devices. Start with five bands, then add up to twelve. Each band can work on Stereo, Mid or Side. Low cut and high cut stay at the ends of the strip.
 
-[Download 0.8.0 · MOD save fix](https://github.com/awkinnunen/audio-plugins/releases/tag/luode-eq-v0.8.0-mod.1) · [Install on MOD](https://awkinnunen.github.io/audio-plugins/#luode) · [Try it in the browser](https://awkinnunen.github.io/audio-plugins/luode.html)
+[Download 0.9.0](https://github.com/awkinnunen/audio-plugins/releases/tag/luode-eq-v0.9.0) · [Install on MOD](https://awkinnunen.github.io/audio-plugins/#luode) · [Try it in the browser](https://awkinnunen.github.io/audio-plugins/luode.html)
 
-**MOD pedalboard saving · LV2 14.2**
+## Dynamic Tilt
 
-Luode EQ now publishes the live spectrum as a read-only property. This avoids a save error in Starless 19. The spectrum still updates when the panel is open. The plug-in URI, audio processing, port order and saved controls are unchanged.
+Choose the fourth filter icon. Drag the node horizontally to set the pivot frequency and vertically to set the tilt. A positive tilt raises the treble and lowers the bass by the same number of decibels. The gain at the pivot stays at 0 dB for this filter.
 
-![Twelve bands in REAPER](docs/linux.png)
+**Cut** tilts away from the stronger side of the spectrum. **Boost** tilts towards it. Both can swing in either direction. Start at 0 dB with Range at 5 dB, then play the **Tilt · Balance** preset in the browser demo to hear the balance change around 145 Hz. The preset is exclusive to the demo.
+
+![Luode EQ with dynamic Tilt in REAPER](docs/linux.png)
+
+## Reading the graph
+
+The card under each node shows the nearest note at A4 = 440 Hz. Drag the node to see the tuning offset in cents. Channel buttons share their colours with the response curves. Stereo is yellow, Mid is green and Side is blue.
+
+The thin line holds the highest output level at each frequency for 650 ms, then falls by 24 dB per second. The live traces rise immediately and ease down with a 92 ms time constant. The In and Out bars show the higher sample peak across the two channels, even with Spectrum set to Off.
 
 ## Adding and removing bands
 
@@ -45,13 +53,15 @@ Turn down your monitors and connect both channels. The default response is flat.
 
 ![Manual dynamics controls in the VST3 editor](docs/manual.png)
 
-The graph runs from 20 Hz to 20 kHz. The low cut knob reaches 5 Hz. The analyser combines a full-rate transform and a decimated bass transform. With a supported host, closing the editor lets the FFT go to sleep after 2.5 seconds of processed audio. Switching the spectrum off stops it immediately. Dynamics stay active. The EQ reports zero latency and has no output limiter.
+The graph runs from 20 Hz to 20 kHz. Low cut reaches 5 Hz. At 48 kHz the Linux and browser analysers produce 241 points per trace at 46.9 updates per second. MOD keeps 31 points per trace at 11.7 updates per second. The MOD browser handles rounding and peak decay. Closing the editor lets the FFT and level bars go to sleep after 2.5 seconds of processed audio on supported hosts. Dynamic bands keep working.
 
 ## MOD Dwarf
 
 Save your pedalboard and reduce the monitoring level before installing a bundle with the MOD SDK. Use the archive for your own device. The Dwarf build was tested on hardware. The Duo and Duo X builds have only been tested under emulation.
 
-The URI remains `urn:plugarikehitys:luode-eq-stereo`. Version 14.2 retains all 196 LV2 indices and all 102 original VST3 parameter indices. The 126 new LV2 ports include six sets of band controls and meters, plus twelve strip positions. A band switched on by a host is always shown. Store the settings explicitly when migrating old presets, since starting frequencies, band 5 shape and band 6 on/off defaults changed.
+LV2 16.0 keeps the URI `urn:plugarikehitys:luode-eq-stereo`, all 322 existing indices and the read-only spectrum property introduced for Starless 19. The two optional level outputs bring the total to 324 ports. All 204 host controls keep their indices. Tilt adds a fourth Shape value. Check any older VST3 automation that stored a shelf selection as a normalized value.
+
+Refresh the MOD editor after installing. Some MOD firmware versions flag the board as modified when the visible panel requests meters, even when the spectrum is off. These requests leave EQ settings unchanged.
 
 ## Source and verification
 

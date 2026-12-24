@@ -3,7 +3,7 @@
 #include "Panel.hpp"
 
 START_NAMESPACE_DISTRHO
-void luodePoll(void*,float*,bool);
+unsigned luodePoll(void*,float*,bool,float*);
 class NativeUI final : public UI, private luode::Panel {
     void* meterSource=nullptr;
     double nextPoll=0;
@@ -20,14 +20,16 @@ class NativeUI final : public UI, private luode::Panel {
     void uiIdle() override {
         double now=luode::ms();
         if(meterSource && now>=nextPoll) {
-            nextPoll=now+30;
+            nextPoll=now+15;
             float frame[N_METERS];
             bool ask=now>=nextRequest;
-            luodePoll(meterSource,frame,ask);
+            float bins[2*luode::hdCount];
+            auto mode=luodePoll(meterSource,frame,ask,bins);
+            if(mode)detailFrame(mode,bins);
             if(ask)nextRequest=now+650;
             for(unsigned i=0;i<N_METERS;++i)receive(output_ports[i],frame[i]);
         }
-        if(dirty&&now-lastFrame>=30)repaint();
+        if(due(now))repaint();
     }
     bool onMouse(const MouseEvent& e) override {
         if(e.button!=1)return false;

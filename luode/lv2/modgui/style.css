@@ -15,7 +15,7 @@
 }
 .luode{{{cns}}} .ld-face button:focus-visible, .luode{{{cns}}} .ld-dial:focus-visible {outline:1px solid #fff;outline-offset:1px}
 .luode{{{cns}}} .ld-top, .luode{{{cns}}} .ld-bar, .luode{{{cns}}} .ld-legend, .luode{{{cns}}} .ld-change, .luode{{{cns}}} .ld-bottom {display:flex;align-items:center}
-.luode{{{cns}}} .ld-top {height:55px;gap:12px}
+.luode{{{cns}}} .ld-top {height:45px;gap:12px}
 .luode{{{cns}}} .ld-mark {display:block;pointer-events:none}
 .luode{{{cns}}} .ld-name {font-size:23px;font-weight:700;letter-spacing:-1.1px;line-height:1}
 .luode{{{cns}}} .ld-name em {font-weight:400;font-style:normal;color:#a9bbcb;letter-spacing:-1px}
@@ -30,6 +30,9 @@
 .luode{{{cns}}} .ld-switch button {color:#b4c1d0;font-size:11px;font-weight:600;min-width:36px;height:22px;border-radius:4px;padding:0 8px;white-space:nowrap}
 .luode{{{cns}}} .ld-switch button:hover {background:#323e4c;color:#fff}
 .luode{{{cns}}} .ld-switch button[aria-pressed=true] {color:#111a23;background:var(--tone)}
+.luode{{{cns}}} [data-field=target] button {background:var(--shade);color:var(--route)}
+.luode{{{cns}}} [data-field=target] button:hover {box-shadow:inset 0 0 0 1px var(--route)}
+.luode{{{cns}}} [data-field=target] button[aria-pressed=true] {background:var(--route);color:#101823}
 .luode{{{cns}}} .ld-top .ld-switch button[aria-pressed=true] {background:#c9d6e5}
 .luode{{{cns}}} .ld-face .ld-peak {gap:7px;min-width:110px;padding:5px 0;justify-content:space-between}
 .luode{{{cns}}} .ld-peak strong {color:#94efcc;font-size:11px}
@@ -41,10 +44,10 @@
 .luode{{{cns}}} .ld-led:after {content:"";position:absolute;top:-3px;left:5px;width:2px;height:9px;background:currentColor;border-radius:2px}
 .luode{{{cns}}} .ld-led.off {color:#86909e;border-color:currentColor;border-top-color:transparent;filter:none}
 .luode{{{cns}}} .ld-plot {
-    width:896px;height:280px;background:#0d121b;position:relative;overflow:hidden;border-radius:8px;
+    width:896px;height:304px;background:#0d121b;position:relative;overflow:hidden;border-radius:8px;
     box-shadow:0 0 0 1px #06090f,0 1px 0 1px #5360736b;cursor:crosshair;touch-action:none;
 }
-.luode{{{cns}}} .ld-plot canvas {display:block;width:896px;height:280px}
+.luode{{{cns}}} .ld-plot canvas {display:block;width:896px;height:304px}
 .luode{{{cns}}} .ld-face .ld-node {
     width:21px;height:21px;transform:translate(-50%,-50%);border-radius:50%;position:absolute;
     box-shadow:0 0 0 1px #0009,0 1px 6px #000b;border:2px solid var(--ink);background:#192331;
@@ -58,7 +61,7 @@
     content:"";position:absolute;top:50%;right:calc(100% + 6px);transform:translateY(-50%);
     border:4px solid transparent;border-right:5px solid var(--ink);pointer-events:none;
 }
-.luode{{{cns}}} .ld-strip {height:63px;display:grid;grid-template-columns:repeat(8,1fr);align-items:center;gap:6px}
+.luode{{{cns}}} .ld-strip {height:59px;display:grid;grid-template-columns:repeat(8,1fr);align-items:center;gap:6px}
 .luode{{{cns}}} .ld-strip .ld-band {
     min-width:0;position:relative;background:#141a23;border:1px solid #36404e;color:#b1bfce;
     border-radius:6px;height:43px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;
@@ -70,7 +73,7 @@
 .luode{{{cns}}} .ld-strip i {font-style:normal;font-size:9px;position:absolute;top:7px;right:7px;letter-spacing:.5px}
 .luode{{{cns}}} .ld-strip .ld-band.off>* {opacity:.57}
 .luode{{{cns}}} .ld-controls {
-    display:grid;grid-template-columns:390px 407px 99px;height:139px;padding:11px 0 8px;
+    display:grid;grid-template-columns:363px 434px 99px;height:134px;padding:8px 0 6px;
     background:linear-gradient(#1b2330,#141a22);box-shadow:inset 0 1px #35404f,0 1px #303946;
     border-radius:9px;
 }
@@ -85,6 +88,7 @@
 .luode{{{cns}}} .ld-change {gap:6px;justify-content:flex-end;width:101px;font-size:10px}
 .luode{{{cns}}} .ld-change div {border-radius:2px;width:44px;background:#0b1118;height:6px;position:relative}
 .luode{{{cns}}} .ld-change i {position:absolute;height:100%;background:var(--tone)}
+.luode{{{cns}}} .ld-change .tilt:after {content:"";position:absolute;left:50%;top:-2px;height:10px;width:1px;background:#a2b3c5}
 .luode{{{cns}}} .ld-change b {width:53px;text-align:right;font-size:10px;color:var(--tone)}
 .luode{{{cns}}} .ld-knobs {display:flex;align-items:center;justify-content:space-around;margin-top:8px}
 .luode{{{cns}}} .ld-dial {
@@ -106,11 +110,11 @@
 .luode{{{cns}}} .ld-ring i {position:absolute;width:3px;left:22.5px;top:8px;height:11px;background:#e5edf6;border-radius:2px;transform-origin:50% 16px;transform:rotate(var(--angle));z-index:1}
 .luode{{{cns}}} .ld-cut-note {display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 38px;gap:8px;color:#aabacd;font-size:12px;line-height:1.55}
 .luode{{{cns}}} .ld-cut-note b {color:#e6edf7;font-size:15px}
-.luode{{{cns}}} .ld-bottom {height:29px;justify-content:space-between;color:#9eafbf;font-size:10px;letter-spacing:.4px}
+.luode{{{cns}}} .ld-bottom {height:24px;justify-content:space-between;color:#9eafbf;font-size:10px;letter-spacing:.4px}
 .luode{{{cns}}} .ld-bottom span+span {letter-spacing:1.1px;font-weight:700}
 .luode{{{cns}}} .ld-face.byp .ld-plot {opacity:.58}
 
-.luode{{{cns}}} .ld-dynamics .ld-switch button {padding:0 7px}
+.luode{{{cns}}} .ld-dynamics .ld-switch button {padding:0 9px}
 .luode{{{cns}}} .ld-dyn .ld-dial {min-width:68px}
 .luode{{{cns}}} [data-field=auto] button:last-child {order:-1}
 .luode{{{cns}}} .ld-readers {
@@ -146,10 +150,15 @@
 .luode{{{cns}}} .ld-actions .ld-add:hover {background:#21604f}
 .luode{{{cns}}} .ld-actions .ld-remove:hover {background:#472b38;border-color:#9e5567;color:#ffd9df}
 .luode{{{cns}}} .ld-actions button:disabled {opacity:.3;cursor:default}
-.luode{{{cns}}} .ld-window .ld-slide {position:absolute;top:42px;width:100%;margin:0;left:0;appearance:none;-webkit-appearance:none;background:transparent;height:12px;cursor:ew-resize;touch-action:none;z-index:5}
+.luode{{{cns}}} .ld-window .ld-slide {position:absolute;top:41px;width:100%;margin:0;left:0;appearance:none;-webkit-appearance:none;background:transparent;height:12px;cursor:ew-resize;touch-action:none;z-index:5}
 .luode{{{cns}}} .ld-slide::-webkit-slider-runnable-track {background:#080f17;height:5px;border-radius:4px}
 .luode{{{cns}}} .ld-slide::-webkit-slider-thumb {appearance:none;-webkit-appearance:none;height:5px;width:var(--thumb);border-radius:4px;background:#72c6b8}
 .luode{{{cns}}} .ld-slide:hover::-webkit-slider-thumb {background:#9df2d9}
 .luode{{{cns}}} .ld-slide::-moz-range-track {height:5px;border-radius:4px;background:#080f17}
 .luode{{{cns}}} .ld-slide::-moz-range-thumb {height:5px;width:var(--thumb);border:0;border-radius:4px;background:#72c6b8}
 .luode{{{cns}}} .ld-total {color:#9fe4d8}
+.luode{{{cns}}} .ld-eq [data-field=shape] button {width:31px;padding:0}
+.luode{{{cns}}} .ld-eq [data-field=shape] svg {height:16px;width:25px;pointer-events:none}
+.luode{{{cns}}} .ld-eq [data-field=target] button {padding:0 7px}
+.luode{{{cns}}} .ld-strip .ld-band small {position:absolute;right:6px;bottom:6px;font-size:10px;font-weight:600;letter-spacing:-.3px;color:var(--ink)}
+.luode{{{cns}}} .ld-strip .ld-band span {font-size:10px}

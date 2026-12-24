@@ -12,7 +12,7 @@
 #define PATCH_URI "http://lv2plug.in/ns/ext/patch#"
 #define DISPLAY_URI LUODE_URI "#spectrumFrame"
 typedef struct {
-    LV2_URID sequence, object, urid, get, property, frame, set, value, vector, real;
+    LV2_URID sequence, object, urid, get, property, frame, set, value, vector, real, detail;
 } DisplayIDs;
 
 static inline void display_map(DisplayIDs *ids,const LV2_Feature *const *features) {
@@ -25,14 +25,15 @@ static inline void display_map(DisplayIDs *ids,const LV2_Feature *const *feature
             m->map(m->handle,LV2_ATOM__URID),m->map(m->handle,PATCH_URI "Get"),
             m->map(m->handle,PATCH_URI "property"),m->map(m->handle,DISPLAY_URI),
             m->map(m->handle,PATCH_URI "Set"),m->map(m->handle,PATCH_URI "value"),
-            m->map(m->handle,LV2_ATOM__Vector),m->map(m->handle,LV2_ATOM__Float)
+            m->map(m->handle,LV2_ATOM__Vector),m->map(m->handle,LV2_ATOM__Float),
+            m->map(m->handle,LUODE_URI "#detailFrame")
         };
         if(v.sequence&&v.object&&v.urid&&v.get&&v.property&&v.frame)*ids=v;
         return;
     }
 }
 
-static inline bool display_get(const DisplayIDs *ids,const uint8_t *p,size_t n) {
+static inline int display_get(const DisplayIDs *ids,const uint8_t *p,size_t n) {
     LV2_Atom_Object_Body object;
     if(n<sizeof(object))return false;
     memcpy(&object,p,sizeof(object));
@@ -46,7 +47,7 @@ static inline bool display_get(const DisplayIDs *ids,const uint8_t *p,size_t n) 
         if(prop.key==ids->property&&prop.value.type==ids->urid&&prop.value.size==sizeof(LV2_URID)){
             LV2_URID uri;
             memcpy(&uri,p,sizeof(uri));
-            return uri==ids->frame;
+            return uri==ids->frame?1:ids->detail&&uri==ids->detail?2:0;
         }
         size_t bytes=(prop.value.size+7u)&~7u;
         if(bytes>n)return false;
@@ -55,7 +56,7 @@ static inline bool display_get(const DisplayIDs *ids,const uint8_t *p,size_t n) 
     return false; // A generic Get on preset restore must not wake the FFT.
 }
 
-static inline bool display_requested(const DisplayIDs *ids,const LV2_Atom_Sequence *seq) {
+static inline int display_requested(const DisplayIDs *ids,const LV2_Atom_Sequence *seq) {
     if(seq->atom.type!=ids->sequence||seq->atom.size<sizeof(seq->body)||seq->atom.size>65536)return false;
     const uint8_t *p=(const uint8_t *)(seq+1);
     size_t n=seq->atom.size-sizeof(seq->body);
@@ -64,7 +65,10 @@ static inline bool display_requested(const DisplayIDs *ids,const LV2_Atom_Sequen
         memcpy(&ev,p,sizeof(ev));
         p+=sizeof(ev);n-=sizeof(ev);
         if(ev.body.size>n)return false;
-        if(ev.body.type==ids->object&&display_get(ids,p,ev.body.size))return true;
+        if(ev.body.type==ids->object) {
+            int type=display_get(ids,p,ev.body.size);
+            if(type)return type;
+        }
         size_t bytes=(ev.body.size+7u)&~7u;
         if(bytes>n)return false;
         p+=bytes;n-=bytes;
@@ -82,29 +86,31 @@ typedef struct {
     uint32_t property, pad;
     LV2_Atom_Property_Body value;
     LV2_Atom_Vector_Body vector;
-    float version, mode, main[FFT_BANDS], post[FFT_BANDS];
+    float version, mode;
 } SpectrumMessage;
-_Static_assert(sizeof(SpectrumMessage)==344,"Atom spectrum layout");
+_Static_assert(sizeof(SpectrumMessage)==96,"Atom spectrum layout");
 static inline void display_send(const DisplayIDs *ids,LV2_Atom_Sequence *out,
-                                unsigned mode,const float *main,const float *post) {
+                                unsigned mode,const float *main,const float *post,unsigned count) {
     if(!out||!ids->sequence)return;
     const unsigned capacity=out->atom.size; // Host sets body capacity for each run.
     if(capacity<sizeof(out->body))return;
+    const unsigned size=sizeof(SpectrumMessage)+2*count*sizeof(float);
     if(!mode||!ids->set||!ids->value||!ids->vector||!ids->real||
-       capacity<sizeof(SpectrumMessage)-sizeof(LV2_Atom)) {
+       capacity<size-sizeof(LV2_Atom)) {
         *out=(LV2_Atom_Sequence){.atom={sizeof(out->body),ids->sequence}};
         return;
     }
     SpectrumMessage msg={
-        .seq={.atom={sizeof(msg)-sizeof(LV2_Atom),ids->sequence}},
-        .event={.time.frames=0,.body={sizeof(msg)-sizeof(msg.seq)-sizeof(msg.event),ids->object}},
+        .seq={.atom={size-sizeof(LV2_Atom),ids->sequence}},
+        .event={.time.frames=0,.body={size-sizeof(msg.seq)-sizeof(msg.event),ids->object}},
         .object={0,ids->set},
         .key={ids->property,0,{sizeof(LV2_URID),ids->urid}},
-        .property=ids->frame,
-        .value={ids->value,0,{sizeof(msg.vector)+(2+2*FFT_BANDS)*sizeof(float),ids->vector}},
+        .property=count==FFT_BANDS?ids->frame:ids->detail,
+        .value={ids->value,0,{sizeof(msg.vector)+(2+2*count)*sizeof(float),ids->vector}},
         .vector={sizeof(float),ids->real},.version=1,.mode=(float)mode
     };
-    memcpy(msg.main,main,sizeof(msg.main));
-    memcpy(msg.post,post,sizeof(msg.post));
     memcpy(out,&msg,sizeof(msg));
+    uint8_t *dest=(uint8_t*)out+sizeof(msg);
+    memcpy(dest,main,count*sizeof(float));
+    memcpy(dest+count*sizeof(float),post,count*sizeof(float));
 }

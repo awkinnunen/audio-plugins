@@ -48,11 +48,13 @@ code{font:inherit}
 <div id="stage">@@panel@@</div>
 <div id="progress"><div id="bar"></div></div>
 <footer><span>+ adds a band. − removes the selection. Double-click the graph to place a band.</span>
-<span>Browser demo &nbsp; / &nbsp; 0.8.0</span></footer>
+<span>Browser demo &nbsp; / &nbsp; 0.9.0</span></footer>
 <details><summary>Playing tips and licenses</summary>
 <p>Turn your monitoring level down before pressing Play. The built-in bass riff has a quiet delayed layer to give the Side channel some signal. You can also load an audio file. Processing stays in your browser.</p>
 <p>The demo opens with Five bands · Auto and both spectrum traces active. Band 3 cuts up to 12 dB at 540 Hz. Switch between Cut and Static to hear the difference. The plug-in starts flat with the analyser off. Drag a node to adjust frequency and gain. Hover over the graph to compare input and output levels. The Low cut knob reaches 5 Hz even though the graph starts at 20 Hz.</p>
 <p>Choose Cut or Boost. Auto uses the band’s fast level, its slower baseline and the full channel level. Sensitivity controls how readily the band reacts. Range limits the gain change. Turn up Speed to shorten the attack and let the band recover sooner between notes. Select Manual for threshold, ratio, attack and release.</p>
+<p>Try <b>Tilt · Balance</b>. Band 3 pivots at 145 Hz. Cut balances the low and high sides. Boost exaggerates their contrast. Drag the node horizontally to change the pivot, or vertically for a fixed tilt. The label shows the closest note and cents from it at A4 = 440 Hz.</p>
+<p>The thin line above Out holds each peak for 650 ms, then falls by 24 dB per second. The narrow In and Out bars show the louder sample peak of the two channels. Click Peak to clear held maxima.</p>
 <p>Keep the peak below 0 dBFS. Monitor adjusts the browser volume after the EQ. Only this browser demo has an output safety clipper.</p>
 <pre id="credits"></pre></details>
 </main>
@@ -65,6 +67,7 @@ const data={},root=document.querySelector('.ld-face');
 const preset=byId('preset'),play=byId('play'),bar=byId('bar'),vol=byId('gain'),file=byId('file');
 let ctx,engine,volume,source,clip,started=0,buffer=null,bypassed=false,anim;
 schema.presets.five=['Five bands · Auto',{b3_dyn:1,b3_sensitivity:80,b3_speed:64,b3_range:12}];
+schema.presets.tilt=['Tilt · Balance',{b3_shape:3,b3_freq:145,b3_dyn:1,b3_sensitivity:66,b3_speed:85,b3_range:5}];
 const controls={...schema.defaults,...schema.presets.five[1],spectrum:3};
 const inputPorts=Object.keys(schema.defaults).map(k=>keys.indexOf(k));
 const bands=Array.from({length:12},(_,i)=>['on','dyn','auto','speed'].map(tag=>keys.indexOf('b'+(i+1)+'_'+tag)));
@@ -116,7 +119,12 @@ async function setup(){
         processorOptions:{module,count:keys.length,inputPorts,bands,outputPorts:Object.keys(schema.meters).map(k=>keys.indexOf(k)),inputs:inputs(),reset:keys.indexOf('reset_peak')}});
     engine.onprocessorerror=()=>{stop();byId('error').textContent='The audio processor stopped. Reload this page.';};
     const meters=Object.keys(schema.meters);
-    engine.port.onmessage=e=>{if(source)e.data.forEach((v,i)=>change(meters[i],v));};
+    engine.port.onmessage=e=>{
+        if(!source)return;
+        const values=e.data,n=meters.length;
+        if(values.length>n)data.detailFrame(values[n],values.subarray(n+1));
+        for(let i=0;i<n;i++)change(meters[i],values[i]);
+    };
     volume=ctx.createGain();volume.gain.value=vol.value**2;
     clip=ctx.createWaveShaper();clip.curve=new Float32Array([-.9,0,.9]);
     engine.connect(clip).connect(volume).connect(ctx.destination);
@@ -146,6 +154,7 @@ function stop(){
     cancelAnimationFrame(anim);bar.style.transform='scaleX(0)';
     play.textContent='▶  Play';
     for(const [k,x] of Object.entries(schema.meters))change(k,x);
+    data.clearGraph();
 }
 play.onclick=async()=>{
     if(source){stop();return;}

@@ -9,7 +9,9 @@ class LuodeProcessor extends AudioWorkletProcessor {
         this.data=data;
         this.left=data.subarray(count,count+128);
         this.right=data.subarray(count+128);
+        this.traces=[0,1].map(i=>new Float32Array(this.api.memory.buffer,this.api.luode_bins(i),241));
         this.output=new Float32Array(outputPorts.length);
+        this.hd=new Float32Array(outputPorts.length+1+2*241);
         this.outputPorts=outputPorts;
         const apply=values=>inputPorts.forEach((idx,i)=>{data[idx]=values[i];});
         const meterRate=()=>{
@@ -38,9 +40,16 @@ class LuodeProcessor extends AudioWorkletProcessor {
             this.data[this.reset]=0;
             for(let j=0;j<n;j++){a[i+j]=this.left[j];b[i+j]=this.right[j];}
             this.timer+=n;
-            if(this.timer>=this.interval){
+            const mode=this.api.luode_frame(),interval=mode?1024:this.interval;
+            if(this.timer>=interval){
                 for(let j=0;j<this.output.length;j++)this.output[j]=this.data[this.outputPorts[j]];
-                this.port.postMessage(this.output);this.timer-=this.interval;
+                if(mode){
+                    const k=this.output.length;
+                    this.hd.set(this.output);this.hd[k]=mode;
+                    this.hd.set(this.traces[0],k+1);this.hd.set(this.traces[1],k+242);
+                    this.port.postMessage(this.hd);
+                }else this.port.postMessage(this.output);
+                this.timer%=interval;
             }
         }
         return true;

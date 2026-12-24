@@ -32,6 +32,14 @@ static inline Biquad shelf(double f,double q,double gain,bool high) {
     return normalized(a*(p-m*c+t),2*a*(m-p*c),a*(p-m*c-t),p+m*c+t,-2*(m+p*c),p+m*c-t);
 }
 static inline Biquad tone(int shape,double f,double bw,double db) {
+    // A centred shelf. The gain at the pivot is exactly unity. The two
+    // plateaus are -db and +db, with a monotonic transition at any width.
+    if(shape==3) {
+        double g=linear(db);
+        Biquad t=shelf(f,.7071067811865476/sqrt(1.+bw*bw),g*g,true);
+        t.b0/=g; t.b1/=g; t.b2/=g;
+        return t;
+    }
     return shape==0 ? bell(f,bw,linear(db)) :
         shelf(f,limit(.2129+bw/2.25,.25,2),linear(db),shape==2);
 }

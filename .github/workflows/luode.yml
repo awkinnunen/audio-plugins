@@ -1,4 +1,4 @@
-name: Publish Luode EQ 0.8.0 MOD save fix
+name: Publish Luode EQ 0.9.0
 on:
   push:
     branches: [main]
@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: github.event.head_commit.message == 'Publish Luode EQ 0.8.0 MOD save fix'
+    if: github.event.head_commit.message == 'Publish Luode EQ 0.9.0'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -17,11 +17,11 @@ jobs:
         working-directory: luode
         run: |
           set -euo pipefail
-          echo '124a05f8e38cae2829dd6a922c55d634aaddb598936850a642985abdf72a9414  downloads/SHA256SUMS' | sha256sum --check
+          echo 'a2a94ce5e20af8de9f35fe4775c339e165a2a0932dc4b37df9896f2077b38c6c  downloads/SHA256SUMS' | sha256sum --check
           (cd downloads && sha256sum --check SHA256SUMS)
-          unzip -q downloads/Luode-EQ-0.8.0-Source.zip -d source
-          unzip -q downloads/Luode-EQ-0.8.0-Linux-x86_64-LV2.zip -d lv2-test
-          unzip -q downloads/Luode-EQ-0.8.0-Linux-x86_64-VST3.zip -d vst3-test
+          unzip -q downloads/Luode-EQ-0.9.0-Source.zip -d source
+          unzip -q downloads/Luode-EQ-0.9.0-Linux-x86_64-LV2.zip -d lv2-test
+          unzip -q downloads/Luode-EQ-0.9.0-Linux-x86_64-VST3.zip -d vst3-test
           test -f source/Luode-EQ/dpf/dgl/src/pugl-upstream/include/pugl/pugl.h
           cmp source/Luode-EQ/src/plugin.c src/plugin.c
           cmp source/Luode-EQ/src/automatic.h src/automatic.h
@@ -35,19 +35,25 @@ jobs:
           cmp source/Luode-EQ/tools/ports.py tools/ports.py
           cmp source/Luode-EQ/lv2/luode.ttl lv2/luode.ttl
           cmp lv2-test/LuodeEQ.lv2/luode.ttl lv2/luode.ttl
-          tar -xOzf downloads/Luode-EQ-0.8.0-mod.1-MOD-source.tar.gz Luode-EQ/lv2/luode.ttl | cmp - lv2/luode.ttl
+          tar -xOzf downloads/Luode-EQ-0.9.0-MOD-source.tar.gz Luode-EQ/lv2/luode.ttl | cmp - lv2/luode.ttl
           python3 -B tools/ports.py
           git diff --exit-code -- lv2/luode.ttl
           grep -F '#spectrumFrame> a rdf:Property' lv2/luode.ttl
           grep -F 'patch:readable <urn:plugarikehitys:luode-eq-stereo#spectrumFrame>' lv2/luode.ttl
           for target in Dwarf Duo-X Duo; do
-            tar -xOzf "downloads/Luode-EQ-0.8.0-$target.tar.gz" LuodeEQ.lv2/luode.ttl | cmp - lv2/luode.ttl
-            tar -tzf "downloads/Luode-EQ-0.8.0-$target.tar.gz" | grep -Fx LuodeEQ.lv2/luode.so
+            tar -xOzf "downloads/Luode-EQ-0.9.0-$target.tar.gz" LuodeEQ.lv2/luode.ttl | cmp - lv2/luode.ttl
+            tar -tzf "downloads/Luode-EQ-0.9.0-$target.tar.gz" | grep -Fx LuodeEQ.lv2/luode.so
           done
           cc -std=c11 -O2 -Iinclude tests/host.c -ldl -lm -o test-host
           ./test-host lv2-test/LuodeEQ.lv2/luode.so
           cc -std=c11 -O2 -Iinclude -Isrc desktop/visibility.c -lm -o test-fft
           ./test-fft
+          cmp source/Luode-EQ/src/detail.h src/detail.h
+          cmp source/Luode-EQ/gui/scope.js gui/scope.js
+          cmp source/Luode-EQ/desktop/Scope.hpp desktop/Scope.hpp
+          cc -std=c11 -O2 -Iinclude -Isrc desktop/detail-test.c -lm -o test-detail
+          ./test-detail
+          node tests/scope.cjs
   publish:
     needs: verify
     runs-on: ubuntu-24.04
@@ -61,15 +67,15 @@ jobs:
         working-directory: luode/downloads
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: luode-eq-v0.8.0-mod.1
+          TAG: luode-eq-v0.9.0
         run: |
           set -euo pipefail
           sha256sum --check SHA256SUMS
           mapfile -t packages < <(awk '{print $2}' SHA256SUMS)
           test "${#packages[@]}" -eq 7
-          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Luode EQ 0.8.0 · MOD save fix (LV2 14.2)" \
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Luode EQ 0.9.0 · Dynamic Tilt and spectrum updates" \
             --notes-file ../docs/release.md "${packages[@]}" SHA256SUMS
-          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name == "luode-eq-v0.8.0-mod.1" and .draft) | .id')
+          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name == "luode-eq-v0.9.0" and .draft) | .id')
           [[ "$release_id" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/releases/$release_id/assets" --jq '.[] | [.id,.name] | @tsv' > assets.tsv
           test "$(wc -l < assets.tsv)" -eq 8

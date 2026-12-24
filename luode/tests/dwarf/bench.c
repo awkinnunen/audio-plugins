@@ -15,7 +15,7 @@
 
 enum { RATE=48000, FRAMES=240000,
 #ifdef BAND_BENCH
-       CASES=16,
+       CASES=18,
 #else
        CASES=12,
 #endif
@@ -49,7 +49,8 @@ static void measure(const LV2_Descriptor *api,LV2_Handle h,int c,int fft,int blo
     for(int j=-WARM/block;j<blocks;j++) {
         const int offset=j<0?FRAMES+j*block:j*block;
         for(int i=0;i<2;i++)api->connect_port(h,i,input[i]+offset);
-        if(use_display)display=request(fft>0&&fft<4&&(j+WARM/block)%(43200/block)==0);
+        // Even with Spectrum off, a visible editor renews the In/Out bars.
+        if(use_display)display=request(fft<4&&(j+WARM/block)%(43200/block)==0);
 #ifdef BAND_BENCH
         if(use_display)notification[0]=sizeof(notification)-8;
 #endif
@@ -59,6 +60,12 @@ static void measure(const LV2_Descriptor *api,LV2_Handle h,int c,int fft,int blo
         uint64_t delta=now()-start;
         total+=(times[j]=delta>overhead?delta-overhead:0);
         peak=fmaxf(peak,p[P_FFT5]);post=fmaxf(post,p[P_POST5]);
+#ifdef BAND_BENCH
+        if(use_display && j==blocks-1) {
+            if(c && fft!=4)assert(p[P_IN_METER]>-99 && p[P_OUT_METER]>-99);
+            else assert(p[P_IN_METER]==-100 && p[P_OUT_METER]==-100);
+        }
+#endif
         guard+=output[0][j%block]+output[1][block-1-j%block];
     }
     assert(isfinite(guard)&&p[P_LATENCY]==0);

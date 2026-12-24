@@ -3,6 +3,9 @@
 #include "engine.h"
 #include "display.h"
 #include <stdlib.h>
+#ifdef LUODE_DETAIL
+#include "detail.h"
+#endif
 
 typedef struct {
     float *port[N_PORTS];
@@ -16,7 +19,14 @@ typedef struct {
     DisplayIDs ids;
     const LV2_Atom_Sequence *events;
     LV2_Atom_Sequence *notify;
-    unsigned display_left;
+    unsigned display_left,meter_left;
+    double levels[2];
+#ifdef LUODE_DETAIL
+    DetailPlan resolution;
+    Detail detail[2];
+    bool want_detail,high;
+    unsigned serial;
+#endif
     bool sync_spectrum;
     bool preview;
 } Plugin;
@@ -26,7 +36,11 @@ static void reset(LV2_Handle handle) {
     x->started=false;
     x->sync_spectrum=true;
     x->held=0;
-    x->display_left=0;
+    x->display_left=x->meter_left=0;
+    x->levels[0]=x->levels[1]=-100;
+#ifdef LUODE_DETAIL
+    x->high=x->want_detail=false;
+#endif
     memset(&x->bank,0,sizeof(Bank));
     analyser_reset(&x->spectrum,0);
     analyser_reset(&x->post,0);
@@ -39,6 +53,9 @@ static LV2_Handle create(const LV2_Descriptor *d,double rate,const char *path,co
         x->rate=rate;
         display_map(&x->ids,features);
         analyser_init(&x->plan,&x->spectrum,&x->post,rate);
+#ifdef LUODE_DETAIL
+        detail_init(&x->resolution,rate);
+#endif
     }
     return x;
 }
@@ -53,13 +70,38 @@ static void connect_port(LV2_Handle h,uint32_t k,void *data) {
     }
 }
 static inline void request_display(Plugin *x) {
-    x->display_left=(unsigned)(2.5*x->rate);
+    x->meter_left=x->display_left=(unsigned)(2.5*x->rate);
+#ifdef LUODE_DETAIL
+    x->want_detail=true;
+#endif
 }
 static inline float sample(float *port,uint32_t i) {
     return port&&isfinite(port[i])?port[i]:0;
 }
 static inline void meter(Plugin *x,int k,double v) {
     if(x->port[k])*x->port[k]=(float)v;
+}
+// Stereo sample peaks, before in-place processing and after output gain.
+// Release in dB per second, independent of host block size. No FFT required.
+static double stereo_peak(float *l,float *r,unsigned n,double last,double rate) {
+    double max=0;
+    for(unsigned i=0;i<n;++i) {
+        double a=fabs(sample(l,i)),b=fabs(sample(r,i));
+        if(a>max)max=a;
+        if(b>max)max=b;
+    }
+    const double level=limit(db(max),-100,48),fall=last-32.*n/rate;
+    return level>fall?level:fall;
+}
+static inline void analyse_stream(Plugin *x,int post,float l,float r) {
+    Spectrum *s=post?&x->post:&x->spectrum;
+#ifdef LUODE_DETAIL
+    if(x->high) {
+        detail_sample(x->detail+post,&x->resolution,s,l,r);
+        return;
+    }
+#endif
+    analyse(s,l,r);
 }
 static void run(LV2_Handle h,uint32_t n) {
     Plugin *x=h;
@@ -93,15 +135,34 @@ static void run(LV2_Handle h,uint32_t n) {
         setup(&x->bank,p,x->previous,x->rate);
         memcpy(x->previous,p,sizeof(p));
     } else x->previous[P_RESET_PEAK]=reset_now;
-    // Older LV2 hosts may leave the optional event port disconnected.
-    // Only the spectrum follows visibility, never the equaliser or detectors.
-    if(!source)x->display_left=0;
-    else if(x->preview||(x->events&&x->ids.sequence)) {
-        if(!x->preview&&display_requested(&x->ids,x->events))request_display(x);
-        if(!x->display_left)source=0;
-        x->display_left=x->display_left>n?x->display_left-n:0;
+    // A visible editor may request just the two level bars while Spectrum
+    // is Off. Both expire without a UI. Dynamics and the held peak are separate.
+    const bool managed=x->preview||(x->events&&x->ids.sequence);
+    if(!enabled)x->display_left=x->meter_left=0;
+    else if(managed&&!x->preview) {
+        int kind=display_requested(&x->ids,x->events);
+        if(kind) {
+            request_display(x);
+#ifdef LUODE_DETAIL
+            x->want_detail=kind==2;
+#endif
+        }
     }
-    if(source!=x->spectrum.source) {
+    const bool meters=enabled&&(!managed||x->meter_left)&&(x->port[P_IN_METER]||x->port[P_OUT_METER]);
+    x->meter_left=x->meter_left>n?x->meter_left-n:0;
+    if(!source)x->display_left=0;
+    if(managed&&!x->display_left)source=0;
+    x->display_left=x->display_left>n?x->display_left-n:0;
+    bool reset_analyser=source!=x->spectrum.source;
+#ifdef LUODE_DETAIL
+    const bool high=source&&x->want_detail;
+    if(high!=x->high)reset_analyser=true;
+    x->high=high;
+    if(reset_analyser) {
+        detail_reset(x->detail);detail_reset(x->detail+1);
+    }
+#endif
+    if(reset_analyser) {
         x->sync_spectrum=true;
         // Reset both at the same sample, even if one analyser was running.
         analyser_reset(&x->spectrum,source);
@@ -109,6 +170,7 @@ static void run(LV2_Handle h,uint32_t n) {
     }
     float *il=x->port[P_IN_L], *ir=x->port[P_IN_R];
     float *ol=x->port[P_OUT_L], *oright=x->port[P_OUT_R];
+    if(meters)x->levels[0]=stereo_peak(il,ir,n,x->levels[0],x->rate);
     if(!enabled&&!x->wet.left) {
         for(uint32_t i=0;i<n;i++) {
             float l=sample(il,i),r=sample(ir,i);
@@ -123,7 +185,7 @@ static void run(LV2_Handle h,uint32_t n) {
             for(unsigned j=0;j<count;j++) {
                 double l=sample(il,pos+j),r=sample(ir,pos+j);
                 z[j]=(SamplePair){(l+r)*.5,(l-r)*.5};
-                if(source&1)analyse(&x->spectrum,l,r);
+                if(source&1)analyse_stream(x,0,l,r);
             }
             steady(&x->bank,z,count);
             for(unsigned j=0;j<count;j++) {
@@ -132,8 +194,8 @@ static void run(LV2_Handle h,uint32_t n) {
                 if(!(fabs(a)<1e30 && fabs(b)<1e30)){a=0;b=0;}
                 if(fabs(a)>x->held)x->held=fabs(a);
                 if(fabs(b)>x->held)x->held=fabs(b);
-                if(source==2)analyse(&x->spectrum,a,b);
-                if(source==3)analyse(&x->post,a,b);
+                if(source==2)analyse_stream(x,0,a,b);
+                if(source==3)analyse_stream(x,1,a,b);
                 if(ol)ol[pos+j]=(float)a;
                 if(oright)oright[pos+j]=(float)b;
             }
@@ -151,9 +213,9 @@ static void run(LV2_Handle h,uint32_t n) {
                 if(fabs(a)>x->held)x->held=fabs(a);
                 if(fabs(b)>x->held)x->held=fabs(b);
             }
-            if(source&1)analyse(&x->spectrum,l,r);
-            if(source==2)analyse(&x->spectrum,a,b);
-            if(source==3)analyse(&x->post,a,b);
+            if(source&1)analyse_stream(x,0,l,r);
+            if(source==2)analyse_stream(x,0,a,b);
+            if(source==3)analyse_stream(x,1,a,b);
             if(ol)ol[i]=(float)a;
             if(oright)oright[i]=(float)b;
         }
@@ -167,9 +229,19 @@ static void run(LV2_Handle h,uint32_t n) {
         for(unsigned j=0;j<3;j++)
             meter(x,band_ports[k].meters+j,b->dyn&&b->automatic?limit(b->tracker.display[j],-100,48):-100);
     }
+    if(meters)x->levels[1]=stereo_peak(ol,oright,n,x->levels[1],x->rate);
+    else x->levels[0]=x->levels[1]=-100;
+    meter(x,P_IN_METER,x->levels[0]);
+    meter(x,P_OUT_METER,x->levels[1]);
     meter(x,P_PEAK,limit(db(x->held),-100,48));
     const bool frame=source&&x->spectrum.updated&&(source!=3||x->post.updated);
-    display_send(&x->ids,x->notify,frame?(unsigned)source:0,x->spectrum.db,x->post.db);
+#ifdef LUODE_DETAIL
+    if(x->high) {
+        if(frame)x->serial++;
+        display_send(&x->ids,x->notify,frame?(unsigned)source:0,x->detail[0].db,x->detail[1].db,DETAIL_COUNT);
+    } else
+#endif
+    display_send(&x->ids,x->notify,frame?(unsigned)source:0,x->spectrum.db,x->post.db,FFT_BANDS);
     // Keep old control outputs for LV2 hosts and the standalone preview. MOD
     // receives one paired notification and does not poll these 62 controls.
     if(frame||x->sync_spectrum) {

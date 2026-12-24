@@ -77,7 +77,7 @@ async function run(browser) {
     const shoot=name=>box.screenshot({path:path.join(gui,name+'.png'),omitBackground:true});
     const frame=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
     await frame();
-    assert.deepEqual(await page.evaluate(()=>frameRequests),[[],[]]);
+    assert(await page.evaluate(()=>frameRequests.every(a=>a.length===1)));
     await page.screenshot({path:path.join(root,'build/connected.png'),clip:{x:4,y:94,width:1148,height:590}});
     assert.deepEqual(errors,[]);
     assert.equal(await box.locator('.ld-node').count(),14);
@@ -87,7 +87,7 @@ async function run(browser) {
     await apply({...schema.presets.space[1],spectrum:3});
     await page.waitForFunction(()=>frameRequests[0].length>=1);
     assert.deepEqual(await page.evaluate(()=>[frameRequests[0][0],frameRequests[1].length]),
-                     [schema.uri+'#spectrumFrame',0]);
+                     [schema.uri+'#spectrumFrame',1]);
     const meters=path.join(root,'build/meters.json');
     if(fs.existsSync(meters))await page.evaluate(({m,uri})=>{
         const host=instances[0],bins=k=>[m[k+'_20hz'],...Array.from({length:30},(_,i)=>m[k+i])];
@@ -121,7 +121,7 @@ async function run(browser) {
             assert(await row.locator('i').evaluate(n=>parseFloat(n.style.width)>0));
         }
         const panel=box.locator('canvas');
-        const point=f=>42+800*Math.log(f/20)/Math.log(1000);
+        const point=f=>42+772*Math.log(f/20)/Math.log(1000);
         for(const [hz,suffix] of [[20,'_20hz'],[25,'0'],[31.5,'1'],[40,'2'],[20000,'29']]){
             await panel.hover({position:{x:point(hz),y:68}});await frame();
             const text=await panel.getAttribute('aria-description');
@@ -233,7 +233,7 @@ async function run(browser) {
             await apply({hp_freq:5});await frame();
             const r=await node(0).boundingBox(),cx=r.x+r.width/2,cy=r.y+r.height/2;
             await page.mouse.move(cx,cy);await page.mouse.down();
-            await page.mouse.move(cx+80,cy,{steps:5});await page.mouse.up();await frame();
+            await page.mouse.move(cx+77.2,cy,{steps:5});await page.mouse.up();await frame();
             assert(Math.abs((await value('hp_freq'))-40)<.5);
             await page.mouse.down();await page.mouse.move(cx-15,cy,{steps:5});
             await page.mouse.up();await frame();
@@ -296,12 +296,12 @@ async function run(browser) {
         };
         const before=await value('b3_freq');
         await drag(node(3),27,-33);
-        assert(Math.abs((await value('b3_gain'))-5.74)<.18);
-        assert(Math.abs((await value('b3_freq'))/before-Math.pow(1000,27/800))<.025);
+        assert(Math.abs((await value('b3_gain'))-5.08)<.18);
+        assert(Math.abs((await value('b3_freq'))/before-Math.pow(1000,27/772))<.025);
         const bw=await value('b3_bw');
         await node(3).hover();await page.mouse.wheel(0,-100);
         await page.waitForFunction(old=>instances[0].controls.b3_bw.value<old,bw);
-        await drag(dial('b3_gain'),0,-18);assert((await value('b3_gain'))>9);
+        await drag(dial('b3_gain'),0,-18);assert(Math.abs((await value('b3_gain'))-(33/6.5+18*36/165))<.25);
         for(const s of ['gain','freq','bw'])await dial('b3_'+s).dblclick();
         assert.equal(await value('b3_gain'),0);
     }
@@ -344,9 +344,9 @@ async function run(browser) {
     await apply({spectrum:0});
     const off=await counts();
     await page.waitForTimeout(1020);
-    assert.deepEqual(await counts(),off);
+    assert((await counts())[0]>off[0]); // renew level meters only, no FFT
     assert.equal(await page.evaluate(()=>changes.length),controlsBefore);
-    console.log('PASS per-instance patch:Get, hidden tab, off screen, resume and Off without parameter writes');
+    console.log('PASS per-instance patch:Get, hidden tab, off screen, resume and visible level-only renewal without parameter writes');
     assert(!/No such symbol/.test(await page.textContent('body')));
     assert.deepEqual(errors,[]);
     console.log('PASS MOD GUI, 20 Hz to 20 kHz traces, pinned Low cut down to 5 Hz, Auto/Manual, detectors, 2 instances, M/S, bypass, restore, stereo jacks and zoom');

@@ -21,7 +21,7 @@ function(event,funcs) {
     let visible=false,timer=0;
     const requestFrame=state.requestFrame=()=>{
         clearTimeout(timer);
-        if(!visible||document.hidden||!root.isConnected||!v.spectrum||v[':bypass']||
+        if(!visible||document.hidden||!root.isConnected||v[':bypass']||
            typeof funcs.patch_get!=='function')return;
         if(canvas.getClientRects().length&&getComputedStyle(canvas).visibility==='visible'){
             // A closed MOD websocket can briefly outlive its editor.
@@ -32,6 +32,7 @@ function(event,funcs) {
     const visibility=()=>{
         requestFrame();
         if(visible&&!document.hidden)schedule();
+        else {clearTimeout(fallTimer);resetView(frequencies);}
     };
     const observe=new IntersectionObserver(entries=>{
         const last=entries[entries.length-1];
@@ -76,7 +77,7 @@ function(event,funcs) {
     /*RESPONSE*/
     // Both traces and the node editor share the same three decades.
     // The high-pass dial still reaches below the left edge.
-    const left=42,right=842,zero=132,scale=5.75;
+    const left=42,right=814,zero=144,scale=6.5;
     const minHz=centers[0],maxHz=centers[centers.length-1],span=Math.log(maxHz/minHz);
     const X=f=>left+(right-left)*Math.log(clamp(f,minHz,maxHz)/minHz)/span;
     const F=x=>minHz*Math.exp(span*clamp((x-left)/(right-left),0,1));
@@ -86,12 +87,27 @@ function(event,funcs) {
         let w=tau*F(i+left)/fs;
         return [Math.cos(w),Math.sin(w)];
     });
+    /*SCOPE*/
+    let detail=null;
+    const raw=(prefix,i)=>detail?detail[(prefix==='post'?frequencies.length:0)+i]:v[meterKey(prefix,i)]??-100;
+    const fineCenters=Array.from({length:241},(_,i)=>20*Math.pow(1000,i/240));
+    state.detailFrame=(source,data)=>{
+        if(source!==v.spectrum||v[':bypass']||!source||data.length!==2*fineCenters.length)return;
+        if(!visible||document.hidden)return;
+        if(frequencies!==fineCenters)resetView(fineCenters);
+        detail=data;schedule();
+    };
+    state.clearGraph=()=>{
+        detail=null;resetView();
+        for(let i=0;i<centers.length;i++)v[meterKey('fft',i)]=v[meterKey('post',i)]=-100;
+        schedule();
+    };
     function draw(){
         pending=false;
+        if(!visible||document.hidden||!root.isConnected)return;
         const k=keys[selected], sel=ink[selected];
         const split=keys.some(t=>on(t)&&v[t+'_target']!==0);
-        const inputColor='#a4bbff',outputColor='#ff9975';
-        const mid='#ffdb82',side='#7adcf5',link='#fae195';
+        const [link,mid,side]=routes;
         const legend=split?[[mid,'Mid'],[side,'Side']]:[[link,'Stereo']];
         let box=$('.ld-legend');
         if(box.dataset.n!==String(legend.length)){
@@ -103,9 +119,9 @@ function(event,funcs) {
             }
         }
         ctx.setTransform(2,0,0,2,0,0);
-        const gradient=ctx.createLinearGradient(0,0,0,280);
+        const gradient=ctx.createLinearGradient(0,0,0,304);
         gradient.addColorStop(0,'#141c27');gradient.addColorStop(1,'#0b111a');
-        ctx.fillStyle=gradient;ctx.fillRect(0,0,896,280);
+        ctx.fillStyle=gradient;ctx.fillRect(0,0,896,304);
         function line(x1,y1,x2,y2,stroke,w=1){
             ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
             ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke();
@@ -117,8 +133,8 @@ function(event,funcs) {
             const f=base*j;
             if(f<minHz||f>maxHz)continue;
             const x=X(f),major=labels.includes(f);
-            line(x,11,x,251,major?'#2a3544':'#1c2633');
-            if(major){ctx.fillStyle='#a5b6c8';ctx.fillText(f>=1000?(f/1000)+'k':f,x,265);}
+            line(x,11,x,275,major?'#2a3544':'#1c2633');
+            if(major){ctx.fillStyle='#a5b6c8';ctx.fillText(f>=1000?(f/1000)+'k':f,x-(f===maxHz?8:0),289);}
         }
         ctx.textAlign='right';
         for(let g=-18;g<=18;g+=6){
@@ -126,27 +142,19 @@ function(event,funcs) {
             ctx.fillStyle=g?'#97a9bf':'#dae2ec';
             ctx.fillText((g>0?'+':'')+g,32,Y(g));
         }
-        ctx.fillStyle='#9eadc1';ctx.fillText('dB',24,265);
-        if(v.spectrum){
-            ctx.textAlign='left';
-            for(let i=0;i<5;i++)ctx.fillText(i?-i*24:0,854,16+i*58);
-            ctx.fillText('dBFS',865,265);
-        }
-        ctx.save();ctx.beginPath();ctx.rect(left,9,right-left,244);ctx.clip();
-        const dual=v.spectrum===3, hasIn=!!(v.spectrum&1),hasOut=!!(v.spectrum&2);
-        const reading=(prefix,i)=>v[meterKey(prefix,i)]??-100;
-        const inLevel=i=>reading('fft',i), outLevel=i=>reading(dual?'post':'fft',i);
-        const sy=x=>16-58/24*clamp(x,-100,0);
+        ctx.fillStyle='#9eadc1';ctx.fillText('dB',24,289);
+        const sy=x=>15-258/96*clamp(x,-96,0);
+        meters(sy);
+        ctx.save();ctx.beginPath();ctx.rect(left,9,right-left,266);ctx.clip();
+        const active=v[':bypass']?0:v.spectrum,dual=active===3,hasIn=!!(active&1),hasOut=!!(active&2);
+        if(active)advance(performance.now());
+        const inLevel=i=>liveIn[i],outLevel=i=>liveOut[i],xs=frequencies.map(X);
         function spectrum(level,color,dashed,halo,alpha){
-            const fill=ctx.createLinearGradient(0,20,0,254);
+            const fill=ctx.createLinearGradient(0,20,0,275);
             fill.addColorStop(0,color+alpha);fill.addColorStop(1,color+'08');
-            const a=new Path2D();
-            centers.forEach((f,i)=>{
-                const x=X(f),y=sy(level(i));
-                if(i===0)a.moveTo(x,y);else a.lineTo(x,y);
-            });
+            const a=pathFor(xs,frequencies.map((_,i)=>sy(level(i))));
             const under=new Path2D(a);
-            under.lineTo(right,255);under.lineTo(left,255);under.closePath();
+            under.lineTo(right,275);under.lineTo(left,275);under.closePath();
             ctx.fillStyle=fill;ctx.fill(under);
             ctx.setLineDash(dashed?[5,3]:[]);
             ctx.lineWidth=halo+1.5;ctx.strokeStyle='#0c131d80';ctx.stroke(a);
@@ -156,6 +164,10 @@ function(event,funcs) {
         // Separate fills and line styles preserve both traces when levels coincide.
         if(hasOut)spectrum(outLevel,outputColor,false,dual?2:1.55,dual?'44':'74');
         if(hasIn)spectrum(inLevel,inputColor,dual,1.65,dual?'71':'83');
+        if(hasOut&&maxOut.some((p,i)=>p>liveOut[i]+.15)){
+            ctx.strokeStyle=peakColor;ctx.globalAlpha=.82;ctx.lineWidth=1.15;
+            ctx.stroke(pathFor(xs,maxOut.map(sy)));ctx.globalAlpha=1;
+        }
         const sums=[new Float64Array(points.length),new Float64Array(points.length)];
         function trace(data,color,width,fill,dashed){
             ctx.beginPath();ctx.setLineDash(dashed?[7,4]:[]);
@@ -174,6 +186,8 @@ function(event,funcs) {
                 const dir=v[t+'_dyn']===1?-1:1;
                 const end=curve(t,clamp(g+dir*v[t+'_range'],-18,18));
                 trace(end,ink[i]+'99',1,ink[i]+'0c',true);
+                if(v[t+'_shape']===3)
+                    trace(curve(t,clamp(g-dir*v[t+'_range'],-18,18)),ink[i]+'99',1,ink[i]+'0c',true);
             }
             const values=curve(t,clamp(g+delta(t),-18,18));
             for(let c=0;c<2;c++)if(v[t+'_target']!==2-c)
@@ -182,12 +196,12 @@ function(event,funcs) {
         }
         trace(sums[0],split?mid:link,2.1);
         if(split)trace(sums[1],side,2,null,true);
-        if(!v.spectrum)canvas.removeAttribute('aria-description');
-        if(v.spectrum){
-            const selectedBin=hover>=0&&!showTip&&hover<centers.length;
+        if(!active)canvas.removeAttribute('aria-description');
+        if(active){
+            const selectedBin=hover>=0&&!showTip&&hover<frequencies.length;
             if(selectedBin) {
-                const x=X(centers[hover]);
-                line(x,11,x,251,'#d7e5ff55');
+                const x=X(frequencies[hover]);
+                line(x,11,x,275,'#d7e5ff55');
                 for(const [active,level,color] of [[hasOut,outLevel,outputColor],[hasIn,inLevel,inputColor]]){
                     if(!active)continue;
                     ctx.beginPath();ctx.arc(x,sy(level(hover)),3,0,tau);
@@ -198,9 +212,10 @@ function(event,funcs) {
             ctx.textAlign='left';
             const val=n=>n<=-99.99?'−∞':sign(n);
             const items=[];
-            if(selectedBin)items.push(['#edf4ff',freq(centers[hover]),0]);
+            if(selectedBin)items.push(['#edf4ff',freq(frequencies[hover]),0]);
             if(hasIn)items.push([inputColor,'In'+(selectedBin?'  '+val(inLevel(hover))+' dBFS':''),dual?2:1]);
             if(hasOut)items.push([outputColor,'Out'+(selectedBin?'  '+val(outLevel(hover))+' dBFS':''),1]);
+            if(hasOut)items.push([peakColor,selectedBin?'Peak  '+val(maxOut[hover])+' dBFS':'Peak',1]);
             if(dual&&selectedBin&&Math.min(inLevel(hover),outLevel(hover))>-99.99)
                 items.push(['#e4edf9','Δ  '+sign(outLevel(hover)-inLevel(hover))+' dB',0]);
             if(selectedBin)canvas.setAttribute('aria-description',items.map(i=>i[1]).join(' · '));
@@ -227,9 +242,13 @@ function(event,funcs) {
             node.classList.toggle('off',!on(t));
             node.classList.toggle('below',v[t+'_freq']<minHz);
             node.setAttribute('aria-label',title(t)+', '+freq(v[t+'_freq'])+', '+channel(t));
+            if(v[t+'_shape']===3&&on(t)&&Math.abs(y-zero)>12)
+                line(x,zero,x,y,ink[i]+'99',1);
             node.setAttribute('aria-pressed',String(i===selected));
             if(i===selected&&showTip){
-                const txt=freq(v[t+'_freq'])+'   '+(cut(t)?'Res '+v[t+'_res'].toFixed(2):sign(v[t+'_gain'])+' dB   BW '+v[t+'_bw'].toFixed(2));
+                ctx.font='600 11px "DejaVu Sans",sans-serif';
+                const txt=freq(v[t+'_freq'])+'   '+note(v[t+'_freq'])+'   '+(cut(t)?'Res '+v[t+'_res'].toFixed(2):sign(v[t+'_gain'])+' dB   BW '+v[t+'_bw'].toFixed(2));
+                canvas.setAttribute('aria-description',txt);
                 const w=ctx.measureText(txt).width+20, x0=clamp(x-w/2,left+4,right-w-4),y0=y<54?y+22:y-45;
                 ctx.fillStyle='#060b12';ctx.fillRect(x0,y0,w,25);
                 ctx.strokeStyle=sel;ctx.lineWidth=1;ctx.strokeRect(x0,y0,w,25);
@@ -242,7 +261,12 @@ function(event,funcs) {
         pk.style.color=held>0?'#ff8b76':'#94efcc';
         const d=delta(k);
         $('.ld-change b').textContent=sign(d)+' dB';
-        $('.ld-change i').style.width=Math.min(100,Math.abs(d)/Math.max(.01,v[k+'_range']||0)*100)+'%';
+        const balance=v[k+'_shape']===3;
+        const amount=clamp(d/Math.max(.01,v[k+'_range']||0),-1,1);
+        const bar=$('.ld-change i');
+        bar.style.width=Math.abs(amount)*(balance?50:100)+'%';
+        bar.style.left=(balance?50+50*Math.min(0,amount):0)+'%';
+        bar.parentNode.classList.toggle('tilt',balance);
         if(!display.hidden) {
             const active=on(k)&&!!v[k+'_dyn']&&!v[':bypass'];
             display.classList.toggle('idle',!active);
@@ -257,11 +281,20 @@ function(event,funcs) {
     function schedule(){if(visible&&!document.hidden&&!pending){pending=true;requestAnimationFrame(draw);}}
     function field(name){return name==='spectrum'||name==='level'?name:keys[selected]+'_'+name;}
     const switches=$$('[data-field]');
-    const labels={shape:['Bell','Low shelf','High shelf'],target:['Stereo','Mid','Side'],dyn:['Static','Cut','Boost'],auto:['Manual','Auto'],spectrum:['Off','In','Out','In+Out']};
+    const labels={shape:['Bell','Low shelf','High shelf','Tilt'],target:['Stereo','Mid','Side'],dyn:['Static','Cut','Boost'],auto:['Manual','Auto'],spectrum:['Off','In','Out','In+Out']};
     for(const group of switches){
         const mode=group.dataset.field;
         labels[mode].forEach((label,i)=>{
             const el=button(group,'',label,()=>send(field(mode),i));
+            if(mode==='target'){
+                el.style.setProperty('--route',routes[i]);el.style.setProperty('--shade',routes[i]+'22');
+            }
+            if(mode==='shape'){
+                const forms=['M1 12H5C9 12 9 3 13 3S17 12 21 12H25','M1 4H8C14 4 12 12 18 12H25',
+                             'M1 12H8C14 12 12 4 18 4H25','M1 14H4C11 14 15 2 22 2H25M13 5V11'];
+                el.title=label+(i===3?' · Pivot at Frequency. Cut balances the two sides. Boost increases the contrast.':'');
+                el.innerHTML='<svg viewBox="0 0 26 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><path opacity=".34" d="M1 8H25"/><path stroke-width="1.8" d="'+forms[i]+'"/></svg>';
+            }
             el.setAttribute('aria-label',(mode==='auto'?'mode':mode)+' '+label);
         });
     }
@@ -327,7 +360,7 @@ function(event,funcs) {
                 name==='sensitivity'||name==='speed'?+x.toFixed(1)+' %':name==='ratio'?x.toFixed(1)+'∶1':name==='attack'||name==='release'?+x.toFixed(1)+' ms':
                 (name==='range'?x.toFixed(1):sign(x))+' dB';
             node.setAttribute('aria-valuetext',val.textContent);
-            text.textContent=desc;
+            text.textContent=name==='gain'&&v[k+'_shape']===3?'Tilt':desc;
         });
         listen(node);
         capture(node,e=>{
@@ -374,6 +407,9 @@ function(event,funcs) {
             tab.setAttribute('aria-pressed',String(i===selected));
             tab.classList.toggle('off',!on(t));
             tab.querySelector('span').textContent=freq(v[t+'_freq']);
+            tab.querySelector('small').textContent=note(v[t+'_freq']).split(' ')[0];
+            tab.querySelector('small').title=note(v[t+'_freq']);
+            tab.querySelector('i').style.color=on(t)?routes[v[t+'_target']]:'';
             tab.querySelector('i').textContent=on(t)?channel(t)+(v[t+'_dyn']===1?' ↓':v[t+'_dyn']===2?' ↑':''):'OFF';
         });
         const power=$('.ld-enable');
@@ -488,13 +524,13 @@ function(event,funcs) {
     }
     const xy=e=>{
         const r=plot.getBoundingClientRect();
-        return [(e.clientX-r.left)*896/r.width,(e.clientY-r.top)*280/r.height];
+        return [(e.clientX-r.left)*896/r.width,(e.clientY-r.top)*304/r.height];
     };
     keys.forEach((k,i)=>{
         const tab=button(cut(k)?$('.ld-strip'):rail,'ld-band','',()=>choose(i));
         if(cut(k))tab.classList.add('pin-'+k);
         tab.dataset.band=k;
-        add('b',tab).textContent=title(k);add('i',tab);add('span',tab);
+        add('b',tab).textContent=title(k);add('i',tab);add('span',tab);add('small',tab);
         tab.ondblclick=()=>toggle(k);
         setInk(tab,i);tabs.push(tab);
         const node=button($('.ld-nodes'),'ld-node',cut(k)?(i?'H':'L'):String(i),()=>choose(i));
@@ -538,17 +574,17 @@ function(event,funcs) {
         const x=xy(e)[0];
         if(x<left-10||x>right+10){hoverBand(-1);return;}
         let j=0;
-        while(j+1<centers.length&&x>(X(centers[j])+X(centers[j+1]))*.5)j++;
+        while(j+1<frequencies.length&&x>(X(frequencies[j])+X(frequencies[j+1]))*.5)j++;
         hoverBand(j);
     };
     canvas.onpointerleave=()=>hoverBand(-1);
     plot.ondblclick=e=>{
         if(e.target!==canvas)return;
         const [x,y]=xy(e);
-        newBand(F(x),(zero-y)/scale);
+        if(x>=left&&x<=right&&y>=9&&y<=275)newBand(F(x),(zero-y)/scale);
     };
     listen($('.ld-enable'),()=>toggle(keys[selected]));
-    listen($('.ld-peak'),()=>{send('reset_peak',1);v.reset_peak=0;});
+    listen($('.ld-peak'),()=>{send('reset_peak',1);v.reset_peak=0;maxOut.fill(-100);schedule();});
     state.spectrumFrame=frame=>{
         // Read-only patch:Set, 2 header values followed by two complete traces.
         // Never mix an old source or malformed payload into a newer selection.
@@ -568,17 +604,14 @@ function(event,funcs) {
             if(spec[k][4]||k.endsWith('_on'))x=Math.round(x);
         }
         if(v[k]===x)return;
-        if(k==='spectrum') {
-            hover=-1;
-            for(let i=0;i<centers.length;i++)v[meterKey('fft',i)]=v[meterKey('post',i)]=-100;
-        }
         v[k]=x;
+        if(k==='spectrum'||k===':bypass')state.clearGraph();
         if(/^b[0-9]+_(position|on)$/.test(k))arrange();
         // Let the host deliver the new control value before the first Get.
         if(k==='spectrum'||k===':bypass')queueMicrotask(requestFrame);
         if(spec[k]||k===':bypass')controls();else schedule();
     };
     event.ports.forEach(p=>{if(Number.isFinite(p.value))v[p.symbol]=p.value;});
-    arrange();controls();
+    resetView();arrange();controls();
     observe.observe(canvas);
 }

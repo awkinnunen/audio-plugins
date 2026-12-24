@@ -1,26 +1,23 @@
-# Luode EQ 0.8.0
+# Luode EQ 0.9.0
 
-**MOD pedalboard saving · LV2 14.2**
+Tilt pivots around the selected frequency. In dynamic mode **Cut** balances lows and highs, while **Boost** accentuates shifts in either direction. Try **Tilt · Balance** in the [browser demo](https://awkinnunen.github.io/audio-plugins/#luode).
 
-Luode EQ now publishes the live spectrum as a read-only property. This avoids a save error in Starless 19. The spectrum still updates when the panel is open. The plug-in URI, audio processing, port order and saved controls are unchanged. The Linux LV2 package uses the same metadata. The VST3 download is unchanged.
+The new display gives the spectrum more room, labels each band with its nearest note and shows cents while dragging. The thin line holds recent output peaks for 650 ms. In and Out meters stay visible with the spectrum off. Mid is green, Side is blue and Stereo is yellow.
 
-Start with five bands and add up to twelve. Press **+** to add a neutral bell, or double-click the response graph to place a band at the frequency and gain you want. Click a node to reveal its controls or drag the bar under the cards. **Off** preserves a band's settings. **−** removes it.
+Linux and the browser demo analyse 241 points per trace at 46.9 updates per second at 48 kHz. MOD keeps 31 points per trace and 11.7 updates per second. The browser handles drawing and decay.
 
-Every band supports Stereo, Mid and Side routing, dynamic Cut and Boost, and independent Auto or Manual control. Low cut and high cut stay at the ends of the strip. Saved projects retain the band order and bypass switches. The LV2 URI and the original parameter indices are unchanged.
+## Measured on MOD Dwarf
 
-## MOD Dwarf CPU
+Five static bands used 2.78% of one core. Five Auto bands used 7.33% with the spectrum off, 12.83% with both spectra visible and 6.93% with the panel hidden. The same setup in 0.8.0 used 6.81%, 12.12% and 7.06%, respectively. The 0.9.0 Off test includes the new level meters.
 
-Five static bands used 2.39% of one core. Five Auto bands used 6.81% with the spectrum off and 12.12% with both traces visible. When the panel closes, the analysers go to sleep and the dynamic bands keep working.
+[Full results](https://awkinnunen.github.io/audio-plugins/luode-cpu.html) cover 18 settings and five display modes. Each value is the median of five runs of one stereo instance on a Dwarf at 48 kHz with 256-frame blocks.
 
-Each result is the median of five runs on a Dwarf at 48 kHz with 256-frame blocks. [All 16 settings and measurement details](https://github.com/awkinnunen/audio-plugins/blob/luode-eq-v0.8.0-mod.1/luode/docs/dwarf.md)
+## Installation and compatibility
 
-## Downloads and installation
+- **Linux** — extract the complete `LuodeEQ.lv2` folder into `~/.lv2/` or `LuodeEQ.vst3` into `~/.vst3/`. Restart the host. Check older VST3 automation lanes that select shelf types by normalized value.
+- **MOD** — save your board and turn down monitoring before installing the matching SDK archive. Refresh the browser after the update. LV2 16.0 keeps the same URI and the previous 322 port indices. Two optional meter outputs are new. The Starless 19 save fix remains in place.
+- **Source** — the full source ZIP includes DPF and Pugl. The MOD source archive supplies the Cloud Builder recipe.
 
-- **Linux LV2** — extract the complete `LuodeEQ.lv2` folder into `~/.lv2/`.
-- **Linux VST3** — extract the complete `LuodeEQ.vst3` folder into `~/.vst3/`.
-- **MOD** — save your pedalboard and reduce the monitoring level. Use [Install on MOD](https://awkinnunen.github.io/audio-plugins/#luode) or choose the archive matching Dwarf, Duo X or Duo for the MOD SDK.
-- **Source** — the complete ZIP includes DPF and Pugl. The smaller MOD source archive is for the Builder recipe.
+REAPER 7.86 loaded both Linux editors, recovered settings and produced identical 24-bit renders at 48 kHz. The Dwarf package was installed and tested on hardware. Duo and Duo X were tested under ARM emulation.
 
-The updated metadata was checked with the Starless 19 save code and a simulated device. The Dwarf plug-in was also tested under ARM emulation. The hardware measurements above are from the preceding 0.8.0 build.
-
-[Try the browser demo](https://awkinnunen.github.io/audio-plugins/luode.html) · [Controls and build instructions](https://github.com/awkinnunen/audio-plugins/tree/luode-eq-v0.8.0-mod.1/luode)
+[Source and usage](https://github.com/awkinnunen/audio-plugins/tree/luode-eq-v0.9.0/luode) · [GPL v2 or later](https://github.com/awkinnunen/audio-plugins/blob/luode-eq-v0.9.0/luode/COPYING)

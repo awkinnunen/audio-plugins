@@ -89,7 +89,11 @@ int main(int argc,char **argv) {
                 for(int j=0;j<4;j++) {
                     const Spec *v=&bounds[(int)(random_value()*N_INPUTS)];
                     if(v->port>=P_B1_SPEED)continue;
-                    p[v->port]=v->lo+random_value()*(v->hi-v->lo);
+                    // Feed the reference only shapes it implements. Tilt has
+                    // its own pivot, direction and modulation tests.
+                    float max=v->hi;
+                    for(unsigned i=0;i<6;i++)if(v->port==P_B1_SHAPE+i*B_STRIDE)max=2;
+                    p[v->port]=v->lo+random_value()*(max-v->lo);
                 }
             }
             int n=sizes[k%(sizeof(sizes)/sizeof(sizes[0]))],in_place=k%2;

@@ -7,7 +7,7 @@ with wave.open('preview/bass.wav','rb') as wav:
     assert wav.getframerate()==48000 and wav.getnchannels()==1
     mono=np.frombuffer(wav.readframes(wav.getnframes()),dtype='<i2')/32768.
 x=np.column_stack([mono,mono])
-assert len(profile['keys'])==322 and len(defaults)==204
+assert len(profile['keys'])==324 and len(defaults)==204
 assert [defaults[f'b{i}_position'] for i in range(1,13)]==[1,2,3,4,5]+[0]*7
 base=dict(b3_dyn=1,b3_sensitivity=65,b3_range=4)
 all_on={f'b{i}_on':1 for i in range(1,13)}

@@ -14,7 +14,7 @@ async function main(){
         page.on('pageerror',e=>{errors.push(e.message);console.error(e);});
         page.on('console',m=>{if(m.type()==='error')console.error(m.text());});
         page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url());});
-        await page.goto(pathToFileURL(path.resolve('dist/Luode-EQ-0.8.0.html')).href);
+        await page.goto(pathToFileURL(path.resolve('dist/Luode-EQ-0.9.0.html')).href);
         async function checkDemoPreset() {
             assert.equal(await page.locator('#preset').inputValue(),'five');
             assert.equal(await page.locator('[data-band=b3] span').textContent(),'540 Hz');
@@ -81,6 +81,24 @@ async function main(){
         await page.locator('#preset').selectOption('fretless');
         assert.equal(await speed.getAttribute('aria-valuenow'),'50');
         assert.equal(await page.locator('[data-band=b3] span').textContent(),'420 Hz');
+        await page.locator('#preset').selectOption('tilt');
+        assert(await page.locator('[aria-label="shape Tilt"][aria-pressed=true]').isVisible());
+        const note=page.locator('.ld-band[aria-pressed=true] small');
+        assert.equal(await note.textContent(),'D3');
+        const node=await page.locator('.ld-node[aria-pressed=true]').boundingBox();
+        const x=node.x+node.width/2,y=node.y+node.height/2;
+        await page.mouse.move(x,y);
+        await page.mouse.down();
+        await page.waitForFunction(()=>document.querySelector('canvas').getAttribute('aria-description')?.includes('D3 -22 ct'));
+        // Move almost an octave. The button and the tooltip must change
+        // together even while dragging across another band's frequency.
+        const graph=await page.locator('canvas').boundingBox();
+        await page.mouse.move(x+72*graph.width/896,y-12,{steps:6});
+        await page.waitForFunction(()=>document.querySelector('canvas').getAttribute('aria-description')?.includes('C♯4 '));
+        assert.equal(await note.textContent(),'C♯4');
+        assert((await page.locator('canvas').getAttribute('aria-description')).includes(await note.getAttribute('title')));
+        await page.mouse.up();
+        console.log('PASS Tilt demo, band note and cents while dragging across octaves');
         await page.locator('#preset').selectOption('five');
         await checkDemoPreset();
         await page.locator('.ld-power').click();
@@ -103,7 +121,7 @@ async function main(){
         assert.deepEqual(errors,[]);
         console.log('PASS offline AudioWorklet, stereo bass, meters, bypass, presets, own file, reduced width and no network');
     }finally{await browser.close();}
-    const html=fs.readFileSync('dist/Luode-EQ-0.8.0.html','utf8');
+    const html=fs.readFileSync('dist/Luode-EQ-0.9.0.html','utf8');
     const mod=new WebAssembly.Module(Buffer.from(html.match(/compile\(bytes\('([a-zA-Z0-9+/=]+)'\)/)[1],'base64'));
     const api=new WebAssembly.Instance(mod).exports;api._initialize();
     const N=schema.keys.length,io=new Float32Array(api.memory.buffer,api.luode_init(),N+256);

@@ -28,6 +28,9 @@ cases={'Bypass':{'enabled':0},'Default':{},'AllOff':equalizer(0,1),
        'Fretless':schema['presets']['fretless'][1],
        'MidSide':schema['presets']['space'][1],
        'Bite':schema['presets']['edge'][1]}
+# Change only the shape in each comparison with Auto1 or Auto5.
+cases['Tilt1']=cases['Auto1']|{'b1_shape':3}
+cases['Tilt5']=cases['Auto5']|{'b3_shape':3}
 params=[[s.get(p['symbol'],p['default']) for p in schema['inputs']] for s in cases.values()]
 assert len(schema['inputs'])==204 and len(x)==240000
 data=struct.pack('<III',len(cases),len(x),len(schema['inputs']))

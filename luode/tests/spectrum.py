@@ -41,7 +41,9 @@ if not all((root/f).exists() for f in ['luode.so','schema.json','host']):
 old=json.loads((root/'schema.json').read_text())
 assert profile['keys'][:196]==old['keys']+['fft_20hz','post_20hz','display_request','display_notify']+[f'b{i}_speed' for i in range(1,7)]
 assert profile['outputs'][:len(old['outputs'])]==old['outputs']
-for a,b in zip(old['inputs'],profile['inputs']):assert a|{'default':b['default']}==b
+for a,b in zip(old['inputs'],profile['inputs']):
+    if a['symbol'].endswith('_shape'):a=a|dict(hi=3,items=a['items']+['Tilt'])
+    assert a|{'default':b['default']}==b
 assert all(profile[k]==old[k] for k in ('uri','audio'))
 legacy={p['symbol']:p['default'] for p in old['inputs']}
 previous=[root/'host',root/'luode.so']

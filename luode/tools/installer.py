@@ -63,7 +63,7 @@ def verify():
     uncached = request("/effect/get_non_cached" + query)
     p = meta["ports"]
     gui = meta.get("gui") or {}
-    return (meta["name"] == NAME and int(meta["minorVersion"]) == 14 and int(meta["microVersion"]) == 2
+    return (meta["name"] == NAME and int(meta["minorVersion"]) == 16 and int(meta["microVersion"]) == 0
             and len(p["audio"]["input"]) == len(p["audio"]["output"]) == 2
             and PORTS <= {port["symbol"] for port in p["control"]["input"]}
             and {"fast1","slow1","ref6","fft0","fft29","post0","post29","fft_20hz","post_20hz"} <= {port["symbol"] for port in p["control"]["output"]}
@@ -102,7 +102,7 @@ def install(data, write):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Luode EQ 0.8.0, MOD Dwarf")
+    parser = argparse.ArgumentParser(description="Luode EQ 0.9.0, MOD Dwarf")
     options = parser.add_mutually_exclusive_group()
     options.add_argument("--check", action="store_true", help="Tarkista paketti paikallisesti (oletus).")
     options.add_argument("--status", action="store_true", help="Tarkista USB-yhteys ja asennuksen tila.")
@@ -112,7 +112,7 @@ def main():
         data = z.read("bundle.tar.gz")
         if hashlib.sha256(data).hexdigest() != z.read("SHA256").decode():
             raise RuntimeError("Paketin tarkistussumma ei täsmää.")
-    print("Luode EQ 0.8.0, Dwarf. Paketti OK.", flush=True)
+    print("Luode EQ 0.9.0, Dwarf. Paketti OK.", flush=True)
     if args.status or args.install:
         install(data, args.install)
 

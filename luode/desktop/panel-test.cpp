@@ -14,6 +14,17 @@ struct Probe : Panel {
     }
 };
 int main(){
+    char text[32];note(text,sizeof text,440);
+    assert(!std::strcmp(text,"A4 0 ct"));
+    note(text,sizeof text,440*std::exp2((-44.+.03)/12));
+    assert(!std::strcmp(text,"C♯1 +3 ct"));
+    Scope sc;
+    sc.raw[0][0]=-6;sc.raw[1][0]=-9;
+    sc.advance(3,1000);
+    sc.raw[1][0]=-63;sc.advance(3,1092);
+    assert(std::abs(sc.live[1][0]-(-63+54/std::exp(1.)))<.001);
+    sc.advance(3,1650);assert(sc.peak[0]==-9);
+    sc.advance(3,1900);assert(sc.peak[0]==-15);
     Probe a;
     for(int i=0;i<N_INPUTS;++i) {
         auto& s=bounds[i];assert(param[s.port]==i);
@@ -27,6 +38,15 @@ int main(){
         auto click=[&](double x,double y) {
             a.press(x,y);a.release();a.paint(cr);
         };
+        click(207,442);assert(a.v[P_B3_SHAPE]==3);
+        click(304,442);assert(a.v[P_B3_TARGET]==1);
+        click(347,442);assert(a.v[P_B3_TARGET]==2);
+        a.single(P_SPECTRUM,3);
+        float bins[2*hdCount];
+        std::fill_n(bins,hdCount,-30.f);std::fill_n(bins+hdCount,hdCount,-24.f);
+        a.detailFrame(3,bins);a.paint(cr);
+        assert(a.scope.count==hdCount&&a.scope.peak[0]==-24.f);
+        a.single(P_SPECTRUM,0);assert(a.scope.count==FFT_BANDS);
         while(a.count<BAND_COUNT) {
             int old=a.count;
             click(765,380);assert(a.count==old+1 && a.band==a.count);

@@ -2,6 +2,7 @@
 #pragma once
 #include "Schema.hpp"
 #include "filters.h"
+#include "Scope.hpp"
 #include <cairo.h>
 #include <algorithm>
 #include <chrono>
@@ -14,9 +15,9 @@ using Clock = std::chrono::steady_clock;
 inline double ms() {
     return std::chrono::duration<double,std::milli>(Clock::now().time_since_epoch()).count();
 }
-constexpr int width=980, height=602, left=66, right=913, top=72, bottom=317;
+constexpr int width=980, height=602, left=62, right=876, top=58, bottom=334;
 constexpr int colors[]={0xacc6df,0xffa345,0xffd85a,0x82e99f,0x44e0d9,0x77aeff,0xd7a0ff,0xff9585,0x55e6bd,0xfac471,0x8ad2ff,0xe89ce7,0xbdd876,0xf590b4};
-constexpr int ink=0xeaf0f6, muted=0x9cadc1, mint=0x62e9c3, mid=0xffd269, side=0x66daf6, dark=0x0f1721;
+constexpr int ink=0xeaf0f6, muted=0x9cadc1, mint=0x62e9c3, dark=0x0f1721;
 constexpr int last=BAND_COUNT+1, nodes=last+1, visible=5;
 constexpr int offsets[]={P_HP_ON,P_B1_ON,P_B2_ON,P_B3_ON,P_B4_ON,P_B5_ON,P_B6_ON,
                          P_B7_ON,P_B8_ON,P_B9_ON,P_B10_ON,P_B11_ON,P_B12_ON,P_LP_ON};
@@ -50,6 +51,14 @@ struct Panel {
     double startX=0,startY=0,lastX=-1,lastY=-1,clickTime=-1e6,startValue=0,startGain=0;
     double hover=-1,lastFrame=-1e6,nextRequest=0;
     bool dirty=true,opened=false;
+    Scope scope;
+    bool due(double now) const {return (dirty||(scope.next>0&&now>=scope.next))&&now-lastFrame>=15;}
+    void detailFrame(int src,const float* bins) {
+        if(!src||src!=int(v[P_SPECTRUM])||!v[P_ENABLED])return;
+        for(int k=0;k<2*hdCount;k++)if(!std::isfinite(bins[k])||bins[k]<-100||bins[k]>24)return;
+        scope.frame(src,bins,bins+hdCount,ms());dirty=true;
+    }
+    int overShape=-1;
     Zone zones[64];
     cairo_t *cr=nullptr;
     Panel() {
@@ -142,7 +151,7 @@ struct Panel {
             if(p>=P_B1_POSITION)arrange();
             else for(const auto& t:band_ports)if(p==unsigned(t.base)){arrange();break;}
         }
-        if(p==P_SPECTRUM||p==P_ENABLED)nextRequest=0;
+        if(p==P_SPECTRUM||p==P_ENABLED){nextRequest=0;scope.reset();}
         if(param[p]>=0||p<=P_PEAK||p>=P_FAST1||v[P_SPECTRUM])dirty=true;
     }
     void change(int p,double d) {
@@ -182,6 +191,7 @@ struct Panel {
         return result;
     }
     void release() {
+        if(drag>=0)dirty=true;
         if(drag==P_RESET_PEAK)change(drag,0);
         if(drag>=0)gesture(drag,false);
         if(second>=0)gesture(second,false);
@@ -215,7 +225,7 @@ struct Panel {
                 choose(p);previous=1000+p;
                 if(twice && previous==before)toggleBand(p);
             } else if(z.option==toggle){if(p==offsets[band])toggleBand(band);else single(p,!v[p]);}
-            else if(z.option==peak) {drag=P_RESET_PEAK;gesture(drag,true);change(drag,1);}
+            else if(z.option==peak) {std::fill_n(scope.peak,scope.count,-100.);drag=P_RESET_PEAK;gesture(drag,true);change(drag,1);}
             else if(z.option==knob) {
                 previous=p;
                 if(twice && before==p)single(p,bounds[param[p]].initial);
@@ -236,6 +246,10 @@ struct Panel {
     }
     void motion(double a,double b,bool fine) {
         if(sliding){moveThumb(a);return;}
+        int shape=-1;
+        if(!cut(band)&&drag<0)for(int i=0;i<nzones;i++)
+            if(zones[i].port==offsets[band]+1&&zones[i].contains(a,b))shape=zones[i].option;
+        if(shape!=overShape){overShape=shape;dirty=true;}
         double h=a>=left&&a<=right&&b>=top&&b<=bottom?a:-1;
         if(h!=hover){hover=h;dirty=true;}
         if(drag<0||drag==P_RESET_PEAK)return;
@@ -247,7 +261,7 @@ struct Panel {
     }
     void wheel(double a,double b,double delta,bool fine) {
         if(opened||drag>=0||sliding)return;
-        if(a>=railX&&a<=railX+railW&&b>=357&&b<=417){
+        if(a>=railX&&a<=railX+railW&&b>=360&&b<=421){
             if(delta)scrollTo(first+(delta>0?-1:1));
             return;
         }

@@ -34,8 +34,10 @@ lines.append('};\n}')
 (dest/'Schema.hpp').write_text('\n'.join(lines)+'\n')
 notifications = ['[ ui:plugin <'+uri+'> ; lv2:symbol "'+p["symbol"]+'" ; ui:protocol ui:floatProtocol ]'
                  for p in s['outputs']]
+notifications.append('[ ui:plugin <'+uri+'> ; lv2:symbol "display_notify" ; ui:protocol atom:eventTransfer ; ui:notifyType atom:Object ]')
 (dest/'editor.ttl').write_text(f"""@prefix ui: <http://lv2plug.in/ns/extensions/ui#> .
 @prefix lv2: <http://lv2plug.in/ns/lv2core#> .
+@prefix atom: <http://lv2plug.in/ns/ext/atom#> .
 @prefix urid: <http://lv2plug.in/ns/ext/urid#> .
 <{uri}> ui:ui <{uri}#editor> .
 <{uri}#editor> a ui:X11UI ;

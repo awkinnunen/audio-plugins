@@ -1,4 +1,4 @@
-# Luode EQ 0.8.0 for Linux x86-64
+# Luode EQ 0.9.0 for Linux x86-64
 
 Close your host, copy the complete LuodeEQ.lv2 folder to `~/.lv2/` or the LuodeEQ.vst3 folder to `~/.vst3/`, then open your host and search for Luode EQ. The editor uses X11 and Cairo. Connect stereo inputs and outputs. Use a project rate from 44.1 to 96 kHz.
 
@@ -19,3 +19,11 @@ The left scale shows gain. The right scale shows spectrum level in dBFS. Hover o
 Use Linux x86-64 with X11 or XWayland and the Cairo runtime. LV2 needs glibc 2.29 or newer and VST3 needs glibc 2.34 or newer. The plug-in has zero reported latency. Stay within 44.1–96 kHz. Outside this range the LV2 engine declines instantiation and the VST3 adapter passes audio through unchanged.
 
 The MOD Dwarf archive targets ARM64. Keep the desktop package and the MOD archive on their respective systems. Both LV2 builds use the same plug-in URI.
+
+## New in 0.9.0
+
+The four filter icons select Bell, Low shelf, High shelf and Tilt. A positive Tilt lowers the bass and lifts the treble by the same number of decibels. Frequency is the 0 dB pivot. In dynamic mode, Cut reduces the contrast between the two sides and Boost increases it. Both can swing in either direction.
+
+The note on each band assumes A4 = 440 Hz. Drag a node for cents. Stereo is yellow, Mid is green and Side is blue. The thin line tracks recent output peaks. The two bars show the louder sample peak across left and right before and after the EQ. They still work with the spectrum off.
+
+Shape now includes a fourth value. Check any old VST3 automation lanes that select shelf types by normalized value.

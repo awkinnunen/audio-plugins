@@ -8,6 +8,7 @@ Luode EQ is an independent modification of [fil4.lv2 v0.8.13](https://github.com
 - Luode EQ 0.4.0 adds a 20 Hz to 20 kHz editor and an original multirate spectrum analyser. The main and bass FFTs use a shared plan and scheduled, bounded work in src/spectrum.h.
 - Luode EQ 0.4.1 optimizes stable static bands in short blocks, skips idle sections, and reduces repeated stereo routing and level conversions.
 - Luode EQ 0.5.0 adds visibility-controlled spectra via LV2 Atom and Patch, grouped FFT processing, NEON decimation on ARM64 and reuse of identical frames.
+- Luode EQ 0.9.0 (2026-12-24) adds the centred Tilt response, signed low/high dynamics, multi-resolution desktop analysis, monotone curve interpolation, pitch labels and dual level meters.
 - Luode EQ and the x42 filter code are free software under the GNU General Public License, version 2 or (at your option) any later version. See COPYING. Distributed without any warranty, including merchantability or fitness for a particular purpose.
 - The LV2 Core, Atom and URID headers are covered by lv2/LV2-NOTICE.txt. The wave mark comes from the Plugarikehitys workspace (Aaltologo-H). The installer and test scaffolding are adapted from the local Bass Filter EQ project.
 

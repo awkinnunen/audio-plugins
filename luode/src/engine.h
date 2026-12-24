@@ -17,13 +17,14 @@ static inline double ramp(Ramp *r) {
 }
 
 typedef struct {
-    Filter eq[3], detection;
+    Filter eq[3], detection, bass;
     Ramp mix[2];
     unsigned count;
     int target,shape,dyn;
     double freq,width,base,applied;
     double threshold,range,slope,attack,release;
     double peak,delta;
+    double low_energy,high_energy,balance,balance_rate;
     unsigned hold,hold_time;
     bool configured,automatic;
     Automatic tracker;
@@ -73,10 +74,19 @@ static void configure(Section *b,const float *p,const float *mode,double rate,in
         b->automatic=automatic;
         if(changed_detector) {
             b->peak=0; b->hold=0;
+            b->low_energy=b->high_energy=b->balance=0;
             if(dyn) {
                 memset(&b->detection,0,sizeof(Filter));
                 aim(&b->detection,sidechain(shape,f,bw),0);
-                if(automatic)auto_init(&b->tracker,rate,f*rate,bw,shape);
+                if(shape==3) {
+                    memset(&b->bass,0,sizeof(Filter));
+                    aim(&b->bass,sidechain(1,f,bw),0);
+                    b->balance_rate=speed(rate,limit(1000./(f*rate),12,40));
+                }
+                if(automatic) {
+                    auto_init(&b->tracker,rate,f*rate,bw,shape);
+                    if(shape==3)b->tracker.nominal=-5.;
+                }
             }
         }
         b->tracker.offset=.30*(mode[1]-50.);
@@ -118,7 +128,7 @@ static void setup(Bank *s,const float *p,const float *previous,double rate) {
         if(b->eq[0].left||b->mix[0].left||b->mix[1].left||b->dyn)s->steady=false;
         if(b->dyn) {
             s->det[s->n_det++]=b;
-            if(b->target||!b->automatic)s->stereo_auto=false;
+            if(b->target||!b->automatic||b->shape==3)s->stereo_auto=false;
         }
         if(b->mix[0].v||b->mix[1].v||b->mix[0].left||b->mix[1].left||b->eq[0].left) {
             s->active[s->n_eq++]=b;
@@ -134,6 +144,18 @@ static inline void detect(Section *b,double mid,double side) {
     double input=0;
     if(b->target!=2)input+=fabs(tick(&d->c,d->m,mid));
     if(b->target!=1)input+=fabs(tick(&d->c,d->m+1,side));
+    if(b->shape==3) {
+        // Matched Butterworth high/low detectors. Follow the stronger side
+        // with the normal dynamics controller. The signed power contrast
+        // below determines direction independently of threshold and range.
+        Filter *lo=&b->bass;
+        double bass=0;
+        if(b->target!=2)bass+=fabs(tick(&lo->c,lo->m,mid));
+        if(b->target!=1)bass+=fabs(tick(&lo->c,lo->m+1,side));
+        b->low_energy+=bass*bass;
+        b->high_energy+=input*input;
+        if(bass>input)input=bass;
+    }
     if(b->automatic) {
         const double wide=b->target==1?fabs(mid):b->target==2?fabs(side):fabs(mid)+fabs(side);
         auto_sample(&b->tracker,input,wide);
@@ -147,7 +169,15 @@ static inline void dynamics(Section *b) {
     double d=b->automatic ? automatic_gain(&b->tracker,b->range,fabs(b->delta),&attack,&release)
                           : limit((db(b->peak)-b->threshold)*b->slope,0,b->range);
     if(b->dyn==1)d=-d;
-    b->delta+=(fabs(d)>fabs(b->delta)?attack:release)*(d-b->delta);
+    if(b->shape==3) {
+        const double sum=b->low_energy+b->high_energy;
+        const double contrast=sum>1e-10?(b->high_energy-b->low_energy)/sum:0;
+        b->balance+=b->balance_rate*(contrast-b->balance);
+        if(fabs(b->balance)<1e-15)b->balance=0;
+        b->low_energy=b->high_energy=0;
+        d*=b->balance;
+    }
+    b->delta+=(fabs(d)>fabs(b->delta)||d*b->delta<0?attack:release)*(d-b->delta);
     if(fabs(b->delta-d)<.00025)b->delta=d;
     const double next=limit(b->base+b->delta,-18,18);
     if(fabs(next-b->applied)>.001 || (b->delta==d&&next!=b->applied)) update_band(b,QUANTUM);
@@ -175,6 +205,7 @@ static inline void sweep(Bank *bank) {
         if(b->dyn) {
             dynamics(b);
             quiet(b->detection.m);quiet(b->detection.m+1);
+            if(b->shape==3){quiet(b->bass.m);quiet(b->bass.m+1);}
         }
         for(unsigned j=0;j<b->count;j++)for(int k=0;k<2;k++) {
             Memory *m=b->eq[j].m+k;

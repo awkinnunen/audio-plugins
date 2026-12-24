@@ -22,7 +22,7 @@ struct Editor final : Panel {
     LV2UI_Controller host=nullptr;
     const LV2UI_Touch* touch=nullptr;
     Query query{};
-    uint32_t eventId=0;
+    uint32_t eventId=0,setId=0,valueId=0,vectorId=0,floatId=0;
     void writeControl(unsigned p,float value) override { send(host,p,sizeof value,0,&value); }
     void gesture(unsigned p,bool begin) override {
         if(touch)touch->touch(touch->handle,p,begin);
@@ -33,7 +33,10 @@ struct Editor final : Panel {
         query.object.atom={sizeof(Query)-sizeof(LV2_Atom),id(LV2_ATOM__Object)};
         query.object.body={0,id("http://lv2plug.in/ns/ext/patch#Get")};
         query.key={id("http://lv2plug.in/ns/ext/patch#property"),0,{4,id(LV2_ATOM__URID)}};
-        query.value=id(LUODE_URI "#spectrumFrame");
+        query.value=id(LUODE_URI "#detailFrame");
+        setId=id("http://lv2plug.in/ns/ext/patch#Set");
+        valueId=id("http://lv2plug.in/ns/ext/patch#value");
+        vectorId=id(LV2_ATOM__Vector);floatId=id(LV2_ATOM__Float);
         eventId=id(LV2_ATOM__eventTransfer);
         struct Option {uint32_t context,subject,key,size,type;const void* value;};
         const auto sr=id("http://lv2plug.in/ns/ext/parameters#sampleRate");
@@ -47,6 +50,26 @@ struct Editor final : Panel {
                 if(value>=44100&&value<=96000)rate=value;
             }
         }
+    }
+    void notify(const void *data,uint32_t size) {
+        // Hosts deliver a single Atom object, without the sequence/event header.
+        struct Packet {
+            Query header;
+            LV2_Atom_Property_Body key;
+            LV2_Atom_Vector_Body vector;
+            float version,mode,bins[2*hdCount];
+        } packet;
+        static_assert(sizeof(Packet)==2000);
+        if(size!=sizeof(packet))return;
+        std::memcpy(&packet,data,size);
+        auto& q=packet.header;
+        if(q.object.atom.size!=size-sizeof(LV2_Atom)||q.object.atom.type!=query.object.atom.type||
+           q.object.body.otype!=setId||q.key.key!=query.key.key||q.key.value.type!=query.key.value.type||
+           q.key.value.size!=4||q.value!=query.value||packet.key.key!=valueId||
+           packet.key.value.type!=vectorId||packet.key.value.size!=sizeof(packet.vector)+sizeof(packet.bins)+8||
+           packet.vector.child_size!=4||packet.vector.child_type!=floatId||
+           packet.version!=1||packet.mode!=v[P_SPECTRUM])return;
+        detailFrame(int(packet.mode),packet.bins);
     }
     int w=width,h=height;
     void resize(int a,int b) {
@@ -76,10 +99,10 @@ struct Editor final : Panel {
             nextRequest=now+650;
             XWindowAttributes attr{};
             visible=XGetWindowAttributes(display,window,&attr)&&attr.map_state==IsViewable;
-            if(visible&&eventId&&v[P_SPECTRUM]&&v[P_ENABLED])
+            if(visible&&eventId&&v[P_ENABLED])
                 send(host,P_DISPLAY_REQUEST,sizeof query,eventId,&query);
         }
-        if(visible&&dirty&&now-lastFrame>=30) {
+        if(visible&&due(now)) {
             cairo_t* c=cairo_create(surface);
             cairo_push_group(c);paint(c);cairo_pop_group_to_source(c);cairo_paint(c);
             cairo_destroy(c);cairo_surface_flush(surface);XFlush(display);
@@ -126,7 +149,12 @@ LV2UI_Handle create(const LV2UI_Descriptor*,const char* uri,const char*,LV2UI_Wr
     return e;
 }
 void event(LV2UI_Handle handle,uint32_t port,uint32_t size,uint32_t format,const void* data) {
-    if(format||!data||size!=sizeof(float))return;
+    auto* editor=static_cast<Editor*>(handle);
+    if(!data)return;
+    if(format&&format==editor->eventId&&port==P_DISPLAY_NOTIFY) {
+        editor->notify(data,size);return;
+    }
+    if(format||size!=sizeof(float))return;
     float value;std::memcpy(&value,data,sizeof value);
     static_cast<Editor*>(handle)->receive(port,value);
 }

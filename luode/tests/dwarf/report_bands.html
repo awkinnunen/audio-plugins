@@ -32,7 +32,7 @@ footer,.note{font-size:13px}.note{max-width:92ch}.compact{display:none}
 @media(max-width:410px){body{padding-inline:10px}table{font-size:12px;line-height:1.3}thead th:first-child{width:36%}td span{padding-inline:0}header a{font-size:13px}}
 </style></head>
 <body>
-<header><b>Luode <span>EQ &nbsp;·&nbsp; 0.8.0</span></b><a href="luode.html">Try the EQ ↗</a></header>
+<header><b>Luode <span>EQ &nbsp;·&nbsp; 0.9.0</span></b><a href="luode.html">Try the EQ ↗</a></header>
 <small>MOD Dwarf &nbsp; / &nbsp; 48 kHz &nbsp; / &nbsp; 256 frames</small>
 <h1>How much CPU does Luode use?</h1>
 <p>Five Auto bands used <strong>@@normal@@</strong> of one core with the spectrum off. Showing both traces raised that to <strong>@@plot@@</strong>. With the panel closed, it settled at <strong>@@asleep@@</strong>.</p>
@@ -40,8 +40,9 @@ footer,.note{font-size:13px}.note{max-width:92ch}.compact{display:none}
 <table aria-label="CPU as a percentage of one core by EQ setting and spectrum display">
 <thead><tr><th scope="col">Band setup</th><th scope="col">Off</th><th scope="col">Hidden</th><th scope="col">In</th><th scope="col">Out</th><th scope="col">In+Out</th></tr></thead>
 <tbody>@@rows@@</tbody></table>
-<p class="note"><strong>Hidden</strong> means In+Out is selected and the analyser has gone to sleep. The detectors for active dynamic bands stay on. Bypass switches off processing for the entire plug-in.</p>
+<p class="note"><strong>Off</strong> keeps the level bars active with both spectra disabled. <strong>Hidden</strong> means In+Out is selected and the analyser has gone to sleep. The detectors for active dynamic bands stay on. Bypass switches off processing for the entire plug-in.</p>
 <p>Five active Auto bands with seven bypassed cards used <strong>@@inactive@@</strong>. Enabling all twelve used <strong>@@full@@</strong>. Both readings were taken with the spectrum off.</p>
+<p class="note"><strong>Compared with 0.8.0</strong> &nbsp;@@comparison@@</p>
 <details><summary>Test setup and repeatability</summary>
 <p>@@method@@</p><p>@@design@@</p><p>@@order@@</p>
 <p>The results CSV includes the range across runs, processing time for the 99th percentile block and the longest measured block. Actual pedalboard load depends on the other effects and routing.</p></details>

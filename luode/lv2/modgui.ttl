@@ -68,4 +68,6 @@
         [ lv2:symbol "delta12" ],
         [ lv2:symbol "fast12" ],
         [ lv2:symbol "slow12" ],
-        [ lv2:symbol "ref12" ] ] .
+        [ lv2:symbol "ref12" ],
+        [ lv2:symbol "in_meter" ],
+        [ lv2:symbol "out_meter" ] ] .

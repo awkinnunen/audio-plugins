@@ -9,3 +9,12 @@ void luode_editor_request(LV2_Handle handle) {
 void luode_desktop_mode(LV2_Handle handle) {
     ((Plugin *)handle)->preview=true;
 }
+#ifdef LUODE_DETAIL
+unsigned luode_detail(LV2_Handle handle,unsigned *serial,float *bins) {
+    Plugin *x=handle;
+    if(!x->high||*serial==x->serial)return 0;
+    *serial=x->serial;
+    for(int i=0;i<2;++i)memcpy(bins+i*DETAIL_COUNT,x->detail[i].db,DETAIL_COUNT*sizeof(float));
+    return x->spectrum.source;
+}
+#endif

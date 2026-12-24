@@ -166,8 +166,8 @@ static inline float energy(const Pair *buf,int n,int k) {
 // A tone halfway between two Hann bins otherwise reads up to 1.42 dB low.
 // Estimate the fractional-bin offset at a local peak. The polynomial
 // approximates pi*d*(1-d^2)/sin(pi*d) over half a bin without a trig call.
-static inline float bass_peak(const Pair *buf,int k,float power) {
-    float l=energy(buf,ZOOM,k-1),r=energy(buf,ZOOM,k+1);
+static inline float window_peak(const Pair *buf,int n,int k,float power) {
+    float l=energy(buf,n,k-1),r=energy(buf,n,k+1);
     if(power<l||power<r||power<1e-12f)return power;
     l=sqrtf(l); r=sqrtf(r);
     float d=2*(r-l)/(l+2*sqrtf(power)+r);
@@ -179,7 +179,7 @@ static inline void read_bins(Spectrum *s,const Pair *buf,int n,const uint8_t *ma
         const int b=map[k];
         if(b==FFT_BANDS)continue;
         float e=energy(buf,n,k);
-        if(n==ZOOM)e=bass_peak(buf,k,e);
+        if(n==ZOOM)e=window_peak(buf,n,k,e);
         if(e>s->power[b])s->power[b]=e;
     }
 }
