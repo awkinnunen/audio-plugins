@@ -165,7 +165,7 @@ function card(p) {
   const stats=performanceDetails(p)
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v='+(p.id==='luode'?'13':'10')
+    const path=p.id+'.html?v='+(p.id==='luode'?'14':'10')
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         ${intro}${stats}

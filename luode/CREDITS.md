@@ -11,6 +11,6 @@ Luode EQ is an independent modification of [fil4.lv2 v0.8.13](https://github.com
 - Luode EQ and the x42 filter code are free software under the GNU General Public License, version 2 or (at your option) any later version. See COPYING. Distributed without any warranty, including merchantability or fitness for a particular purpose.
 - The LV2 Core, Atom and URID headers are covered by lv2/LV2-NOTICE.txt. The wave mark comes from the Plugarikehitys workspace (Aaltologo-H). The installer and test scaffolding are adapted from the local Bass Filter EQ project.
 
-No ABotte or FabFilter code, binaries or graphics are included. Luode EQ is unaffiliated with the original plugin authors.
+No other plug-in binaries, code or graphics were used. Luode EQ is unaffiliated with the original plugin authors.
 
 The separate browser preview includes the CC0 1.0 Baby Blue bass riff from Bass Filter EQ, assembled from [Karoryfer Black and Blue Basses](https://github.com/sfzinstruments/karoryfer.black-and-blue-basses/tree/6e7d674cdb41be7a54dbccb15472401ad01099b9). A quiet delayed component adds stereo width for testing. The preview uses Zig 0.17.1's wasm32-wasi C runtime. See preview/NOTICES.txt. These assets and runtime are only used by the standalone demo.
