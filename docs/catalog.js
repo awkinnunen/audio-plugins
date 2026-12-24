@@ -16,7 +16,7 @@ const helm = mine+'Helm-Bass-Synth-Suite/releases/download/v1.0.0-mod.1/'
 const upstream = git+'danimourinho/bass-prism'
 const link = (url,text) => '<a href="'+url+'">'+text+' '+svg('external')+'</a>'
 const trackerFiles=mine+'Double-Tracker/releases/download/'+trackerTag+'/'
-const luodeTag = 'luode-eq-v0.8.0-mod.1'
+const luodeTag = 'luode-eq-v0.9.0'
 const luodeFiles = native+'download/'+luodeTag+'/'
 const plugins = [
   {
@@ -33,18 +33,18 @@ const plugins = [
   {
     id:'luode', name:'Luode EQ', type:'Stereo dynamic EQ', repo:mine+'audio-plugins',
     project:mine+'audio-plugins/tree/main/luode',
-    art:[['luode.png?v=080','Linux · Auto'],['luode-manual.png?v=080','Linux · Manual'],['luode-mod.png?v=080','MOD Dwarf']],
-    text:'Tame a ringing note or bring out the attack of a bass line. Start with five bands and add up to twelve. Use Stereo, Mid or Side on each band. Compare the input and output spectra while you adjust the curve.',
+    art:[['luode.png?v=090','Linux · Auto'],['luode-manual.png?v=090','Linux · Manual'],['luode-mod.png?v=090','MOD Dwarf']],
+    text:'Balance bass and treble with dynamic Tilt or tame a single note. Drag a node to see its pitch in cents. Compare the input and output spectra with a falling peak trace. Use five bands or expand to twelve, each with Stereo, Mid and Side routing.',
     credit:link('https://github.com/x42/fil4.lv2/tree/v0.8.13','Based on the x42 fil4 equalizer'),
     cpu:{
-      readings:[['5 static bands','2.39%'],['5 Auto bands','6.81%'],['5 Auto + In/Out','12.12%']],
-      note:'Luode EQ 0.8.0. The first two readings have the spectrum off. With five Auto bands and the panel closed, CPU use fell to 7.06%. Both analysers sleep after 2.5 seconds while Auto keeps working. Twelve Auto bands used 14.22% with the spectrum off. Each value is the median of five runs.',
+      readings:[['5 static bands','2.78%'],['5 Auto bands','7.33%'],['5 Auto + In/Out','12.83%']],
+      note:'Luode EQ 0.9.0 on MOD Dwarf. The first two readings include the level meters with the spectrum off. Five Auto bands used 6.93% with the panel hidden. Both analysers sleep after 2.5 seconds while Auto keeps working. Each value is the median of five runs.',
       source:'luode-cpu.html'
     },
-    info:'MOD LV2 14.2 fixes pedalboard saving on Starless 19. Copy LuodeEQ.lv2 to ~/.lv2/ or LuodeEQ.vst3 to ~/.vst3/ and rescan your host. Linux x86-64 requires X11 or XWayland and Cairo. Use glibc 2.29 or newer for LV2 and 2.34 or newer for VST3. Supported project rates are 44.1–96 kHz.',
-    version:'0.8.0',dwarf:luodeFiles+'Luode-EQ-0.8.0-Dwarf.tar.gz', packages:luodeFiles, release:luodeTag,
-    source:luodeFiles+'Luode-EQ-0.8.0-Source.zip', formats:['dwarf','linux'],
-    desktopFiles:{LV2:'Luode-EQ-0.8.0-Linux-x86_64-LV2.zip',VST3:'Luode-EQ-0.8.0-Linux-x86_64-VST3.zip'}
+    info:'MOD LV2 16.0 keeps the Starless 19 save fix. Select the fourth filter icon for Tilt. Cut balances bass and treble, while Boost increases the contrast. Linux x86-64 uses X11 or XWayland and Cairo. Copy LuodeEQ.lv2 to ~/.lv2/ or LuodeEQ.vst3 to ~/.vst3/ and restart the host. Check older VST3 Shape automation. Supported rates are 44.1–96 kHz.',
+    version:'0.9.0',dwarf:luodeFiles+'Luode-EQ-0.9.0-Dwarf.tar.gz', packages:luodeFiles, release:luodeTag,
+    source:luodeFiles+'Luode-EQ-0.9.0-Source.zip', formats:['dwarf','linux'],
+    desktopFiles:{LV2:'Luode-EQ-0.9.0-Linux-x86_64-LV2.zip',VST3:'Luode-EQ-0.9.0-Linux-x86_64-VST3.zip'}
   },
   {
     id:'overglint', name:'Overglint', type:'Audio enhancer', repo:mine+'Overglint',
@@ -141,7 +141,7 @@ function actions(p) {
   </div>`
 }
 const interactive={
-  luode:['Try the bass riff','Press Play and switch band 3 between Cut and Static. Listen for the dip at 540 Hz as each note hits.',593],
+  luode:['Try the bass riff','Select Tilt · Balance and press Play. Switch between Cut and Boost to hear the balance change around 145 Hz.',593],
   'double-tracker':['Try Bright Pick','Adjust Timing, then hold Mono Check. At 55:45, Mix gives you 55% original and 45% double.',690],
   overglint:['Try Swansong','Move Dyno from Post to Pre and listen to the guitar attack. Follow the green and amber meters to see which bands change.',845],
   deusva:['Try a recorded bass','The Dwarf noise profile is ready. Loop the pause and use the footswitch to compare. Learn uses a quiet part of the same recording.',690],
@@ -165,7 +165,7 @@ function card(p) {
   const stats=performanceDetails(p)
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v='+(p.id==='luode'?'15':'10')
+    const path=p.id+'.html?v='+(p.id==='luode'?'16':'10')
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         ${intro}${stats}
@@ -191,7 +191,7 @@ function card(p) {
       actions(p)+'</div></article>'
 }
 const modBuilds=[
-  {id:'luode',name:'Luode EQ',href:'https://builder.mod.audio/install/rtpl_h93'},
+  {id:'luode',name:'Luode EQ',href:'https://builder.mod.audio/install/07jtdifj'},
   {id:'double-tracker',name:'Double Tracker',href:'https://builder.mod.audio/install/x_a82zcg'},
   {id:'overglint',name:'Overglint',href:'https://builder.mod.audio/install/4rskn19p'},
   {id:'deusva',name:'Deusva',href:'https://builder.mod.audio/install/ntzrrdi2'},
@@ -284,8 +284,8 @@ function files(p) {
     if(p.desktopTag)html+='<div class="sources">'+link(p.repo+'/releases/download/'+p.release+'/SHA256SUMS','MOD checksums')+link(builds+'SHA256SUMS','Desktop checksums')+'</div>'
     if(pack)html+='<p class="fine">Linux editors require glibc 2.38 and GLIBCXX_3.4.32 or newer. Windows uses the '+link('https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170','Visual C++ x64 runtime')+'. Mac builds are ad hoc signed and unnotarized.</p>'
     if(p.id==='luode'){
-      html+='<div class="row"><div><strong>MOD Duo</strong><small>ARMv7 · tested in emulation</small></div>'+getfile(builds+'Luode-EQ-0.8.0-Duo.tar.gz','LV2')+'</div>'
-      html+='<div class="row"><div><strong>MOD Duo X</strong><small>ARM64 · tested in emulation</small></div>'+getfile(builds+'Luode-EQ-0.8.0-Duo-X.tar.gz','LV2')+'</div>'
+      html+='<div class="row"><div><strong>MOD Duo</strong><small>ARMv7 · tested in emulation</small></div>'+getfile(builds+'Luode-EQ-0.9.0-Duo.tar.gz','LV2')+'</div>'
+      html+='<div class="row"><div><strong>MOD Duo X</strong><small>ARM64 · tested in emulation</small></div>'+getfile(builds+'Luode-EQ-0.9.0-Duo-X.tar.gz','LV2')+'</div>'
     }
     if(p.packages){
       html+='<div class="sources">'+link(p.repo+'/releases/tag/'+p.release,'Release '+p.version)+
