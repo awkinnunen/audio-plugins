@@ -1,20 +1,22 @@
-# Luode EQ 0.7.1
+# Luode EQ 0.8.0
 
-**Speed** now sets the Auto attack and release for each of the six bands. Select a band with **Cut** or **Boost** active. Start at **85%** for bass, then try **100%** if the correction carries into the next note. Double-click Speed to return to the original **50%** timing.
+Start with five bands and add up to twelve. Press **+** to add a neutral bell, or double-click the response graph to place a band at the frequency and gain you want. Click a node to reveal its controls or drag the bar under the cards. **Off** preserves a band's settings. **−** removes it.
 
-At higher settings, Auto releases faster as the note fades and can pick up a softer note after a loud one. On a 160 Hz low shelf, a test note fading by 13 dB per 100 ms took 656 ms to drop to 37% of the original cut at Speed 50%. At Speed 100% it took 85 ms. Actual timing varies with the material.
+Every band supports Stereo, Mid and Side routing, dynamic Cut and Boost, and independent Auto or Manual control. Low cut and high cut stay at the ends of the strip. Saved projects retain the band order and bypass switches. The LV2 URI and the original parameter indices are unchanged. The LV2 version is 14.0.
 
-Existing LV2 port indices and the plug-in URI are unchanged. The six new optional Speed controls default to 50%. Manual mode retains its separate controls.
+## MOD Dwarf CPU
 
-[Try the browser demo](https://awkinnunen.github.io/audio-plugins/luode.html) · [Installation and controls](https://github.com/awkinnunen/audio-plugins/tree/luode-eq-v0.7.1/luode)
+Five static bands used 2.39% of one core. Five Auto bands used 6.81% with the spectrum off and 12.12% with both traces visible. When the panel closes, the analysers go to sleep and the dynamic bands keep working.
 
-- **Linux LV2** — extract the complete LuodeEQ.lv2 directory to `~/.lv2/`.
-- **Linux VST3** — extract the complete LuodeEQ.vst3 directory to `~/.vst3/`.
-- **MOD Dwarf** — save your pedalboard, then use the [MOD installer on the Luode page](https://awkinnunen.github.io/audio-plugins/#luode) or install the ARM64 archive with the MOD SDK.
-- **Source** — the complete ZIP includes the native editor, DPF, Pugl, MOD GUI, browser demo, dependencies and build instructions. The smaller MOD source tarball is for MOD Cloud Builder.
+Each result is the median of five runs on a Dwarf at 48 kHz with 256-frame blocks. [All 16 settings and measurement details](https://github.com/awkinnunen/audio-plugins/blob/luode-eq-v0.8.0/luode/docs/dwarf.md)
 
-Use Linux x86-64 with X11 or XWayland and Cairo. The Linux builds require glibc 2.29 for LV2 and 2.34 for VST3. Use stereo projects from 44.1 to 96 kHz. Start with a low monitoring level. There is no output limiter.
+## Downloads and installation
 
-Both Linux ZIPs passed REAPER 7.86 editor, stereo render and project recall checks. The Dwarf package passed ARM64 emulation tests and was installed on a MOD Dwarf. See SHA256SUMS for file integrity.
+- **Linux LV2** — extract the complete `LuodeEQ.lv2` folder into `~/.lv2/`.
+- **Linux VST3** — extract the complete `LuodeEQ.vst3` folder into `~/.vst3/`.
+- **MOD** — save your pedalboard and reduce the monitoring level. Use [Install on MOD](https://awkinnunen.github.io/audio-plugins/#luode) or choose the archive matching Dwarf, Duo X or Duo for the MOD SDK.
+- **Source** — the complete ZIP includes DPF and Pugl. The smaller MOD source archive is for the Builder recipe.
 
-This independent modification of x42 fil4.lv2 is distributed under GPL v2 or later. See CREDITS.md and COPYING in the source package.
+The Dwarf package was tested on hardware. The Duo and Duo X packages were tested under ARM emulation. REAPER 7.86 on Linux reopened saved projects and rendered matching 24-bit audio from LV2 and VST3.
+
+[Try the browser demo](https://awkinnunen.github.io/audio-plugins/luode.html) · [Controls and build instructions](https://github.com/awkinnunen/audio-plugins/tree/luode-eq-v0.8.0/luode)

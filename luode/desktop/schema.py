@@ -21,7 +21,11 @@ for c in s['inputs']:
 lines.append('};\nstatic const int param[N_PORTS] = {')
 indices = [c['symbol'] for c in s['inputs']]
 lines.extend('    '+str(indices.index(k) if k in indices else -1)+',' for k in s['keys'])
-lines.append('};\nstruct Preset { const char *name; float values[N_INPUTS]; };')
+lines.append('};')
+lines.append('inline float meterDefault(unsigned p) {')
+lines.append('    for (const auto& b:band_ports) if (p==unsigned(b.delta)) return 0.f;')
+lines.append('    return -100.f; }')
+lines.append('struct Preset { const char *name; float values[N_INPUTS]; };')
 lines.append('static const Preset presets[] = {')
 for name, changes in s['presets'].values():
     vals = [str(changes.get(c['symbol'],c['default'])) for c in s['inputs']]

@@ -47,18 +47,18 @@ static double response(const Biquad& f,double c,double s) {
 }
 void curves() {
     // Use the DSP's exact coefficient functions at the current project rate.
-    Biquad co[8][3],extreme[8];
+    Biquad co[nodes][3],extreme[nodes];
     bool split=false, dynamic=false;
-    for(int k=0;k<8;++k) {
+    for(int k=0;k<nodes;++k) {
         const int base=offsets[k];
         if(!v[base])continue;
         if(v[target(k)])split=true;
         const double f=limit(v[freq(k)]/rate,cut(k)?1e-5:.0002,.47);
         if(k==0)co[k][0]=highpass(f,v[wide(k)]);
-        else if(k==7)lowpass(f,v[wide(k)],rate,co[k]);
+        else if(k==last)lowpass(f,v[wide(k)],rate,co[k]);
         else {
             const float* t=v+base;
-            const double delta=t[6]&&v[P_ENABLED]?v[P_DELTA1+k-1]:0;
+            const double delta=t[6]&&v[P_ENABLED]?v[ports(k).delta]:0;
             co[k][0]=tone(int(t[1]),f,t[4],limit(t[3]+delta,-18,18));
             if(t[6]) {
                 dynamic=true;
@@ -72,9 +72,9 @@ void curves() {
         const double a=TAU*20*std::pow(1000.,n/double(steps))/rate;
         const double c=std::cos(a),s=std::sin(a);
         double value[4]={};
-        for(int k=0;k<8;++k)if(v[offsets[k]]) {
+        for(int k=0;k<nodes;++k)if(v[offsets[k]]) {
             double q=response(co[k][0],c,s);
-            if(k==7)q+=response(co[k][1],c,s)+response(co[k][2],c,s);
+            if(k==last)q+=response(co[k][1],c,s)+response(co[k][2],c,s);
             const double other=(!cut(k)&&v[offsets[k]+6])?response(extreme[k],c,s):q;
             int dest=int(v[target(k)]);
             if(dest!=2){value[0]+=q;value[2]+=other;}
@@ -130,15 +130,16 @@ void graph() {
     curves();
     if(hover>=left)line(hover,top,hover,bottom,ink,1,.22);
     cairo_restore(cr);
-    for(int n=0;n<8;++n){
-        int k=(band+n+1)%8; const bool active=v[offsets[k]],sel=k==band;
+    for(int n=0;n<nodes;++n){
+        int k=(band+n+1)%nodes; if(!shown(k))continue; const bool active=v[offsets[k]],sel=k==band;
         const double x=xf(v[freq(k)]),y=nodeY(k);
         const int c=colors[k],r=sel?12:9;
         cairo_arc(cr,x,y,r+3,0,TAU);color(0x080f19,.96);cairo_fill(cr);
         cairo_arc(cr,x,y,r,0,TAU); color(sel&&active?c:0x192534);cairo_fill_preserve(cr);
         flushLine(c,sel?2:1.5,active?1:.6,active?0:3);
-        str[0]=k==0?'L':k==7?'H':char('0'+k);str[1]=0;
-        label(str,x,y,sel&&active?dark:active||sel?c:muted,sel?12:10,true);
+        if(cut(k)){str[0]=k?'H':'L';str[1]=0;}
+        else std::snprintf(str,sizeof str,"%d",k);
+        label(str,x,y,sel&&active?dark:active||sel?c:muted,k>=10?(sel?10:8):(sel?12:10),true);
         if(!k&&v[P_HP_FREQ]<20)label("‹",x-18,y,colors[0],14,true);
     }
     if(mode){
@@ -165,7 +166,7 @@ static void format(char* buf,size_t size,int p,double v) {
     } else if(!std::strcmp(u,"dB"))std::snprintf(buf,size,"%.1f dB",v);
     else if(!std::strcmp(u,"ms"))std::snprintf(buf,size,v<10?"%.1f ms":"%.0f ms",v);
     else if(!std::strcmp(u,"%"))std::snprintf(buf,size,"%.0f %%",v);
-    else if(p>=P_B1_RATIO && p<=P_B6_RATIO && (p-P_B1_RATIO)%B_STRIDE==0)std::snprintf(buf,size,"%.1f:1",v);
+    else if(std::strstr(controls[param[p]].symbol,"_ratio"))std::snprintf(buf,size,"%.1f:1",v);
     else std::snprintf(buf,size,"%.3f",v);
 }
 void dial(int p,double x,const char* name,int c) {
@@ -203,20 +204,34 @@ void strip(int p,double x,double y,double w,int c) {
 }
 void lower() {
     char str[64];
-    for(int k=0;k<8;++k){
-        int x=22+118*k,p=offsets[k],c=colors[k];
+    auto card=[&](int k,int x,int w) {
+        int p=offsets[k],c=colors[k];
         bool on=v[p];
-        box(x,360,110,46,k==band?0x22303d:0x151f2c,6,k==band?c:0x324154);
+        box(x,359,w,45,k==band?0x22303d:0x151f2c,6,k==band?c:0x324154);
         std::snprintf(str,sizeof str,cut(k)?(k?"High cut":"Low cut"):"Band %d",k);
-        label(str,x+9,375,on||k==band?c:muted,11.6,true,0);
+        label(str,x+9,373,on||k==band?c:muted,11.6,true,0);
         int route=int(v[target(k)]);
         const char* t=on?(route==1?"MID":route==2?"SIDE":"ST"):"OFF";
-        label(t,x+101,375,on&&route?(route==1?mid:side):muted,9.5,true,1);
+        label(t,x+w-8,373,on&&route?(route==1?mid:side):muted,9.5,true,1);
         format(str,sizeof str,freq(k),v[freq(k)]);
-        label(str,x+9,392,on?ink:muted,11,false,0);
-        if(on&&!cut(k)&&v[p+6])label(v[p+6]==1?"↓":"↑",x+97,391,c,14,true);
-        zone(x,360,110,46,k,tab);
+        label(str,x+9,391,on?ink:muted,11,false,0);
+        if(on&&!cut(k)&&v[p+6])label(v[p+6]==1?"↓":"↑",x+w-13,390,c,14,true);
+        zone(x,359,w,45,k,tab);
+    };
+    card(0,22,110);card(last,848,110);
+    for(int i=0;i<visible&&first+i<count;++i)card(order[first+i],railX+120*i,114);
+    if(count>visible){
+        box(railX,408,railW,5,0x0a131d,2);
+        const double unit=double(railW)/count;
+        box(railX+first*unit,408,visible*unit,5,sliding?mint:0x71c7b9,2);
+        zone(railX,405,railW,12,0,scroll);
     }
+    const bool grow=count<BAND_COUNT,shrink=count>1&&!cut(band);
+    box(742,359,46,45,grow?0x173c35:dark,6,grow?0x457868:0x324154);
+    label("+",765,381,grow?0xb0ffdf:0x415366,22,true);
+    box(794,359,46,45,shrink?0x1a2531:dark,6,0x415267);
+    label("−",817,381,shrink?0xbbccdd:0x415366,22,true);
+    zone(742,359,46,45,0,more);zone(794,359,46,45,0,less);
     box(22,417,936,148,0x17212e,8,0x303f51);
     const int p=offsets[band],c=colors[band];bool on=v[p];
     box(35,430,45,26,on?c:0x344354,6);
@@ -243,7 +258,7 @@ void lower() {
     }
     const int m=mode(band);
     strip(m,600,429,120,c);
-    double delta=v[P_DELTA1+band-1];
+    double delta=v[ports(band).delta];
     std::snprintf(str,sizeof str,"%+.1f dB",delta);
     label(str,840,443,c,12,true,1);
     line(730,443,768,443,dark,5);
@@ -252,11 +267,11 @@ void lower() {
         dial(p+7,468,"Threshold",c);dial(p+9,552,"Ratio",c);
         dial(p+10,636,"Attack",c);dial(p+11,720,"Release",c);dial(p+8,804,"Range",c);
     } else {
-        dial(m+1,468,"Sensitivity",c);dial(P_B1_SPEED+band-1,550,"Speed",c);dial(p+8,632,"Range",c);
+        dial(m+1,468,"Sensitivity",c);dial(ports(band).speed,550,"Speed",c);dial(p+8,632,"Range",c);
         box(674,465,172,89,0x101924,6,0x28374a);
         label("DETECTORS",681,478,muted,10,true,0);label("dBFS",839,478,muted,10,true,1);
         for(int j=0;j<3;++j) {
-            double level=v[P_FAST1+METER_STRIDE*(band-1)+j],y=497+j*21;
+            double level=v[ports(band).meters+j],y=497+j*21;
             label(j==0?"Fast":j==1?"Slow":"Reference",681,y,muted,11,false,0);
             line(745,y,794,y,0x2c3949,5);
             if(level>-100)line(745,y,745+49*limit((level+75)/75,0,1),y,j==2?0xa9bfff:c,5,j==1?.6:1);
@@ -285,8 +300,8 @@ void paint(cairo_t* context) {
     cairo_arc(cr,940.5,30,9,-.15*TAU,.65*TAU);flushLine(status,2.1);
     line(940.5,18,940.5,28,status,2.1);zone(920,10,40,40,P_ENABLED,toggle);
     graph();lower();
-    label(v[P_ENABLED]?"Drag a node to tune    ·    Scroll for width    ·    Double-click to bypass or place a band    ·    Shift for fine adjustment":"BYPASSED    ·    Press the power button to enable the EQ",24,583,v[P_ENABLED]?muted:status,11,false,0);
-    std::snprintf(str,sizeof str,"FIL4   /   %g kHz",rate/1000.);
+    label(v[P_ENABLED]?"Drag a node to tune    ·    Scroll for width    ·    Double-click to bypass or add a band    ·    Shift for fine adjustment":"BYPASSED    ·    Press the power button to enable the EQ",24,583,v[P_ENABLED]?muted:status,11,false,0);
+    std::snprintf(str,sizeof str,"%d / %d BANDS    /    %g kHz",count,int(BAND_COUNT),rate/1000.);
     label(str,956,583,muted,11,true,1);
     if(opened) {
         box(204,49,221,136,0x243445,7,0x607a93);

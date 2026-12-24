@@ -11,8 +11,8 @@ x = .125*np.sin(2*np.pi*240*t) + (.016 + .234*accent)*sine
 signal = np.column_stack((x, x))
 band = dict(b3_dyn=1, b3_freq=80, b3_range=9)
 delta = labels.index('delta3')
-assert profile['keys'][190:] == [f'b{i}_speed' for i in range(1,7)]
-assert all(defaults[f'b{i}_speed'] == 50 for i in range(1,7))
+assert profile['keys'][190:196] == [f'b{i}_speed' for i in range(1,7)]
+assert all(defaults[f'b{i}_speed'] == 50 for i in range(1,13))
 
 # Each window contains exactly one 80 Hz cycle and three 240 Hz cycles.
 def attenuation(y, start):

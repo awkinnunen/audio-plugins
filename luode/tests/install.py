@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 import zipfile
 
-archive = Path("dist/Luode-EQ-0.7.1-Dwarf.pyz")
+archive = Path("dist/Luode-EQ-0.8.0-Dwarf.pyz")
 with zipfile.ZipFile(archive) as z:
     data = z.read('bundle.tar.gz')
     assert data == Path(str(archive)[:-4]+'.tar.gz').read_bytes()
@@ -40,7 +40,7 @@ class FakeUSB:
         elif path == "/effect/list":
             self.payload = current
         elif path.startswith('/effect/get?uri='):
-            self.payload = dict(installed, minorVersion=12, microVersion=2,
+            self.payload = dict(installed, minorVersion=14, microVersion=0,
                                 gui=dict(iconTemplate=True,stylesheet=True,javascript=True),
                                 ports={"audio":{"input":[{},{}],"output":[{},{}]},
                                        "control":{"input":[{"symbol":k} for k in code["PORTS"]],

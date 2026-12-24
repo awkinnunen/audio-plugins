@@ -39,19 +39,20 @@ root=Path('build/previous/0.3.0')
 if not all((root/f).exists() for f in ['luode.so','schema.json','host']):
     raise SystemExit
 old=json.loads((root/'schema.json').read_text())
-assert profile['keys']==old['keys']+['fft_20hz','post_20hz','display_request','display_notify']+[f'b{i}_speed' for i in range(1,7)]
-assert profile['outputs'][:-2]==old['outputs']
-assert profile['inputs'][:-6]==old['inputs']
-assert all(profile[k]==old[k] for k in ('uri','presets','audio'))
+assert profile['keys'][:196]==old['keys']+['fft_20hz','post_20hz','display_request','display_notify']+[f'b{i}_speed' for i in range(1,7)]
+assert profile['outputs'][:len(old['outputs'])]==old['outputs']
+for a,b in zip(old['inputs'],profile['inputs']):assert a|{'default':b['default']}==b
+assert all(profile[k]==old[k] for k in ('uri','audio'))
 legacy={p['symbol']:p['default'] for p in old['inputs']}
 previous=[root/'host',root/'luode.so']
 rng=np.random.default_rng(42)
 samples=.01*rng.normal(size=(rate,2))+np.stack([.23*np.sin(2*np.pi*40*t),.4*np.sin(2*np.pi*349*t)],axis=1)
-for _,cfg in profile['presets'].values():
+for tag,(name,cfg) in old['presets'].items():
+    assert profile['presets'][tag][0]==name
     for mode in (0,3):
         q=cfg|{'spectrum':mode}
-        assert np.array_equal(process(previous,q,samples,controls=legacy),process(native,q,samples))
-print('PASS unchanged 0.3.0 indices, ports, presets and bit-identical output in 4 presets with spectra off and on')
+        assert np.array_equal(process(previous,q,samples,controls=legacy),process(native,legacy|q,samples))
+print('PASS unchanged 0.3.0 indices and bit-identical audio with stored settings in 4 presets with spectra off and on')
 if not Path('build/spectrum-bench').exists():raise SystemExit
 for path in [root/'luode.so',Path(native[1])]:
     print('Native',path,hashlib.sha256(path.read_bytes()).hexdigest())

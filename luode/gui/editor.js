@@ -10,8 +10,8 @@ function(event,funcs) {
     const root=event.icon.find('.ld-face')[0];
     const $=s=>root.querySelector(s), $$=s=>Array.from(root.querySelectorAll(s));
     const spec=/*SCHEMA*/, centers=/*CENTERS*/;
-    const keys=['hp','b1','b2','b3','b4','b5','b6','lp'];
-    const ink=['#a6bbd1','#f2a153','#f3d16f','#8ae396','#53dcda','#81afff','#c79afc','#ec9dbc'];
+    const keys=['hp',...Array.from({length:/*BAND_COUNT*/},(_,i)=>'b'+(i+1)),'lp'];
+    const ink=['#a6bbd1','#f2a153','#f3d16f','#8ae396','#53dcda','#81afff','#c79afc','#ff9585','#55e6bd','#fac471','#8ad2ff','#e89ce7','#bdd876','#ec9dbc'];
     const v={},nodes=[],tabs=[],dials=[];
     for(const k of Object.keys(spec))v[k]=spec[k][2];
     let selected=3, pending=false,showTip=false,hover=-1;
@@ -41,10 +41,10 @@ function(event,funcs) {
         visibility();
     },{threshold:[0,0.001]});
     const on=k=>v[k+'_on']>.5, cut=k=>k==='lp'||k==='hp';
-    const title=k=>k==='hp'?'Low cut':k==='lp'?'High cut':'Band '+k[1];
+    const title=k=>k==='hp'?'Low cut':k==='lp'?'High cut':'Band '+k.slice(1);
     const sign=x=>(x>=.05?'+':'')+(Math.abs(x)<.05?0:x).toFixed(1);
     const freq=x=>x>=1000?(x/1000).toFixed(2)+' kHz':(x<100?x.toFixed(1):Math.round(x))+' Hz';
-    const delta=k=>!cut(k)&&v[k+'_dyn']&&on(k)?v['delta'+k[1]]||0:0;
+    const delta=k=>!cut(k)&&v[k+'_dyn']&&on(k)?v['delta'+k.slice(1)]||0:0;
     const setInk=(el,i)=>{el.style.setProperty('--ink',ink[i]);el.style.setProperty('--wash',ink[i]+'29');};
     const channel=k=>['ST','MID','SIDE'][v[k+'_target']];
     const add=(tag,parent,cls)=>{let n=document.createElement(tag);if(cls)n.className=cls;parent.appendChild(n);return n;};
@@ -247,7 +247,7 @@ function(event,funcs) {
             const active=on(k)&&!!v[k+'_dyn']&&!v[':bypass'];
             display.classList.toggle('idle',!active);
             for(const {id,value,bar} of levels){
-                const x=active?v[id+k[1]]:undefined;
+                const x=active?v[id+k.slice(1)]:undefined;
                 const valid=Number.isFinite(x)&&x>-99.99;
                 value.textContent=valid?sign(x):active?'−∞':'—';
                 bar.style.width=(valid?clamp((x+72)/72,0,1)*100:0)+'%';
@@ -393,14 +393,107 @@ function(event,funcs) {
         for(const show of dials)show();
         schedule();
     }
-    function choose(i){selected=i;controls();}
-    function toggle(k){send(k+'_on',on(k)?0:1);}
+    const rail=$('.ld-rail'),slider=$('.ld-slide'),more=$('.ld-add'),less=$('.ld-remove');
+    const slots=keys.length-2, capacity=5;
+    let order=[];
+    const position=i=>Math.round(v[keys[i]+'_position'])||slots+i;
+    function remember(){
+        // Persist only the strip order. On/Off remains an independent control.
+        order.slice().forEach((i,j)=>send(keys[i]+'_position',j+1));
+    }
+    function stride(){return ((rail.clientWidth||584)+6)/capacity;}
+    function showIndex(n){
+        const idx=clamp(n,0,Math.max(order.length-capacity,0));
+        slider.value=idx;
+        slider.setAttribute('aria-valuetext',(idx+1)+'–'+Math.min(order.length,idx+capacity)+' / '+order.length);
+        rail.scrollLeft=Math.round(idx*stride());
+    }
+    function arrange(){
+        order=Array.from({length:slots},(_,j)=>j+1)
+            .filter(i=>v[keys[i]+'_position']>.5||on(keys[i]))
+            .sort((a,b)=>position(a)-position(b)||a-b);
+        if(!cut(keys[selected])&&!order.includes(selected))selected=order[0]||0;
+        less.disabled=cut(keys[selected])||order.length<=1;
+        for(let i=1;i<=slots;i++) {
+            const j=order.indexOf(i);
+            nodes[i].hidden=tabs[i].hidden=j<0;
+            tabs[i].style.order=j;
+        }
+        // Keep DOM focus order consistent with the band strip.
+        for(const i of order)rail.append(tabs[i]);
+        more.disabled=order.length>=slots;
+        slider.max=Math.max(order.length-capacity,0);
+        slider.hidden=order.length<=capacity;
+        slider.style.setProperty('--thumb',(100*capacity/Math.max(1,order.length))+'%');
+        $('.ld-total').textContent=order.length+' / '+slots+' BANDS';
+        showIndex(+slider.value);
+    }
+    function choose(i){
+        selected=i;
+        const j=order.indexOf(i),first=Math.round(rail.scrollLeft/stride());
+        less.disabled=j<0||order.length<=1;
+        if(j>=0){
+            if(j<first)showIndex(j);
+            else if(j>=first+capacity)showIndex(j-capacity+1);
+        }
+        controls();
+    }
+    function gap(){
+        const hz=[minHz,...order.map(i=>v[keys[i]+'_freq']),maxHz].sort((a,b)=>a-b);
+        let widest=1,center=1000;
+        for(let i=1;i<hz.length;i++) if(hz[i]/hz[i-1]>widest){
+            widest=hz[i]/hz[i-1];center=Math.sqrt(hz[i]*hz[i-1]);
+        }
+        return center;
+    }
+    function newBand(hz=gap(),gain=0){
+        if(order.length>=slots)return;
+        let i=1;while(order.includes(i))++i;
+        const k=keys[i];
+        remember();
+        for(const name in spec)if(name.startsWith(k+'_')&&name!==k+'_on'&&name!==k+'_position')send(name,spec[name][2]);
+        send(k+'_freq',rounded(k+'_freq',hz));
+        send(k+'_gain',rounded(k+'_gain',gain));
+        send(k+'_shape',0);send(k+'_bw',.6);
+        send(k+'_position',order.length+1);send(k+'_on',1);choose(i);
+    }
+    listen(more,()=>newBand());
+    listen(less,()=>{
+        const j=order.indexOf(selected);
+        if(j<0||order.length<=1)return;
+        const k=keys[selected];
+        send(k+'_on',0);
+        if(on(k))return; // A mapped On switch is owned by the host.
+        send(k+'_position',0);
+        remember();choose(order[Math.min(j,order.length-1)]||0);
+    });
+    listen(slider);
+    slider.oninput=()=>showIndex(+slider.value);
+    rail.onscroll=()=>{
+        const j=Math.round(rail.scrollLeft/stride());
+        slider.value=j;
+        slider.setAttribute('aria-valuetext',(j+1)+'–'+Math.min(j+capacity,order.length)+' / '+order.length);
+    };
+    rail.addEventListener('wheel',e=>{
+        if(slider.hidden)return;
+        const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        const k=clamp(+slider.value+Math.sign(d),0,+slider.max);
+        if(k!==+slider.value){e.preventDefault();showIndex(k);}
+    },{passive:false});
+    state.focusDefault=()=>{showIndex(0);choose(order.includes(3)?3:order[0]||0);};
+
+    function toggle(k){
+        if(!cut(k)&&on(k)&&!v[k+'_position'])remember();
+        send(k+'_on',on(k)?0:1);
+    }
     const xy=e=>{
         const r=plot.getBoundingClientRect();
         return [(e.clientX-r.left)*896/r.width,(e.clientY-r.top)*280/r.height];
     };
     keys.forEach((k,i)=>{
-        const tab=button($('.ld-strip'),'','',()=>choose(i));
+        const tab=button(cut(k)?$('.ld-strip'):rail,'ld-band','',()=>choose(i));
+        if(cut(k))tab.classList.add('pin-'+k);
+        tab.dataset.band=k;
         add('b',tab).textContent=title(k);add('i',tab);add('span',tab);
         tab.ondblclick=()=>toggle(k);
         setInk(tab,i);tabs.push(tab);
@@ -426,7 +519,7 @@ function(event,funcs) {
         const width=k+(cut(k)?'_res':'_bw');
         wheel(node,(dir,fine)=>{choose(i);adjust(width,cut(k)?dir:-dir,fine);showTip=true;schedule();});
         node.onkeydown=e=>{
-            if(e.key==='Delete'||e.key==='Backspace')send(k+'_on',0);
+            if(e.key==='Delete'||e.key==='Backspace'){if(on(k))toggle(k);}
             else if(e.key.startsWith('Arrow')){
                 const horiz=['ArrowLeft','ArrowRight'].includes(e.key);
                 const key=horiz?k+'_freq':cut(k)||e.altKey?width:k+'_gain';
@@ -452,12 +545,7 @@ function(event,funcs) {
     plot.ondblclick=e=>{
         if(e.target!==canvas)return;
         const [x,y]=xy(e);
-        const free=[2,3,4,5,1,6].filter(i=>!on(keys[i])||(!v[keys[i]+'_gain']&&!v[keys[i]+'_dyn']));
-        if(!free.length)return;
-        const i=free.sort((a,b)=>Math.abs(x-X(v['b'+a+'_freq']))-Math.abs(x-X(v['b'+b+'_freq'])))[0];
-        const k=keys[i];choose(i);
-        send(k+'_freq',rounded(k+'_freq',F(x)));send(k+'_gain',rounded(k+'_gain',(zero-y)/scale));
-        send(k+'_on',1);
+        newBand(F(x),(zero-y)/scale);
     };
     listen($('.ld-enable'),()=>toggle(keys[selected]));
     listen($('.ld-peak'),()=>{send('reset_peak',1);v.reset_peak=0;});
@@ -485,11 +573,12 @@ function(event,funcs) {
             for(let i=0;i<centers.length;i++)v[meterKey('fft',i)]=v[meterKey('post',i)]=-100;
         }
         v[k]=x;
+        if(/^b[0-9]+_(position|on)$/.test(k))arrange();
         // Let the host deliver the new control value before the first Get.
         if(k==='spectrum'||k===':bypass')queueMicrotask(requestFrame);
         if(spec[k]||k===':bypass')controls();else schedule();
     };
     event.ports.forEach(p=>{if(Number.isFinite(p.value))v[p.symbol]=p.value;});
-    controls();
+    arrange();controls();
     observe.observe(canvas);
 }

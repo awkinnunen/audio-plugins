@@ -2,7 +2,7 @@
 #pragma once
 #include "spectrum.h"
 
-enum { QUANTUM=32, NB=6 };
+enum { QUANTUM=32, NB=BAND_COUNT };
 #include "automatic.h"
 typedef struct { double v, end, step; unsigned left; } Ramp;
 static inline void set(Ramp *r,double x,unsigned n) {
@@ -96,14 +96,17 @@ static void configure(Section *b,const float *p,const float *mode,double rate,in
 static void setup(Bank *s,const float *p,const float *previous,double rate) {
     const unsigned fade=s->primed?(unsigned)(.006*rate):0;
     for(int i=0;i<NB+2;i++) {
-        unsigned start=i<NB?P_B1_ON+i*B_STRIDE:P_HP_ON+(i-NB)*4;
-        unsigned mode=P_B1_AUTO+i*AUTO_STRIDE;
+        unsigned start=i<NB?band_ports[i].base:P_HP_ON+(i-NB)*4;
+        // The disable transition is processed once. The existing mix ramps
+        // below continue until the last active sample, even across blocks.
+        if(start>=P_B7_ON && p[start]<.5f && (!s->primed||previous[start]<.5f))continue;
+        unsigned mode=i<NB?band_ports[i].mode:0;
         Section *b=s->sec+i;
         if(!s->primed||memcmp(p+start,previous+start,(i<NB?B_STRIDE:4)*sizeof(float))||
            (i<NB&&memcmp(p+mode,previous+mode,AUTO_STRIDE*sizeof(float))))
             configure(b,p+start,i<NB?p+mode:NULL,rate,i,fade);
-        if(i<NB&&b->dyn&&b->automatic&&b->tracker.speed_percent!=p[P_B1_SPEED+i])
-            auto_timing(&b->tracker,rate,b->freq*rate,b->shape,p[P_B1_SPEED+i]);
+        if(i<NB&&b->dyn&&b->automatic&&b->tracker.speed_percent!=p[band_ports[i].speed])
+            auto_timing(&b->tracker,rate,b->freq*rate,b->shape,p[band_ports[i].speed]);
     }
     if(!s->primed||p[P_LEVEL]!=previous[P_LEVEL])set(&s->level,linear(p[P_LEVEL]),fade);
     // Keep filters that are fading or moving in the list until their

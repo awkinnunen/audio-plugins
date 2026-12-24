@@ -1,10 +1,16 @@
-# Luode EQ 0.7.1
+# Luode EQ 0.8.0
 
-A stereo dynamic equalizer for Linux and MOD Dwarf. Six bell or shelf bands can follow changes in a performance. Separate low and high cuts can shape the stereo image. Every band has its own Stereo, Mid or Side target.
+A stereo dynamic equalizer for Linux and MOD devices. Start with five bands, then add up to twelve. Each band can work on Stereo, Mid or Side. Low cut and high cut stay at the ends of the strip.
 
-[Download LV2, VST3, Dwarf and source](https://github.com/awkinnunen/audio-plugins/releases/tag/luode-eq-v0.7.1) · [Try it in your browser](https://awkinnunen.github.io/audio-plugins/luode.html) · [Linux installation](desktop/INSTALL.md)
+[Download 0.8.0](https://github.com/awkinnunen/audio-plugins/releases/tag/luode-eq-v0.8.0) · [Install on MOD](https://awkinnunen.github.io/audio-plugins/#luode) · [Try it in the browser](https://awkinnunen.github.io/audio-plugins/luode.html)
 
-![Luode EQ running in REAPER with both spectrum traces, Mid and Side responses and the Auto detectors](docs/linux.png)
+![Twelve bands in REAPER](docs/linux.png)
+
+## Adding and removing bands
+
+Press **+** for a neutral bell at 0 dB in the widest gap on the graph. Double-click empty space to set the frequency and gain of a new bell. Click any node to bring its card into view, or drag the bar under the cards. **Off** keeps a band's settings. **−** frees its slot without moving other bands' automation to a different parameter. The host stores both the order and the switch settings. The three sound presets still load six bands.
+
+[MOD Dwarf CPU measurements](docs/dwarf.md)
 
 ## Faster recovery on bass
 
@@ -39,9 +45,9 @@ The graph runs from 20 Hz to 20 kHz. The low cut knob reaches 5 Hz. The analyser
 
 ## MOD Dwarf
 
-Save your pedalboard and reduce the monitoring level before installing. Choose **Install on MOD** on the [Luode EQ page](https://awkinnunen.github.io/audio-plugins/#luode) or the Dwarf archive from the release with the MOD SDK. Connect the two outputs to a stereo path. MOD firmware 1.13.5.3315 can flag a pedalboard as modified after an analyser read request. Set Spectrum to Off before saving to avoid this.
+Save your pedalboard and reduce the monitoring level before installing a bundle with the MOD SDK. Use the archive for your own device. The Dwarf build was tested on hardware. The Duo and Duo X builds have only been tested under emulation.
 
-Luode keeps its own URI, `urn:plugarikehitys:luode-eq-stereo`, and all 190 existing LV2 port indices from version 0.6.0. Six optional Speed controls follow at indices 190–195. An unconnected Speed port defaults to 50%. The LV2 metadata version is 12.2. Linux LV2 adds an X11 editor. The Dwarf build uses MOD GUI. Keep each binary on the platform it was built for.
+The URI remains `urn:plugarikehitys:luode-eq-stereo`. Version 14.0 retains all 196 LV2 indices and all 102 original VST3 parameter indices. The 126 new LV2 ports include six sets of band controls and meters, plus twelve strip positions. A band switched on by a host is always shown. Store the settings explicitly when migrating old presets, since starting frequencies, band 5 shape and band 6 on/off defaults changed.
 
 ## Source and verification
 

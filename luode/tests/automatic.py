@@ -91,12 +91,14 @@ old=Path('build/previous/0.2.0')
 if (old/'luode.so').exists() and (old/'host').exists():
     saved=json.loads((old/'schema.json').read_text())
     assert profile['keys'][:len(saved['keys'])]==saved['keys']
-    assert all(p in profile['inputs'] for p in saved['inputs'])
+    for a,b in zip(saved['inputs'],profile['inputs']):
+        assert a | {'default':b['default']} == b
+    legacy={p['symbol']:p['default'] for p in saved['inputs']}
     manual={f'b{i}_auto':0 for i in range(1,7)}
     for _,overrides in saved['presets'].values():
         controls=[overrides.get(p['symbol'],p['default']) for p in saved['inputs']]
         inp=song[:rate*3]*np.array([.88,1.])
         data=np.asarray(controls,dtype='<f4').tobytes()+inp.astype('<f4').tobytes()
         expected=subprocess.check_output([old/'host',old/'luode.so','render'],input=data)
-        assert process(native,overrides|manual,inp).tobytes()==expected
+        assert process(native,legacy|overrides|manual,inp).tobytes()==expected
     print('PASS 0.2.0 indices, previous inputs, and bit-identical Manual audio for all four old presets')

@@ -73,11 +73,18 @@ static void run(LV2_Handle h,uint32_t n) {
     int source=0;
     if(enabled) {
         float p[N_PORTS]={0};
-        for(int j=0;j<N_INPUTS;j++) {
+        // Position controls belong to the host/editor. Each new band starts
+        // with On, so a dormant slot only needs a single control read.
+        for(int j=0;j<DSP_INPUTS;j++) {
             const Spec *s=&bounds[j];
             const unsigned i=s->port;
             float *v=x->port[i];
             p[i]=v&&isfinite(*v)?limit(*v,s->lo,s->hi):s->initial;
+            if(j>=EXTRA_INPUTS_AT && (j-EXTRA_INPUTS_AT)%EXTRA_STRIDE==0 &&
+               p[i]<.5f && (!x->bank.primed||x->previous[i]<.5f)) {
+                j+=EXTRA_STRIDE-1;
+                continue;
+            }
             // A pre-0.3 host that connects none of a band's new controls
             // should continue processing with the original manual algorithm.
             if(!v&&i>=P_B1_AUTO&&i<=P_B6_AUTO&&(i-P_B1_AUTO)%AUTO_STRIDE==0)p[i]=0;
@@ -156,9 +163,9 @@ static void run(LV2_Handle h,uint32_t n) {
     }
     for(int k=0;k<NB;k++) {
         Section *b=x->bank.sec+k;
-        meter(x,P_DELTA1+k,b->dyn?b->applied-b->base:0);
+        meter(x,band_ports[k].delta,b->dyn?b->applied-b->base:0);
         for(unsigned j=0;j<3;j++)
-            meter(x,P_FAST1+k*METER_STRIDE+j,b->dyn&&b->automatic?limit(b->tracker.display[j],-100,48):-100);
+            meter(x,band_ports[k].meters+j,b->dyn&&b->automatic?limit(b->tracker.display[j],-100,48):-100);
     }
     meter(x,P_PEAK,limit(db(x->held),-100,48));
     const bool frame=source&&x->spectrum.updated&&(source!=3||x->post.updated);

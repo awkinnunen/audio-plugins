@@ -15,14 +15,18 @@ inline double ms() {
     return std::chrono::duration<double,std::milli>(Clock::now().time_since_epoch()).count();
 }
 constexpr int width=980, height=602, left=66, right=913, top=72, bottom=317;
-constexpr int colors[]={0xacc6df,0xffa345,0xffd85a,0x82e99f,0x44e0d9,0x77aeff,0xd7a0ff,0xf590b4};
+constexpr int colors[]={0xacc6df,0xffa345,0xffd85a,0x82e99f,0x44e0d9,0x77aeff,0xd7a0ff,0xff9585,0x55e6bd,0xfac471,0x8ad2ff,0xe89ce7,0xbdd876,0xf590b4};
 constexpr int ink=0xeaf0f6, muted=0x9cadc1, mint=0x62e9c3, mid=0xffd269, side=0x66daf6, dark=0x0f1721;
-constexpr int offsets[]={P_HP_ON,P_B1_ON,P_B2_ON,P_B3_ON,P_B4_ON,P_B5_ON,P_B6_ON,P_LP_ON};
-inline bool cut(int b) {return b==0||b==7;}
+constexpr int last=BAND_COUNT+1, nodes=last+1, visible=5;
+constexpr int offsets[]={P_HP_ON,P_B1_ON,P_B2_ON,P_B3_ON,P_B4_ON,P_B5_ON,P_B6_ON,
+                         P_B7_ON,P_B8_ON,P_B9_ON,P_B10_ON,P_B11_ON,P_B12_ON,P_LP_ON};
+static_assert(sizeof(offsets)/sizeof(int)==nodes && sizeof(colors)/sizeof(int)==nodes);
+inline const BandPorts& ports(int b) {return band_ports[b-1];}
+inline bool cut(int b) {return b==0||b==last;}
 inline int freq(int b) {return offsets[b]+(cut(b)?1:2);}
 inline int target(int b) {return offsets[b]+(cut(b)?3:5);}
 inline int wide(int b) {return offsets[b]+(cut(b)?2:4);}
-inline int mode(int b) {return P_B1_AUTO+(b-1)*AUTO_STRIDE;}
+inline int mode(int b) {return ports(b).mode;}
 inline double hz(double x) {return 20*std::pow(1000.,limit((x-left)/(right-left),0,1));}
 inline double xf(double f) {return left+(right-left)*std::log10(std::max(20.,f)/20)/3;}
 inline double gy(double db) {return (top+bottom)*.5-db*(bottom-top)/40;}
@@ -35,7 +39,11 @@ struct Zone {
     bool contains(double a,double b) const {return a>=x && a<x+w && b>=y && b<y+h;}
 };
 struct Panel {
-    static constexpr int knob=-1,toggle=-2,tab=-3,peak=-4,menu=-5,program=-6;
+    static constexpr int knob=-1,toggle=-2,tab=-3,peak=-4,menu=-5,program=-6,more=-7,less=-8,scroll=-9;
+    static constexpr int railX=140,railW=594;
+    int order[BAND_COUNT]={},count=0,first=0;
+    bool sliding=false;
+    double thumbOffset=0;
     float v[N_PORTS]={};
     double rate=48000,scale=1,ox=0,oy=0;
     int band=3,drag=-1,second=-1,previous=-1,nzones=0;
@@ -46,7 +54,8 @@ struct Panel {
     cairo_t *cr=nullptr;
     Panel() {
         for(auto& s:bounds)v[s.port]=s.initial;
-        for(auto p:output_ports)v[p]=p<=P_DELTA6?0:-100;
+        for(auto p:output_ports)v[p]=meterDefault(p);
+        arrange();
     }
     virtual ~Panel()=default;
     virtual void writeControl(unsigned p,float value)=0;
@@ -57,22 +66,89 @@ struct Panel {
         scale=std::max(.01,std::min(w/double(width),h/double(height)));
         ox=(w-width*scale)*.5; oy=(h-height*scale)*.5; dirty=true;
     }
+    bool shown(int b) const {return cut(b)||v[offsets[b]]||v[ports(b).position]>0;}
+    int index(int b) const {
+        for(int i=0;i<count;++i)if(order[i]==b)return i;
+        return -1;
+    }
+    void scrollTo(int n) {first=std::clamp(n,0,std::max(0,count-visible));dirty=true;}
+    void choose(int b) {
+        band=b;dirty=true;
+        const int i=index(b);
+        if(i>=0 && i<first)scrollTo(i);
+        if(i>=first+visible)scrollTo(i-visible+1);
+    }
+    void arrange() {
+        count=0;
+        for(int i=1;i<=BAND_COUNT;++i)if(shown(i))order[count++]=i;
+        auto rank=[&](int i){int p=int(v[ports(i).position]);return p?p:BAND_COUNT+i;};
+        std::sort(order,order+count,[&](int a,int b){
+            return rank(a)==rank(b)?a<b:rank(a)<rank(b);
+        });
+        if(!shown(band))band=count?order[0]:0;
+        scrollTo(first);
+    }
+    void remember() {
+        int copy[BAND_COUNT];
+        std::copy_n(order,count,copy);
+        for(int i=0;i<count;++i)single(ports(copy[i]).position,i+1);
+    }
+    void toggleBand(int b) {
+        if(!cut(b)&&!v[ports(b).position])remember();
+        single(offsets[b],!v[offsets[b]]);
+    }
+    void removeBand() {
+        const int j=index(band),old=band;
+        if(j<0||count<=1)return;
+        single(offsets[old],0);single(ports(old).position,0);
+        remember();choose(order[std::min(j,count-1)]);
+    }
+    double gap() const {
+        double f[BAND_COUNT+2]={20};
+        for(int i=0;i<count;++i)f[i+1]=v[freq(order[i])];
+        f[count+1]=20000;
+        std::sort(f,f+count+2);
+        double width=1,center=1000;
+        for(int i=1;i<=count+1;++i)if(f[i]/f[i-1]>width) {
+            width=f[i]/f[i-1];center=std::sqrt(f[i]*f[i-1]);
+        }
+        return center;
+    }
+    void addBand(double frequency,double gain) {
+        if(count>=BAND_COUNT)return;
+        int n=1;while(shown(n))++n;
+        remember();
+        const auto& t=ports(n);
+        for(int j=1;j<B_STRIDE;++j) {
+            int p=t.base+j;
+            single(p,j==1?0.:j==2?frequency:j==3?gain:j==4?.6:bounds[param[p]].initial);
+        }
+        for(int p:{t.mode,t.mode+1,t.speed})single(p,bounds[param[p]].initial);
+        single(t.position,count+1);single(t.base,1);choose(n);
+    }
+    void moveThumb(double a) {
+        scrollTo(int(std::round((a-railX-thumbOffset)*count/railW)));
+    }
     void receive(unsigned p,float value) {
         if(p>=N_PORTS||!std::isfinite(value))return;
         if(param[p]>=0) {
             const Spec &s=bounds[param[p]];
             value=std::clamp(value,s.lo,s.hi);
-            if(controls[param[p]].count)value=std::round(value);
+            if(controls[param[p]].count||p>=P_B1_POSITION)value=std::round(value);
         }
         if(v[p]==value)return;
         v[p]=value;
+        if(param[p]>=0) {
+            if(p>=P_B1_POSITION)arrange();
+            else for(const auto& t:band_ports)if(p==unsigned(t.base)){arrange();break;}
+        }
         if(p==P_SPECTRUM||p==P_ENABLED)nextRequest=0;
         if(param[p]>=0||p<=P_PEAK||p>=P_FAST1||v[P_SPECTRUM])dirty=true;
     }
     void change(int p,double d) {
         const auto& s=bounds[param[p]];
         float value=float(limit(d,s.lo,s.hi));
-        if(controls[param[p]].count)value=std::round(value);
+        if(controls[param[p]].count||p>=P_B1_POSITION)value=std::round(value);
         if(value!=v[p]){receive(p,value);writeControl(p,value);}
     }
     void single(int p,double value) {
@@ -84,7 +160,7 @@ struct Panel {
             auto p=bounds[i].port;
             if(p!=P_ENABLED&&p!=P_RESET_PEAK)single(p,presets[n].values[i]);
         }
-        band=3;dirty=true;
+        scrollTo(0);choose(3);
     }
     static double norm(int p,double value) {
         const auto& s=bounds[param[p]];
@@ -98,7 +174,8 @@ struct Panel {
     double nodeY(int b) const {return gy(cut(b)?-3:v[offsets[b]+3]);}
     int nearest(double a,double b) const {
         int result=-1; double best=16*16;
-        for(int k=0;k<8;++k) {
+        for(int k=0;k<nodes;++k) {
+            if(!shown(k))continue;
             double u=xf(v[freq(k)])-a,w=nodeY(k)-b,d=u*u+w*w;
             if(d<best||(result!=-1&&d==best&&band==k)) {result=k; best=d;}
         }
@@ -108,7 +185,7 @@ struct Panel {
         if(drag==P_RESET_PEAK)change(drag,0);
         if(drag>=0)gesture(drag,false);
         if(second>=0)gesture(second,false);
-        drag=second=-1;
+        drag=second=-1;sliding=false;
     }
     void zone(double x,double y,double w,double h,int p,int option) {
         if(nzones<64)zones[nzones++]={x,y,w,h,p,option};
@@ -125,10 +202,19 @@ struct Panel {
             if(z.option==program) {opened=false;setPreset(p);return;}
             if(z.option==menu) {opened=!opened;return;}
             if(opened) {opened=false;return;}
+            if(z.option==more){addBand(gap(),0);return;}
+            if(z.option==less){removeBand();return;}
+            if(z.option==scroll && count>visible){
+                const double w=double(railW)/count;
+                thumbOffset=a-railX-first*w;
+                if(thumbOffset<0||thumbOffset>w*visible)thumbOffset=w*visible*.5;
+                sliding=true;moveThumb(a);return;
+            }
             if(z.option==tab) {
-                band=p;previous=1000+p;
-                if(twice && previous==before)single(offsets[p],!v[offsets[p]]);
-            } else if(z.option==toggle)single(p,!v[p]);
+                if(!shown(p))return;
+                choose(p);previous=1000+p;
+                if(twice && previous==before)toggleBand(p);
+            } else if(z.option==toggle){if(p==offsets[band])toggleBand(band);else single(p,!v[p]);}
             else if(z.option==peak) {drag=P_RESET_PEAK;gesture(drag,true);change(drag,1);}
             else if(z.option==knob) {
                 previous=p;
@@ -140,21 +226,16 @@ struct Panel {
         if(opened){opened=false;return;}
         int hit=nearest(a,b);
         if(hit>=0) {
-            band=hit; previous=2000+hit; int base=offsets[band];
-            if(twice&&before==previous) {single(base,!v[base]);return;}
+            choose(hit); previous=2000+hit; int base=offsets[band];
+            if(twice&&before==previous) {toggleBand(hit);return;}
             drag=freq(hit);startValue=v[drag];gesture(drag,true);
             if(!cut(hit)) {second=base+3;startGain=v[second];gesture(second,true);}
         } else if(twice&&a>=left&&a<=right&&b>=top&&b<=bottom) {
-            int best=-1;double distance=1e6;
-            for(int i=1;i<=6;++i) {
-                if(v[offsets[i]] && (v[offsets[i]+3]!=0 || v[offsets[i]+6]!=0))continue;
-                double d=std::abs(a-xf(v[freq(i)]));
-                if(d<distance){distance=d;best=i;}
-            }
-            if(best>=0){band=best;single(freq(band),hz(a));single(offsets[band]+3,dbAt(b));single(offsets[band],1);}
+            addBand(hz(a),dbAt(b));
         }
     }
     void motion(double a,double b,bool fine) {
+        if(sliding){moveThumb(a);return;}
         double h=a>=left&&a<=right&&b>=top&&b<=bottom?a:-1;
         if(h!=hover){hover=h;dirty=true;}
         if(drag<0||drag==P_RESET_PEAK)return;
@@ -165,9 +246,13 @@ struct Panel {
         } else change(drag,scaled(drag,norm(drag,startValue)+(startY-b)*amount/155));
     }
     void wheel(double a,double b,double delta,bool fine) {
-        if(opened||drag>=0)return;
+        if(opened||drag>=0||sliding)return;
+        if(a>=railX&&a<=railX+railW&&b>=357&&b<=417){
+            if(delta)scrollTo(first+(delta>0?-1:1));
+            return;
+        }
         int i=nearest(a,b),p=-1;
-        if(i>=0) {band=i;p=wide(i);if(!cut(i))delta=-delta;}
+        if(i>=0) {choose(i);p=wide(i);if(!cut(i))delta=-delta;}
         else for(int j=0;j<nzones;++j)if(zones[j].contains(a,b)&&zones[j].option==knob)p=zones[j].port;
         if(p>=0)single(p,scaled(p,norm(p,v[p])+delta*(fine?.002:.014)));
     }

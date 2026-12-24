@@ -31,14 +31,14 @@ class Processor final : public Plugin {
 public:
     Processor() : Plugin(N_INPUTS,0,0) {
         for (const Spec& s: bounds) ports[s.port]=s.initial;
-        for (unsigned i=0;i<N_METERS;++i) meters[i].store(output_ports[i]<=P_DELTA6?0.f:-100.f);
+        for (unsigned i=0;i<N_METERS;++i) meters[i].store(meterDefault(output_ports[i]));
         prepare(getSampleRate());
     }
     ~Processor() override { if (instance) dsp->cleanup(instance); }
     const char* getLabel() const override { return "LuodeEQ"; }
     const char* getMaker() const override { return DISTRHO_PLUGIN_BRAND; }
     const char* getLicense() const override { return "GPL-2.0-or-later"; }
-    uint32_t getVersion() const override { return d_version(0,7,1); }
+    uint32_t getVersion() const override { return d_version(0,8,0); }
     void initAudioPort(bool input, uint32_t i, AudioPort& p) override {
         Plugin::initAudioPort(input,i,p);
         p.groupId=kPortGroupStereo;
@@ -49,6 +49,7 @@ public:
         p.ranges.min=s.lo; p.ranges.max=s.hi; p.ranges.def=s.initial;
         p.hints=kParameterIsAutomatable;
         if (c.logarithmic) p.hints|=kParameterIsLogarithmic;
+        if (s.port>=P_B1_POSITION) p.hints|=kParameterIsInteger;
         if (c.count) {
             p.hints|=kParameterIsInteger;
             if (c.count==2) p.hints|=kParameterIsBoolean;
@@ -64,7 +65,7 @@ public:
     void setParameterValue(uint32_t i,float v) override {
         if (i>=N_INPUTS || !std::isfinite(v)) return;
         const Spec& s=bounds[i];
-        ports[s.port]=std::clamp(controls[i].count?std::round(v):v,s.lo,s.hi);
+        ports[s.port]=std::clamp((controls[i].count||s.port>=P_B1_POSITION)?std::round(v):v,s.lo,s.hi);
     }
     void sampleRateChanged(double r) override { prepare(r); }
     void activate() override { if(instance) dsp->activate(instance); }

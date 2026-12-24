@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luode EQ · MOD Dwarf CPU measurements</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--line:#2b3843;--accent:#8de9c6;--pale:#b4c4d2}
+body{margin:0 auto;padding:36px 26px 52px;max-width:980px;color:#eff4f7;background:#0d1218;font:15px/1.53 system-ui,sans-serif}
+header,footer,.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:34px;border-bottom:1px solid var(--line);padding-bottom:18px}
+header b{font-size:20px;letter-spacing:-.7px}b span{color:var(--pale);font-weight:400}
+a{color:var(--accent);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#8de9c675}
+a:hover{color:white}a:focus-visible,summary:focus-visible{outline:2px solid white;outline-offset:3px}
+h1{font-size:clamp(28px,4.6vw,43px);line-height:1.08;letter-spacing:-.045em;margin:8px 0 15px}
+small,.top{font-size:12px;color:var(--accent);font-weight:660;letter-spacing:.085em;text-transform:uppercase}
+p{color:var(--pale);margin:8px 0 18px;max-width:84ch}strong{color:#f2f5fa}
+.top{margin-top:27px;color:var(--pale);letter-spacing:.035em;text-transform:none;font-weight:500}
+table{width:100%;font-size:14px;border-spacing:0;border-collapse:separate;table-layout:fixed;margin:9px 0 14px;padding:4px 12px 9px;border-radius:12px;background:#141d26;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:550}
+th,td{padding:5px 7px;border-top:1px solid #202c37}
+tr.group>*{border-color:#3e5061}
+td,thead th:not(:first-child){text-align:right}
+thead th{border:none;font-size:12px;color:var(--pale);padding:11px 8px}thead th:first-child{width:29%}
+thead th:last-child{color:#ffb98e}
+td{color:#c1d1e0}td:nth-child(2){color:var(--accent)}td:last-child{color:#ffc49e}
+td span{display:block;padding:2px 6px;border-radius:3px;background:linear-gradient(to right,#879dff20 var(--pct),transparent var(--pct))}
+td:nth-child(2) span,td:nth-child(3) span{background:linear-gradient(to right,#5be1b828 var(--pct),transparent var(--pct))}
+td:last-child span{background:linear-gradient(to right,#ff975330 var(--pct),transparent var(--pct))}
+tbody tr:hover{background:#20313e}details{border-block:1px solid var(--line);margin:24px 0 18px;padding:14px 0;font-size:14px}
+summary{cursor:pointer;font-size:15px;font-weight:600}details p:first-of-type{margin-top:15px}details p:last-child{margin-bottom:4px}
+footer,.note{font-size:13px}.note{max-width:92ch}.compact{display:none}
+@media(max-width:730px){body{padding:20px 14px 32px}header{margin-bottom:24px}th,td{padding:6px 2px}table{padding:2px 5px 6px;font-size:13px}thead th{font-size:11px;padding:9px 2px}td span{padding:2px}header b{font-size:17px}.compact{display:inline}thead th:first-child{width:38%}table:not(.all) tr>*:nth-child(4),table:not(.all) tr>*:nth-child(5){display:none}table.all tr>*:nth-child(2),table.all tr>*:nth-child(3){display:none}}
+@media(max-width:410px){body{padding-inline:10px}table{font-size:12px;line-height:1.3}thead th:first-child{width:36%}td span{padding-inline:0}header a{font-size:13px}}
+</style></head>
+<body>
+<header><b>Luode <span>EQ &nbsp;·&nbsp; 0.8.0</span></b><a href="luode.html">Try the EQ ↗</a></header>
+<small>MOD Dwarf &nbsp; / &nbsp; 48 kHz &nbsp; / &nbsp; 256 frames</small>
+<h1>How much CPU does Luode use?</h1>
+<p>Five Auto bands used <strong>@@normal@@</strong> of one core with the spectrum off. Showing both traces raised that to <strong>@@plot@@</strong>. With the panel closed, it settled at <strong>@@asleep@@</strong>.</p>
+<div class="top"><span>One instance · median of @@trials@@ runs</span><label class="compact"><input type="checkbox" id="single"> Show In and Out</label><a href="luode-cpu.csv" download>Results CSV ↓</a></div>
+<table aria-label="CPU as a percentage of one core by EQ setting and spectrum display">
+<thead><tr><th scope="col">Band setup</th><th scope="col">Off</th><th scope="col">Hidden</th><th scope="col">In</th><th scope="col">Out</th><th scope="col">In+Out</th></tr></thead>
+<tbody>@@rows@@</tbody></table>
+<p class="note"><strong>Hidden</strong> means In+Out is selected and the analyser has gone to sleep. The detectors for active dynamic bands stay on. Bypass switches off processing for the entire plug-in.</p>
+<p>Five active Auto bands with seven bypassed cards used <strong>@@inactive@@</strong>. Enabling all twelve used <strong>@@full@@</strong>. Both readings were taken with the spectrum off.</p>
+<details><summary>Test setup and repeatability</summary>
+<p>@@method@@</p><p>@@design@@</p><p>@@order@@</p>
+<p>The results CSV includes the range across runs, processing time for the 99th percentile block and the longest measured block. Actual pedalboard load depends on the other effects and routing.</p></details>
+<footer><a href="luode-trials.csv" download>Per-run data ↓</a><a href="luode-cases.json" download>Band settings ↓</a><a href="index.html#luode">Back to Luode EQ</a></footer>
+<script>document.querySelector('#single').onchange=e=>document.querySelector('table').classList.toggle('all',e.target.checked)</script>
+</body></html>

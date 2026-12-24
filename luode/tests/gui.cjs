@@ -68,7 +68,7 @@ async function run(browser) {
     const box=page.locator('[mod-instance=unit0] .ld-face');
     const dial=k=>box.locator('.ld-dial[mod-port-symbol="'+k+'"]');
     const node=i=>box.locator('.ld-node').nth(i);
-    const tab=i=>box.locator('.ld-strip button').nth(i);
+    const tab=i=>box.locator('[data-band='+(i===0?'hp':i===13?'lp':'b'+i)+']');
     const click=label=>box.locator('[aria-label="'+label+'"]').click();
     const value=k=>page.evaluate(k=>instances[0].controls[k].value,k);
     const apply=values=>page.evaluate(o=>{
@@ -80,7 +80,9 @@ async function run(browser) {
     assert.deepEqual(await page.evaluate(()=>frameRequests),[[],[]]);
     await page.screenshot({path:path.join(root,'build/connected.png'),clip:{x:4,y:94,width:1148,height:590}});
     assert.deepEqual(errors,[]);
-    assert.equal(await box.locator('.ld-node').count(),8);
+    assert.equal(await box.locator('.ld-node').count(),14);
+    assert.equal(await box.locator('.ld-node:visible').count(),7);
+    assert(!await box.locator('.ld-slide').isVisible());
     assert.equal(await box.evaluate(n=>n.scrollHeight<=n.clientHeight),true);
     await apply({...schema.presets.space[1],spectrum:3});
     await page.waitForFunction(()=>frameRequests[0].length>=1);
@@ -156,7 +158,13 @@ async function run(browser) {
     assert.equal(await box.locator('[mod-role=bypass-light].off').count(),1);
     await box.locator('[mod-role=bypass]').click();
     assert.equal(await box.locator('[mod-role=bypass-light].on').count(),1);
-    for(const i of [1,2,3,4,5,6]){
+    for(let i=1;i<=12;++i){
+        if(i>5){
+            await box.locator('.ld-add').click();
+            assert.equal(await value('b'+i+'_position'),i);
+            assert.equal(await value('b'+i+'_gain'),0);
+            assert(await box.locator('.ld-slide').isVisible());
+        }
         await tab(i).click();
         assert.equal(await value('b'+i+'_auto'),1);
         await click('mode Manual');
@@ -171,7 +179,7 @@ async function run(browser) {
         await click('mode Manual');
         assert.equal(await value('b'+i+'_threshold'),-72);
         assert.equal(await value('b'+i+'_sensitivity'),100);
-        assert.equal(await value('b'+(i%6+1)+'_auto'),1);
+        assert.equal(await value('b'+(i%12+1)+'_auto'),1);
         await click('mode Auto');
         assert.equal(await value(speed),100);
         await dial(speed).press('Home');
@@ -188,8 +196,18 @@ async function run(browser) {
         assert.equal(await value('b'+i+'_on'),0);
         await box.locator('.ld-enable').click();
     }
+    assert(await box.locator('.ld-add').isDisabled());
+    await box.locator('.ld-slide').press('Home');
+    await tab(2).click();await box.locator('.ld-remove').click();
+    assert.equal(await value('b2_on'),0);assert.equal(await value('b2_position'),0);
+    assert.equal(await value('b12_position'),11);
+    await node(12).click();assert.equal(await box.locator('.ld-slide').inputValue(),'6');
+    await box.locator('.ld-add').click();
+    assert.equal(await value('b2_position'),12);assert.equal(await value('b2_dyn'),0);
     await apply(Object.fromEntries(ports.map(p=>[p.symbol,p.ranges.default])));
-    for(const i of [0,7]) {
+    await apply({b6_on:1});assert(await tab(6).isVisible());
+    await apply({b6_on:0});assert(!(await tab(6).isVisible()));
+    for(const i of [0,13]) {
         const k=i===0?'hp':'lp';
         await tab(i).click();
         await click('target Side');

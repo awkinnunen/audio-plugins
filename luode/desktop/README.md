@@ -15,15 +15,18 @@ The complete release source includes DPF and Pugl in `dpf/`. A Git checkout will
 
 Run `CC_ARM=/path/to/aarch64-linux-gnu-gcc ./build.sh` with an ARM64 cross compiler for the Dwarf sysroot, the native C compiler and GNU tar. Use the MOD toolchain for the device. Run `ZIG=/path/to/zig ./preview/build.sh` with Zig 0.17.1 for the offline HTML demo. A browser with AudioWorklet support can open this file locally.
 
+Run `ZIG=/path/to/zig CC_ARM=/path/to/aarch64-linux-gcc ./tools/build-mod-variants.sh` to also build the Duo and Duo X bundles. Use Zig 0.17.1 and the same AArch64 cross compiler as for Dwarf.
+
 ## Verification
 
 The desktop check unpacks both ZIPs, resolves shared libraries, loads the LV2 binary, exercises automation, bypass, the analyser and its idle timeout, and draws the native editor at multiple sample rates. To repeat the plug-in checks in a DAW, load each format separately, enable In+Out, move a band and switch between Auto and Manual. Save the project, close it and reload it before comparing the settings and rendering.
 
-REAPER 7.86 on Linux opened both 0.7.1 editors, restored the adjusted Speed after a project reload and used 50% when opening 0.6.0 projects. With the Mid focus, clean sides preset and band 3 Speed at about 85%, both formats produced identical 24-bit stereo samples at 48 kHz. The DSP tests covered 44.1, 48 and 96 kHz. The ARM64 tests used QEMU. The release Dwarf bundle was also installed on a MOD Dwarf.
+REAPER 7.86 opened both 0.8.0 editors in an isolated Linux environment. The test added bands up to twelve, changed band 12 Speed and gain, removed band 2 and reopened saved projects. Both formats recovered the settings and rendered identical 24-bit samples at 48 kHz. The [DSP test](../tests/bands.py) exercises all twelve automatic detectors and checks neutral slots and Mid/Side isolation.
 
 To run the timing tests, install NumPy and run these commands from the Luode source directory after building the Linux plug-ins.
 
 ```sh
 cc -std=c11 -O2 -Iinclude tests/host.c -ldl -lm -o build/host
 python3 -B tests/speed.py build/desktop/luode.so
+python3 -B tests/bands.py build/desktop/luode.so
 ```

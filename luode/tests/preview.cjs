@@ -14,7 +14,7 @@ async function main(){
         page.on('pageerror',e=>{errors.push(e.message);console.error(e);});
         page.on('console',m=>{if(m.type()==='error')console.error(m.text());});
         page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url());});
-        await page.goto(pathToFileURL(path.resolve('dist/Luode-EQ-0.7.1.html')).href);
+        await page.goto(pathToFileURL(path.resolve('dist/Luode-EQ-0.8.0.html')).href);
         const play=page.locator('#play');
         await play.click();
         await page.waitForFunction(()=>document.querySelector('#error').textContent||document.querySelector('.ld-peak strong').textContent.startsWith('-'));
@@ -37,9 +37,9 @@ async function main(){
         await speed.press('ArrowUp');
         const adjusted=Number(await speed.getAttribute('aria-valuenow'));
         assert(adjusted>50 && adjusted<100);
-        await page.locator('.ld-strip button').nth(5).click();
+        await page.locator('[data-band=b5]').click();
         assert.equal(await page.locator('[mod-port-symbol=b5_speed]').getAttribute('aria-valuenow'),'50');
-        await page.locator('.ld-strip button').nth(3).click();
+        await page.locator('[data-band=b3]').click();
         assert.equal(Number(await speed.getAttribute('aria-valuenow')),adjusted);
         await speed.press('Enter');
         assert.equal(await page.locator('[mod-port-symbol=b3_speed]').getAttribute('aria-valuenow'),'50');
@@ -70,7 +70,7 @@ async function main(){
         await page.waitForFunction(()=>document.querySelector('[data-lvl=fast] b').textContent.startsWith('-'));
         await page.locator('#preset').selectOption('fretless');
         assert.equal(await speed.getAttribute('aria-valuenow'),'50');
-        assert.equal(await page.locator('.ld-strip button span').nth(3).textContent(),'420 Hz');
+        assert.equal(await page.locator('[data-band=b3] span').textContent(),'420 Hz');
         await page.locator('.ld-power').click();
         assert.equal(await page.locator('.ld-led.off').count(),1);
         await page.locator('.ld-power').click();
@@ -91,7 +91,7 @@ async function main(){
         assert.deepEqual(errors,[]);
         console.log('PASS offline AudioWorklet, stereo bass, meters, bypass, presets, own file, reduced width and no network');
     }finally{await browser.close();}
-    const html=fs.readFileSync('dist/Luode-EQ-0.7.1.html','utf8');
+    const html=fs.readFileSync('dist/Luode-EQ-0.8.0.html','utf8');
     const mod=new WebAssembly.Module(Buffer.from(html.match(/compile\(bytes\('([a-zA-Z0-9+/=]+)'\)/)[1],'base64'));
     const api=new WebAssembly.Instance(mod).exports;api._initialize();
     const N=schema.keys.length,io=new Float32Array(api.memory.buffer,api.luode_init(),N+256);

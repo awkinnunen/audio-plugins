@@ -11,7 +11,7 @@ try:
     essential=utils.get_plugin_info_essentials(uri)
     Path('build/mod-info.json').write_text(json.dumps(meta))
     Path('build/mod-presets.json').write_text(json.dumps(other))
-    assert meta['name']=='Luode EQ' and meta['minorVersion']==12 and meta['microVersion']==2
+    assert meta['name']=='Luode EQ' and meta['minorVersion']==14 and meta['microVersion']==0
     assert {p['uri'] for p in other['presets']}=={uri+'#'+k for k in schema['presets']}
     assert set(essential['monitoredOutputs'])=={p['symbol'] for p in schema['outputs'] if not p['symbol'].startswith(('fft','post'))}
     assert len(meta['ports']['audio']['input'])==len(meta['ports']['audio']['output'])==2

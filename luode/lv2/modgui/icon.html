@@ -16,7 +16,13 @@
       <canvas width="1792" height="560" aria-label="Frequency response, 20 Hz to 20 kHz. Drag a node for frequency and gain, scroll for width. Use the Low cut dial below 20 Hz. Double-click empty space to place a band."></canvas>
       <div class="ld-nodes"></div>
     </div>
-    <div class="ld-strip"></div>
+    <div class="ld-strip">
+      <div class="ld-window"><div class="ld-rail"></div>
+        <input type="range" class="ld-slide" min="0" max="0" step="1" value="0" aria-label="Scroll bands" hidden>
+      </div>
+      <div class="ld-actions"><button type="button" class="ld-add" title="Add band" aria-label="Add band">+</button>
+      <button type="button" class="ld-remove" title="Remove selected band" aria-label="Remove selected band">−</button></div>
+    </div>
     <div class="ld-controls">
       <div class="ld-eq">
         <div class="ld-bar">
@@ -41,8 +47,8 @@
       </div>
     </div>
     <div class="ld-bottom">
-      <span>Drag to tune &nbsp; · &nbsp; Scroll for width &nbsp; · &nbsp; Double-click to place or bypass a band</span>
-      <span>FIL4 &nbsp; / &nbsp; 48 kHz</span>
+      <span>Drag to tune &nbsp; · &nbsp; Scroll for width &nbsp; · &nbsp; Double-click the graph to add a band</span>
+      <span><span class="ld-total" aria-live="polite"></span> &nbsp; / &nbsp; 48 kHz</span>
     </div>
   </div>
   <div class="mod-pedal-input">

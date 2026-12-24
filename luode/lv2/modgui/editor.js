@@ -9,9 +9,9 @@ function(event,funcs) {
     if(event.type!=='start')return;
     const root=event.icon.find('.ld-face')[0];
     const $=s=>root.querySelector(s), $$=s=>Array.from(root.querySelectorAll(s));
-    const spec={"b1_on": [0, 1, 1, false, null], "b1_shape": [0, 2, 1, false, ["Bell", "Low shelf", "High shelf"]], "b1_freq": [20, 20000, 80, true, null], "b1_gain": [-18, 18, 0, false, null], "b1_bw": [0.0625, 4, 1, true, null], "b1_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b1_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b1_threshold": [-72, 0, -24, false, null], "b1_range": [0, 18, 5, false, null], "b1_ratio": [1, 20, 3, true, null], "b1_attack": [0.5, 250, 10, true, null], "b1_release": [10, 2000, 150, true, null], "b2_on": [0, 1, 1, false, null], "b2_shape": [0, 2, 0, false, ["Bell", "Low shelf", "High shelf"]], "b2_freq": [20, 20000, 160, true, null], "b2_gain": [-18, 18, 0, false, null], "b2_bw": [0.0625, 4, 0.6, true, null], "b2_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b2_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b2_threshold": [-72, 0, -24, false, null], "b2_range": [0, 18, 5, false, null], "b2_ratio": [1, 20, 3, true, null], "b2_attack": [0.5, 250, 10, true, null], "b2_release": [10, 2000, 150, true, null], "b3_on": [0, 1, 1, false, null], "b3_shape": [0, 2, 0, false, ["Bell", "Low shelf", "High shelf"]], "b3_freq": [20, 20000, 397, true, null], "b3_gain": [-18, 18, 0, false, null], "b3_bw": [0.0625, 4, 0.6, true, null], "b3_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b3_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b3_threshold": [-72, 0, -24, false, null], "b3_range": [0, 18, 5, false, null], "b3_ratio": [1, 20, 3, true, null], "b3_attack": [0.5, 250, 10, true, null], "b3_release": [10, 2000, 150, true, null], "b4_on": [0, 1, 1, false, null], "b4_shape": [0, 2, 0, false, ["Bell", "Low shelf", "High shelf"]], "b4_freq": [20, 20000, 1250, true, null], "b4_gain": [-18, 18, 0, false, null], "b4_bw": [0.0625, 4, 0.6, true, null], "b4_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b4_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b4_threshold": [-72, 0, -24, false, null], "b4_range": [0, 18, 5, false, null], "b4_ratio": [1, 20, 3, true, null], "b4_attack": [0.5, 250, 10, true, null], "b4_release": [10, 2000, 150, true, null], "b5_on": [0, 1, 1, false, null], "b5_shape": [0, 2, 0, false, ["Bell", "Low shelf", "High shelf"]], "b5_freq": [20, 20000, 2500, true, null], "b5_gain": [-18, 18, 0, false, null], "b5_bw": [0.0625, 4, 0.6, true, null], "b5_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b5_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b5_threshold": [-72, 0, -24, false, null], "b5_range": [0, 18, 5, false, null], "b5_ratio": [1, 20, 3, true, null], "b5_attack": [0.5, 250, 10, true, null], "b5_release": [10, 2000, 150, true, null], "b6_on": [0, 1, 1, false, null], "b6_shape": [0, 2, 2, false, ["Bell", "Low shelf", "High shelf"]], "b6_freq": [20, 20000, 8000, true, null], "b6_gain": [-18, 18, 0, false, null], "b6_bw": [0.0625, 4, 1, true, null], "b6_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b6_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b6_threshold": [-72, 0, -24, false, null], "b6_range": [0, 18, 5, false, null], "b6_ratio": [1, 20, 3, true, null], "b6_attack": [0.5, 250, 10, true, null], "b6_release": [10, 2000, 150, true, null], "hp_on": [0, 1, 0, false, null], "hp_freq": [5, 1250, 30, true, null], "hp_res": [0, 1.4, 0.7, false, null], "hp_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "lp_on": [0, 1, 0, false, null], "lp_freq": [500, 20000, 16000, true, null], "lp_res": [0, 1.4, 1, false, null], "lp_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "level": [-18, 18, 0, false, null], "spectrum": [0, 3, 0, false, ["Off", "Input", "Output", "In + Out"]], "reset_peak": [0, 1, 0, false, null], "enabled": [0, 1, 1, false, null], "b1_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b1_sensitivity": [0, 100, 50, false, null], "b2_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b2_sensitivity": [0, 100, 50, false, null], "b3_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b3_sensitivity": [0, 100, 50, false, null], "b4_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b4_sensitivity": [0, 100, 50, false, null], "b5_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b5_sensitivity": [0, 100, 50, false, null], "b6_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b6_sensitivity": [0, 100, 50, false, null], "b1_speed": [0, 100, 50, false, null], "b2_speed": [0, 100, 50, false, null], "b3_speed": [0, 100, 50, false, null], "b4_speed": [0, 100, 50, false, null], "b5_speed": [0, 100, 50, false, null], "b6_speed": [0, 100, 50, false, null]}, centers=[20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000];
-    const keys=['hp','b1','b2','b3','b4','b5','b6','lp'];
-    const ink=['#a6bbd1','#f2a153','#f3d16f','#8ae396','#53dcda','#81afff','#c79afc','#ec9dbc'];
+    const spec={"b1_on": [0, 1, 1, false, null], "b1_shape": [0, 2, 1, false, ["Bell", "Low shelf", "High shelf"]], "b1_freq": [20, 20000, 80, true, null], "b1_gain": [-18, 18, 0, false, null], "b1_bw": [0.0625, 4, 1, true, null], "b1_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b1_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b1_threshold": [-72, 0, -24, false, null], "b1_range": [0, 18, 5, false, null], "b1_ratio": [1, 20, 3, true, null], "b1_attack": [0.5, 250, 10, true, null], "b1_release": [10, 2000, 150, true, null], "b2_on": [0, 1, 1, false, null], "b2_shape": [0, 2, 0, false, ["Bell", "Low shelf", "High shelf"]], "b2_freq": [20, 20000, 240, true, null], "b2_gain": [-18, 18, 0, false, null], "b2_bw": [0.0625, 4, 0.6, true, null], "b2_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b2_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b2_threshold": [-72, 0, -24, false, null], "b2_range": [0, 18, 5, false, null], "b2_ratio": [1, 20, 3, true, null], "b2_attack": [0.5, 250, 10, true, null], "b2_release": [10, 2000, 150, true, null], "b3_on": [0, 1, 1, false, null], "b3_shape": [0, 2, 0, false, ["Bell", "Low shelf", "High shelf"]], "b3_freq": [20, 20000, 540, true, null], "b3_gain": [-18, 18, 0, false, null], "b3_bw": [0.0625, 4, 0.6, true, null], "b3_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b3_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b3_threshold": [-72, 0, -24, false, null], "b3_range": [0, 18, 5, false, null], "b3_ratio": [1, 20, 3, true, null], "b3_attack": [0.5, 250, 10, true, null], "b3_release": [10, 2000, 150, true, null], "b4_on": [0, 1, 1, false, null], "b4_shape": [0, 2, 0, false, ["Bell", "Low shelf", "High shelf"]], "b4_freq": [20, 20000, 1650, true, null], "b4_gain": [-18, 18, 0, false, null], "b4_bw": [0.0625, 4, 0.6, true, null], "b4_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b4_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b4_threshold": [-72, 0, -24, false, null], "b4_range": [0, 18, 5, false, null], "b4_ratio": [1, 20, 3, true, null], "b4_attack": [0.5, 250, 10, true, null], "b4_release": [10, 2000, 150, true, null], "b5_on": [0, 1, 1, false, null], "b5_shape": [0, 2, 2, false, ["Bell", "Low shelf", "High shelf"]], "b5_freq": [20, 20000, 8000, true, null], "b5_gain": [-18, 18, 0, false, null], "b5_bw": [0.0625, 4, 1, true, null], "b5_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b5_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b5_threshold": [-72, 0, -24, false, null], "b5_range": [0, 18, 5, false, null], "b5_ratio": [1, 20, 3, true, null], "b5_attack": [0.5, 250, 10, true, null], "b5_release": [10, 2000, 150, true, null], "b6_on": [0, 1, 0, false, null], "b6_shape": [0, 2, 2, false, ["Bell", "Low shelf", "High shelf"]], "b6_freq": [20, 20000, 8000, true, null], "b6_gain": [-18, 18, 0, false, null], "b6_bw": [0.0625, 4, 1, true, null], "b6_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b6_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b6_threshold": [-72, 0, -24, false, null], "b6_range": [0, 18, 5, false, null], "b6_ratio": [1, 20, 3, true, null], "b6_attack": [0.5, 250, 10, true, null], "b6_release": [10, 2000, 150, true, null], "hp_on": [0, 1, 0, false, null], "hp_freq": [5, 1250, 30, true, null], "hp_res": [0, 1.4, 0.7, false, null], "hp_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "lp_on": [0, 1, 0, false, null], "lp_freq": [500, 20000, 16000, true, null], "lp_res": [0, 1.4, 1, false, null], "lp_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "level": [-18, 18, 0, false, null], "spectrum": [0, 3, 0, false, ["Off", "Input", "Output", "In + Out"]], "reset_peak": [0, 1, 0, false, null], "enabled": [0, 1, 1, false, null], "b1_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b1_sensitivity": [0, 100, 50, false, null], "b2_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b2_sensitivity": [0, 100, 50, false, null], "b3_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b3_sensitivity": [0, 100, 50, false, null], "b4_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b4_sensitivity": [0, 100, 50, false, null], "b5_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b5_sensitivity": [0, 100, 50, false, null], "b6_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b6_sensitivity": [0, 100, 50, false, null], "b1_speed": [0, 100, 50, false, null], "b2_speed": [0, 100, 50, false, null], "b3_speed": [0, 100, 50, false, null], "b4_speed": [0, 100, 50, false, null], "b5_speed": [0, 100, 50, false, null], "b6_speed": [0, 100, 50, false, null], "b7_on": [0, 1, 0, false, null], "b7_shape": [0, 2, 0, false, ["Bell", "Low shelf", "High shelf"]], "b7_freq": [20, 20000, 60, true, null], "b7_gain": [-18, 18, 0, false, null], "b7_bw": [0.0625, 4, 0.6, true, null], "b7_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b7_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b7_threshold": [-72, 0, -24, false, null], "b7_range": [0, 18, 5, false, null], "b7_ratio": [1, 20, 3, true, null], "b7_attack": [0.5, 250, 10, true, null], "b7_release": [10, 2000, 150, true, null], "b7_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b7_sensitivity": [0, 100, 50, false, null], "b7_speed": [0, 100, 50, false, null], "b8_on": [0, 1, 0, false, null], "b8_shape": [0, 2, 0, false, ["Bell", "Low shelf", "High shelf"]], "b8_freq": [20, 20000, 320, true, null], "b8_gain": [-18, 18, 0, false, null], "b8_bw": [0.0625, 4, 0.6, true, null], "b8_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b8_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b8_threshold": [-72, 0, -24, false, null], "b8_range": [0, 18, 5, false, null], "b8_ratio": [1, 20, 3, true, null], "b8_attack": [0.5, 250, 10, true, null], "b8_release": [10, 2000, 150, true, null], "b8_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b8_sensitivity": [0, 100, 50, false, null], "b8_speed": [0, 100, 50, false, null], "b9_on": [0, 1, 0, false, null], "b9_shape": [0, 2, 0, false, ["Bell", "Low shelf", "High shelf"]], "b9_freq": [20, 20000, 1000, true, null], "b9_gain": [-18, 18, 0, false, null], "b9_bw": [0.0625, 4, 0.6, true, null], "b9_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b9_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b9_threshold": [-72, 0, -24, false, null], "b9_range": [0, 18, 5, false, null], "b9_ratio": [1, 20, 3, true, null], "b9_attack": [0.5, 250, 10, true, null], "b9_release": [10, 2000, 150, true, null], "b9_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b9_sensitivity": [0, 100, 50, false, null], "b9_speed": [0, 100, 50, false, null], "b10_on": [0, 1, 0, false, null], "b10_shape": [0, 2, 0, false, ["Bell", "Low shelf", "High shelf"]], "b10_freq": [20, 20000, 2000, true, null], "b10_gain": [-18, 18, 0, false, null], "b10_bw": [0.0625, 4, 0.6, true, null], "b10_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b10_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b10_threshold": [-72, 0, -24, false, null], "b10_range": [0, 18, 5, false, null], "b10_ratio": [1, 20, 3, true, null], "b10_attack": [0.5, 250, 10, true, null], "b10_release": [10, 2000, 150, true, null], "b10_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b10_sensitivity": [0, 100, 50, false, null], "b10_speed": [0, 100, 50, false, null], "b11_on": [0, 1, 0, false, null], "b11_shape": [0, 2, 0, false, ["Bell", "Low shelf", "High shelf"]], "b11_freq": [20, 20000, 5000, true, null], "b11_gain": [-18, 18, 0, false, null], "b11_bw": [0.0625, 4, 0.6, true, null], "b11_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b11_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b11_threshold": [-72, 0, -24, false, null], "b11_range": [0, 18, 5, false, null], "b11_ratio": [1, 20, 3, true, null], "b11_attack": [0.5, 250, 10, true, null], "b11_release": [10, 2000, 150, true, null], "b11_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b11_sensitivity": [0, 100, 50, false, null], "b11_speed": [0, 100, 50, false, null], "b12_on": [0, 1, 0, false, null], "b12_shape": [0, 2, 0, false, ["Bell", "Low shelf", "High shelf"]], "b12_freq": [20, 20000, 10000, true, null], "b12_gain": [-18, 18, 0, false, null], "b12_bw": [0.0625, 4, 0.6, true, null], "b12_target": [0, 2, 0, false, ["Stereo", "Mid", "Side"]], "b12_dyn": [0, 2, 0, false, ["Static", "Cut", "Boost"]], "b12_threshold": [-72, 0, -24, false, null], "b12_range": [0, 18, 5, false, null], "b12_ratio": [1, 20, 3, true, null], "b12_attack": [0.5, 250, 10, true, null], "b12_release": [10, 2000, 150, true, null], "b12_auto": [0, 1, 1, false, ["Manual", "Auto"]], "b12_sensitivity": [0, 100, 50, false, null], "b12_speed": [0, 100, 50, false, null], "b1_position": [0, 12, 1, false, null], "b2_position": [0, 12, 2, false, null], "b3_position": [0, 12, 3, false, null], "b4_position": [0, 12, 4, false, null], "b5_position": [0, 12, 5, false, null], "b6_position": [0, 12, 0, false, null], "b7_position": [0, 12, 0, false, null], "b8_position": [0, 12, 0, false, null], "b9_position": [0, 12, 0, false, null], "b10_position": [0, 12, 0, false, null], "b11_position": [0, 12, 0, false, null], "b12_position": [0, 12, 0, false, null]}, centers=[20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000];
+    const keys=['hp',...Array.from({length:12},(_,i)=>'b'+(i+1)),'lp'];
+    const ink=['#a6bbd1','#f2a153','#f3d16f','#8ae396','#53dcda','#81afff','#c79afc','#ff9585','#55e6bd','#fac471','#8ad2ff','#e89ce7','#bdd876','#ec9dbc'];
     const v={},nodes=[],tabs=[],dials=[];
     for(const k of Object.keys(spec))v[k]=spec[k][2];
     let selected=3, pending=false,showTip=false,hover=-1;
@@ -41,10 +41,10 @@ function(event,funcs) {
         visibility();
     },{threshold:[0,0.001]});
     const on=k=>v[k+'_on']>.5, cut=k=>k==='lp'||k==='hp';
-    const title=k=>k==='hp'?'Low cut':k==='lp'?'High cut':'Band '+k[1];
+    const title=k=>k==='hp'?'Low cut':k==='lp'?'High cut':'Band '+k.slice(1);
     const sign=x=>(x>=.05?'+':'')+(Math.abs(x)<.05?0:x).toFixed(1);
     const freq=x=>x>=1000?(x/1000).toFixed(2)+' kHz':(x<100?x.toFixed(1):Math.round(x))+' Hz';
-    const delta=k=>!cut(k)&&v[k+'_dyn']&&on(k)?v['delta'+k[1]]||0:0;
+    const delta=k=>!cut(k)&&v[k+'_dyn']&&on(k)?v['delta'+k.slice(1)]||0:0;
     const setInk=(el,i)=>{el.style.setProperty('--ink',ink[i]);el.style.setProperty('--wash',ink[i]+'29');};
     const channel=k=>['ST','MID','SIDE'][v[k+'_target']];
     const add=(tag,parent,cls)=>{let n=document.createElement(tag);if(cls)n.className=cls;parent.appendChild(n);return n;};
@@ -285,7 +285,7 @@ function(event,funcs) {
             const active=on(k)&&!!v[k+'_dyn']&&!v[':bypass'];
             display.classList.toggle('idle',!active);
             for(const {id,value,bar} of levels){
-                const x=active?v[id+k[1]]:undefined;
+                const x=active?v[id+k.slice(1)]:undefined;
                 const valid=Number.isFinite(x)&&x>-99.99;
                 value.textContent=valid?sign(x):active?'−∞':'—';
                 bar.style.width=(valid?clamp((x+72)/72,0,1)*100:0)+'%';
@@ -431,14 +431,107 @@ function(event,funcs) {
         for(const show of dials)show();
         schedule();
     }
-    function choose(i){selected=i;controls();}
-    function toggle(k){send(k+'_on',on(k)?0:1);}
+    const rail=$('.ld-rail'),slider=$('.ld-slide'),more=$('.ld-add'),less=$('.ld-remove');
+    const slots=keys.length-2, capacity=5;
+    let order=[];
+    const position=i=>Math.round(v[keys[i]+'_position'])||slots+i;
+    function remember(){
+        // Persist only the strip order. On/Off remains an independent control.
+        order.slice().forEach((i,j)=>send(keys[i]+'_position',j+1));
+    }
+    function stride(){return ((rail.clientWidth||584)+6)/capacity;}
+    function showIndex(n){
+        const idx=clamp(n,0,Math.max(order.length-capacity,0));
+        slider.value=idx;
+        slider.setAttribute('aria-valuetext',(idx+1)+'–'+Math.min(order.length,idx+capacity)+' / '+order.length);
+        rail.scrollLeft=Math.round(idx*stride());
+    }
+    function arrange(){
+        order=Array.from({length:slots},(_,j)=>j+1)
+            .filter(i=>v[keys[i]+'_position']>.5||on(keys[i]))
+            .sort((a,b)=>position(a)-position(b)||a-b);
+        if(!cut(keys[selected])&&!order.includes(selected))selected=order[0]||0;
+        less.disabled=cut(keys[selected])||order.length<=1;
+        for(let i=1;i<=slots;i++) {
+            const j=order.indexOf(i);
+            nodes[i].hidden=tabs[i].hidden=j<0;
+            tabs[i].style.order=j;
+        }
+        // Keep DOM focus order consistent with the band strip.
+        for(const i of order)rail.append(tabs[i]);
+        more.disabled=order.length>=slots;
+        slider.max=Math.max(order.length-capacity,0);
+        slider.hidden=order.length<=capacity;
+        slider.style.setProperty('--thumb',(100*capacity/Math.max(1,order.length))+'%');
+        $('.ld-total').textContent=order.length+' / '+slots+' BANDS';
+        showIndex(+slider.value);
+    }
+    function choose(i){
+        selected=i;
+        const j=order.indexOf(i),first=Math.round(rail.scrollLeft/stride());
+        less.disabled=j<0||order.length<=1;
+        if(j>=0){
+            if(j<first)showIndex(j);
+            else if(j>=first+capacity)showIndex(j-capacity+1);
+        }
+        controls();
+    }
+    function gap(){
+        const hz=[minHz,...order.map(i=>v[keys[i]+'_freq']),maxHz].sort((a,b)=>a-b);
+        let widest=1,center=1000;
+        for(let i=1;i<hz.length;i++) if(hz[i]/hz[i-1]>widest){
+            widest=hz[i]/hz[i-1];center=Math.sqrt(hz[i]*hz[i-1]);
+        }
+        return center;
+    }
+    function newBand(hz=gap(),gain=0){
+        if(order.length>=slots)return;
+        let i=1;while(order.includes(i))++i;
+        const k=keys[i];
+        remember();
+        for(const name in spec)if(name.startsWith(k+'_')&&name!==k+'_on'&&name!==k+'_position')send(name,spec[name][2]);
+        send(k+'_freq',rounded(k+'_freq',hz));
+        send(k+'_gain',rounded(k+'_gain',gain));
+        send(k+'_shape',0);send(k+'_bw',.6);
+        send(k+'_position',order.length+1);send(k+'_on',1);choose(i);
+    }
+    listen(more,()=>newBand());
+    listen(less,()=>{
+        const j=order.indexOf(selected);
+        if(j<0||order.length<=1)return;
+        const k=keys[selected];
+        send(k+'_on',0);
+        if(on(k))return; // A mapped On switch is owned by the host.
+        send(k+'_position',0);
+        remember();choose(order[Math.min(j,order.length-1)]||0);
+    });
+    listen(slider);
+    slider.oninput=()=>showIndex(+slider.value);
+    rail.onscroll=()=>{
+        const j=Math.round(rail.scrollLeft/stride());
+        slider.value=j;
+        slider.setAttribute('aria-valuetext',(j+1)+'–'+Math.min(j+capacity,order.length)+' / '+order.length);
+    };
+    rail.addEventListener('wheel',e=>{
+        if(slider.hidden)return;
+        const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        const k=clamp(+slider.value+Math.sign(d),0,+slider.max);
+        if(k!==+slider.value){e.preventDefault();showIndex(k);}
+    },{passive:false});
+    state.focusDefault=()=>{showIndex(0);choose(order.includes(3)?3:order[0]||0);};
+
+    function toggle(k){
+        if(!cut(k)&&on(k)&&!v[k+'_position'])remember();
+        send(k+'_on',on(k)?0:1);
+    }
     const xy=e=>{
         const r=plot.getBoundingClientRect();
         return [(e.clientX-r.left)*896/r.width,(e.clientY-r.top)*280/r.height];
     };
     keys.forEach((k,i)=>{
-        const tab=button($('.ld-strip'),'','',()=>choose(i));
+        const tab=button(cut(k)?$('.ld-strip'):rail,'ld-band','',()=>choose(i));
+        if(cut(k))tab.classList.add('pin-'+k);
+        tab.dataset.band=k;
         add('b',tab).textContent=title(k);add('i',tab);add('span',tab);
         tab.ondblclick=()=>toggle(k);
         setInk(tab,i);tabs.push(tab);
@@ -464,7 +557,7 @@ function(event,funcs) {
         const width=k+(cut(k)?'_res':'_bw');
         wheel(node,(dir,fine)=>{choose(i);adjust(width,cut(k)?dir:-dir,fine);showTip=true;schedule();});
         node.onkeydown=e=>{
-            if(e.key==='Delete'||e.key==='Backspace')send(k+'_on',0);
+            if(e.key==='Delete'||e.key==='Backspace'){if(on(k))toggle(k);}
             else if(e.key.startsWith('Arrow')){
                 const horiz=['ArrowLeft','ArrowRight'].includes(e.key);
                 const key=horiz?k+'_freq':cut(k)||e.altKey?width:k+'_gain';
@@ -490,12 +583,7 @@ function(event,funcs) {
     plot.ondblclick=e=>{
         if(e.target!==canvas)return;
         const [x,y]=xy(e);
-        const free=[2,3,4,5,1,6].filter(i=>!on(keys[i])||(!v[keys[i]+'_gain']&&!v[keys[i]+'_dyn']));
-        if(!free.length)return;
-        const i=free.sort((a,b)=>Math.abs(x-X(v['b'+a+'_freq']))-Math.abs(x-X(v['b'+b+'_freq'])))[0];
-        const k=keys[i];choose(i);
-        send(k+'_freq',rounded(k+'_freq',F(x)));send(k+'_gain',rounded(k+'_gain',(zero-y)/scale));
-        send(k+'_on',1);
+        newBand(F(x),(zero-y)/scale);
     };
     listen($('.ld-enable'),()=>toggle(keys[selected]));
     listen($('.ld-peak'),()=>{send('reset_peak',1);v.reset_peak=0;});
@@ -523,11 +611,12 @@ function(event,funcs) {
             for(let i=0;i<centers.length;i++)v[meterKey('fft',i)]=v[meterKey('post',i)]=-100;
         }
         v[k]=x;
+        if(/^b[0-9]+_(position|on)$/.test(k))arrange();
         // Let the host deliver the new control value before the first Get.
         if(k==='spectrum'||k===':bypass')queueMicrotask(requestFrame);
         if(spec[k]||k===':bypass')controls();else schedule();
     };
     event.ports.forEach(p=>{if(Number.isFinite(p.value))v[p.symbol]=p.value;});
-    controls();
+    arrange();controls();
     observe.observe(canvas);
 }
