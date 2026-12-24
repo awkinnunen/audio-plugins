@@ -8,7 +8,7 @@ For **Helm Bass Synth Suite**, install both JT and Helm. JT tracks one bass note
 
 ## Community builds
 
-The builds below date from 22–23 December 2026. For Octo Xros, use the mono build in the table. Each recipe contains the complete build instructions and any changes to the linked source. The LV2 column gives the plug-in metadata version used by MOD.
+The builds below date from 22–24 December 2026. For Octo Xros, use the mono build in the table. Each recipe contains the complete build instructions and any changes to the linked source. The LV2 column gives the plug-in metadata version used by MOD.
 
 | Open in MOD Cloud Builder | LV2 | Source archive | Build recipe |
 | --- | --- | --- | --- |
@@ -24,8 +24,9 @@ The builds below date from 22–23 December 2026. For Octo Xros, use the mono bu
 
 ## Rebuilding and compatibility
 
-To rebuild one plug-in, download its raw `.mk` file with the filename shown above and use the [Buildroot package option in MOD Cloud Builder](https://builder.mod.audio/buildroot). The recipe fetches its own source. A new build needs a new share link. All eight retain their existing LV2 identifiers and port indices. Deusva retains the original `Usva.lv2` bundle name.
+To rebuild one plug-in, download its raw `.mk` file with the filename shown above and use the [Buildroot package option in MOD Cloud Builder](https://builder.mod.audio/buildroot). The recipe fetches its own source. A new build needs a new share link. The updates preserve existing LV2 identifiers and port indices. Deusva retains the original `Usva.lv2` bundle name.
 
+- Luode EQ 0.8.0 starts with five bands and supports up to twelve. It keeps all 196 existing LV2 ports and adds 126 optional ports. We tested the three MOD Builder packages under emulation. The [Dwarf CPU measurements](https://awkinnunen.github.io/audio-plugins/luode-cpu.html) used the GitHub Dwarf package on the device.
 - Double Tracker and Overglint append two optional Atom ports for meter data. Hidden panels stop requesting display updates. Audio processing and the detectors it needs stay active.
 - Double Tracker, JT and Helm include MOD metadata updates and a complete Default preset. Helm also corrects the host tempo port annotation, initializes the trigger state and releases shared constants on unload. The patches are embedded in the three recipes. The [Dwarf suite installer](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/tag/v1.0.0-mod.1) contains the same JT and Helm Dwarf packages. The two recipes in the table use the original wave logo source with those patches.
 - Deusva, Luode EQ, Overglint, Shimmizita Fast and ZaMultiCompX2 Extended keep the LV2 versions and resources from the corresponding GitHub downloads. The MOD toolchains produce separate binaries for each target. ZaMultiCompX2 Extended uses the release archive with the pinned DISTRHO Plugin Framework.
