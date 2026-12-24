@@ -178,7 +178,7 @@ controls['display_notify']=f"""[ a lv2:OutputPort, atom:AtomPort ;
 ports.extend(controls[k] for k in allkeys[len(audio):])
 spec=prefix+''.join(f'<{uri}#{g}> a pg:InputGroup ; lv2:index {i} ; lv2:name "{n}" ; lv2:symbol "{g}" .\n' for i,(g,n) in enumerate(groups.items()))
 spec+=f"""
-<{uri}#spectrumFrame> a lv2:Parameter ;
+<{uri}#spectrumFrame> a rdf:Property ;
     rdfs:label "Spectrum frame" ; rdfs:range atom:Vector ;
     rdfs:comment "A targeted Get enables spectrum frames. Each vector contains version, mode and two sets of 31 dB values." .
 
@@ -186,7 +186,7 @@ spec+=f"""
     doap:name "Luode EQ" ;
     doap:license <https://spdx.org/licenses/GPL-2.0-or-later.html> ;
     mod:brand "Plugarikehitys" ; mod:label "Luode EQ" ;
-    lv2:minorVersion 14 ; lv2:microVersion 0 ;
+    lv2:minorVersion 14 ; lv2:microVersion 2 ;
     lv2:optionalFeature lv2:hardRTCapable, urid:map ;
     patch:readable <{uri}#spectrumFrame> ;
     rdfs:comment "Stereo dynamic EQ based on x42 fil4. Five initial bands, expandable to twelve bell or shelf bands with linked stereo, mid or side processing. Cut and Boost use automatic dynamics by default. Choose Manual for fixed timing and threshold. Independent low and high cuts. Drag nodes and scroll for width. Overlay 20 Hz to 20 kHz input and output spectra with extended bass resolution or disable analysis to save DSP." ;

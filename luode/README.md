@@ -2,7 +2,11 @@
 
 A stereo dynamic equalizer for Linux and MOD devices. Start with five bands, then add up to twelve. Each band can work on Stereo, Mid or Side. Low cut and high cut stay at the ends of the strip.
 
-[Download 0.8.0](https://github.com/awkinnunen/audio-plugins/releases/tag/luode-eq-v0.8.0) · [Install on MOD](https://awkinnunen.github.io/audio-plugins/#luode) · [Try it in the browser](https://awkinnunen.github.io/audio-plugins/luode.html)
+[Download 0.8.0 · MOD save fix](https://github.com/awkinnunen/audio-plugins/releases/tag/luode-eq-v0.8.0-mod.1) · [Install on MOD](https://awkinnunen.github.io/audio-plugins/#luode) · [Try it in the browser](https://awkinnunen.github.io/audio-plugins/luode.html)
+
+**MOD pedalboard saving · LV2 14.2**
+
+Luode EQ now publishes the live spectrum as a read-only property. This avoids a save error in Starless 19. The spectrum still updates when the panel is open. The plug-in URI, audio processing, port order and saved controls are unchanged.
 
 ![Twelve bands in REAPER](docs/linux.png)
 
@@ -47,7 +51,7 @@ The graph runs from 20 Hz to 20 kHz. The low cut knob reaches 5 Hz. The analyser
 
 Save your pedalboard and reduce the monitoring level before installing a bundle with the MOD SDK. Use the archive for your own device. The Dwarf build was tested on hardware. The Duo and Duo X builds have only been tested under emulation.
 
-The URI remains `urn:plugarikehitys:luode-eq-stereo`. Version 14.0 retains all 196 LV2 indices and all 102 original VST3 parameter indices. The 126 new LV2 ports include six sets of band controls and meters, plus twelve strip positions. A band switched on by a host is always shown. Store the settings explicitly when migrating old presets, since starting frequencies, band 5 shape and band 6 on/off defaults changed.
+The URI remains `urn:plugarikehitys:luode-eq-stereo`. Version 14.2 retains all 196 LV2 indices and all 102 original VST3 parameter indices. The 126 new LV2 ports include six sets of band controls and meters, plus twelve strip positions. A band switched on by a host is always shown. Store the settings explicitly when migrating old presets, since starting frequencies, band 5 shape and band 6 on/off defaults changed.
 
 ## Source and verification
 

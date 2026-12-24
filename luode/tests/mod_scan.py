@@ -11,13 +11,17 @@ try:
     essential=utils.get_plugin_info_essentials(uri)
     Path('build/mod-info.json').write_text(json.dumps(meta))
     Path('build/mod-presets.json').write_text(json.dumps(other))
-    assert meta['name']=='Luode EQ' and meta['minorVersion']==14 and meta['microVersion']==0
+    assert meta['name']=='Luode EQ' and meta['minorVersion']==14 and meta['microVersion']==2
     assert {p['uri'] for p in other['presets']}=={uri+'#'+k for k in schema['presets']}
     assert set(essential['monitoredOutputs'])=={p['symbol'] for p in schema['outputs'] if not p['symbol'].startswith(('fft','post'))}
     assert len(meta['ports']['audio']['input'])==len(meta['ports']['audio']['output'])==2
     assert not meta['ports']['midi']['input']
-    param,=meta['parameters']
-    assert param['uri']==uri+'#spectrumFrame' and param['readable'] and not param['writable']
+    # Spectrum frames carry live display data. Saving them as parameters breaks Starless 19.
+    assert not meta['parameters'] and not essential['parameters']
+    ttl = (Path(meta['binary']).parent / 'luode.ttl').read_text()
+    frame = '<'+uri+'#spectrumFrame>'
+    assert 'patch:readable '+frame in ttl and frame+' a rdf:Property' in ttl
+    assert 'rdfs:range atom:Vector' in ttl
     assert all(meta['gui'][key] for key in ['iconTemplate','stylesheet','javascript','screenshot','thumbnail'])
     print('PASS MOD metadata scan,',meta['category'],len(essential['monitoredOutputs']),'meter outputs, 4 presets and stereo ports')
 finally:

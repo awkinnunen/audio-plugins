@@ -63,7 +63,7 @@ def verify():
     uncached = request("/effect/get_non_cached" + query)
     p = meta["ports"]
     gui = meta.get("gui") or {}
-    return (meta["name"] == NAME and int(meta["minorVersion"]) == 14 and int(meta["microVersion"]) == 0
+    return (meta["name"] == NAME and int(meta["minorVersion"]) == 14 and int(meta["microVersion"]) == 2
             and len(p["audio"]["input"]) == len(p["audio"]["output"]) == 2
             and PORTS <= {port["symbol"] for port in p["control"]["input"]}
             and {"fast1","slow1","ref6","fft0","fft29","post0","post29","fft_20hz","post_20hz"} <= {port["symbol"] for port in p["control"]["output"]}

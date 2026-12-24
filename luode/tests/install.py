@@ -40,7 +40,7 @@ class FakeUSB:
         elif path == "/effect/list":
             self.payload = current
         elif path.startswith('/effect/get?uri='):
-            self.payload = dict(installed, minorVersion=14, microVersion=0,
+            self.payload = dict(installed, minorVersion=14, microVersion=2,
                                 gui=dict(iconTemplate=True,stylesheet=True,javascript=True),
                                 ports={"audio":{"input":[{},{}],"output":[{},{}]},
                                        "control":{"input":[{"symbol":k} for k in code["PORTS"]],
