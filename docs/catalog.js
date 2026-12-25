@@ -24,12 +24,12 @@ const aallokkoBase = aallokkoFiles+'Aallokko-Dynamics-Shaper-0.3.1-'
 const plugins = [
   {
     id:'double-tracker', name:'Double Tracker', type:'Bass & guitar doubler', repo:mine+'Double-Tracker',
-    text:'Real-time doubling with controls to reduce phase cancellation in mono. A second voice follows your attack with small changes in timing, pitch and touch. Keep the low notes centred and let the upper strings spread out.',
+    text:'Double Tracker is a real-time stereo doubler for bass and guitar. It creates a second voice from a mono input, varying the timing and pitch slightly as you play. Bass Mono keeps the lows centred and Body Width controls the stereo spread of the low mids.',
     cpu:{
       readings:[['Default settings','5.40%']],
       note:'Median of four runs with a 16-second bass recording on version 0.2. The 0.2.1 MOD build optimizes the stereo output and pauses meter updates when the panel is hidden.'
     },
-    info:'MOD LV2 2.2 fixes pedalboard saving on Starless 19. Version 0.2.1 displays Mix as original:double. Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
+    info:'The MOD build includes the pedalboard saving fix for Starless 19. Version 0.2.1 displays Mix as original:double. Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
     pkg:'DoubleTracker', version:'0.2.1', dwarf:trackerFiles+'DoubleTracker-0.2.1-dwarf.tar.gz',
     source:trackerFiles+'DoubleTracker-0.2.1-source.zip', release:trackerTag, macRelease:'v0.2.1-ui.2', packages:trackerFiles
   },
@@ -37,7 +37,7 @@ const plugins = [
     id:'aallokko',name:'Aallokko Dynamics Shaper',type:'Multiband dynamics',repo:mine+'audio-plugins',
     project:mine+'audio-plugins/tree/main/aallokko',
     art:[['aallokko-linux.png?v=031','Linux'],['aallokko-expander.png?v=031','Expander'],['aallokko-gate.png?v=031','Gate']],
-    text:'Bring out the attack of a kick without making the low end ring. Split the signal into up to 12 bands and shape Punch and Sustain independently. Turn Ratio right to compress, left to expand or fully left to gate.',
+    text:'Aallokko is a stereo multiband compressor and transient designer. You can adjust compression, Punch and Sustain independently in up to twelve bands. Turning up Punch in the mids brings out the crack of a snare while leaving the low end alone.',
     info:'Version 0.3.1 starts with the updated Drum Focus preset and +1.5 dB of trim. Choose Neutral for unity gain. On Linux, extract one LV2 bundle to ~/.lv2/ or the VST3 bundle to ~/.vst3/ and rescan your host. Choose the Linux ZIPs for native editors. On MOD, save your board before installing and refresh the browser afterwards.',
     cpu:{
       measuredVersion:'v0.2.1',
@@ -54,14 +54,14 @@ const plugins = [
     id:'luode', name:'Luode EQ', type:'Stereo dynamic EQ', repo:mine+'audio-plugins',
     project:mine+'audio-plugins/tree/main/luode',
     art:[['luode.png?v=091','Linux · Auto'],['luode-tall.png?v=091','Linux · Tall'],['luode-manual.png?v=091','Linux · Manual'],['luode-mod.png?v=091','MOD'],['luode-mod-expanded.png?v=091','MOD · Expanded']],
-    text:'Balance bass and treble with dynamic Tilt or tame a single note. Drag a band to see its pitch in cents. Use up to twelve bands in Stereo, Mid or Side. In 0.9.1, the spectrum fills the extra space when you resize the Linux window or expand the MOD editor.',
+    text:'Luode is a dynamic parametric EQ with up to twelve bands. Each band can process the full stereo signal, the Mid or the Side. Choose a fixed cut or boost, let Auto follow your playing, or set the threshold, ratio, attack and release yourself.',
     credit:link('https://github.com/x42/fil4.lv2/tree/v0.8.13','Based on the x42 fil4 equalizer'),
     cpu:{
       readings:[['5 static bands','2.78%'],['5 Auto bands','7.33%'],['5 Auto + In/Out','12.83%']],
       note:'Each value is the median of five runs on 0.9.0. Version 0.9.1 uses the same Dwarf DSP binary. The first two readings include the level meters with the spectrum off. Hiding the panel for 2.5 seconds pauses both analysers. Five Auto bands stayed active at 6.93%.',
       source:'luode-cpu.html?v=091'
     },
-    info:'MOD LV2 16.2 keeps all 324 ports. After installing, refresh the MOD page and select ⛶ beside the power switch. On Linux x86-64, copy the complete LuodeEQ.lv2 folder to ~/.lv2/ or LuodeEQ.vst3 to ~/.vst3/ and restart the host. Both formats use X11 or XWayland and Cairo. Check Shape automation in older VST3 projects. Supported rates are 44.1–96 kHz.',
+    info:'The MOD build keeps all 324 ports. After installing, refresh the MOD page and select ⛶ beside the power switch. On Linux x86-64, copy the complete LuodeEQ.lv2 folder to ~/.lv2/ or LuodeEQ.vst3 to ~/.vst3/ and restart the host. Both formats use X11 or XWayland and Cairo. Check Shape automation in older VST3 projects. Supported rates are 44.1–96 kHz.',
     version:'0.9.1',dwarf:luodeFiles+'Luode-EQ-0.9.1-Dwarf.tar.gz', packages:luodeFiles, release:luodeTag,
     source:luodeFiles+'Luode-EQ-0.9.1-Source.zip', formats:['dwarf','linux'],
     desktopFiles:{LV2:'Luode-EQ-0.9.1-Linux-x86_64-LV2.zip',VST3:'Luode-EQ-0.9.1-Linux-x86_64-VST3.zip'}
@@ -69,20 +69,20 @@ const plugins = [
   {
     id:'overglint', name:'Overglint', type:'Audio enhancer', repo:mine+'Overglint',
     art:[['overglint.png?v=wave1','Desktop'],['overglint-mod.png?v=wave1','MOD Dwarf']],
-    text:'Lift quiet details, add touch-sensitive saturation and bring out upper harmonics. Route Dyno before, alongside or after upward compression in four bands. The Linux LV2 update fixes editor flicker in REAPER.',
+    text:'Overglint is a stereo audio enhancer based on the four-band design described in Ray Dolby’s paper “An Audio Noise Reduction System”. It uses upward compression to bring out quiet details. The Exciter adds upper harmonics, while the adaptive saturation stage draws on Airwindows’ Dyno.',
     credit:link('https://aes.org/publications/elibrary-page/?id=1083','Inspired by Ray Dolby’s research'),
     cpu:{
       readings:[['Dyno and Exciter on','14.23–16.10%'],['Both off','4.78%']],
       note:'These figures predate the MOD meter update. With all four Dyno bands active, the stereo test used 14.23% in Pre, 14.41% in Parallel and 14.46% in Post. The same test used 4.78% with Dyno and Exciter off. A recorded bass part used 16.10% in Post.',
       source:mine+'Overglint/blob/'+overTag+'/docs/dyno.md#dwarf-performance'
     },
-    info:'For the REAPER flicker fix, choose Linux LV2. Quit REAPER, replace the entire ~/.lv2/Overglint.lv2 folder with the extracted bundle and reopen your project. Your settings and sound stay the same. MOD LV2 6.2 includes the pedalboard saving fix for Starless 19.',
+    info:'For the REAPER flicker fix, choose Linux LV2. Quit REAPER, replace the entire ~/.lv2/Overglint.lv2 folder with the extracted bundle and reopen your project. Your settings and sound stay the same. The MOD build includes the pedalboard saving fix for Starless 19.',
     pkg:'Overglint', version:'1.2.1', dwarf:over+'Dwarf-LV2.tar.gz',
     source:over+'LV2-source.zip', release:overTag, macRelease:'v1.2.1-ui.2', packages:overFiles, desktopSource:over+'source.zip'
   },{
     id:'deusva', name:'Deusva', type:'Transparent, adaptive noise reduction with no added latency', repo:mine+'Deusva',
     art:[['deusva.png?v=wave1','MOD Dwarf'],['deusva-desktop.png?v=wave1','Desktop']],
-    text:'Deusva uses IIR filters to adjust the gain in four frequency bands. Mute the strings and tap Learn. In two seconds, Deusva learns your rig’s noise profile so it can reduce hiss and mains hum while a low note still rings.',
+    text:'Deusva is an adaptive four-band noise gate built around IIR filters. Mute the strings and press Learn to capture the noise profile of your rig in two seconds. Each band responds independently, so Deusva can reduce high-frequency hiss while a low note is still ringing. Press Listen to hear what it removes.',
     cpu:{
       readings:[['Deusva','1.85%','v0.4']],
       note:'Average of three 10-second runs after Learn with Hum off. The v0.4 measurement predates the smoother attack in Deusva 1.1.0.'
@@ -105,8 +105,8 @@ const plugins = [
     id:'helm', name:'Helm Bass Synth Suite', type:'Bass-to-CV tracker + synth', repo:mine+'Helm-Bass-Synth-Suite',
     art:[['helm.jpg?v=wave1','Helm Synth for bass'],['jt.png?v=wave1','JT Bass MIDI CV']],
     caption:'Helm Synth for bass with high-quality tracking',
-    text:'This port of Helm Synth is optimized for MOD Dwarf. JT drives Helm over four CV connections for pitch, dynamics, note triggers and synth fade. A new ADF pitch detector works alongside YIN to catch low notes early.',
-    info:'Play one bass note at a time. You hear the pluck through Helm’s filter while JT finds the pitch. The synth then fades in and follows your slides and bends. The Suite ZIP includes both plug-ins, 48 presets, the installer and source.',
+    text:'Helm Synth for bass is an eight-voice polyphonic MIDI synthesizer based on Matt Tytel’s Helm. Play it from a MIDI keyboard or use JT Bass MIDI CV to play it with a bass guitar. JT combines ADF and YIN pitch detection to follow single notes, slides and bends.',
+    info:'For bass control, connect JT’s four CV outputs to Helm. Select JT Live in Helm and turn on Crossfade in JT. You’ll hear the pluck through Helm’s filter, then the synth fades in as soon as JT locks onto the pitch. The Suite ZIP includes both plug-ins, 48 presets, the installer and source.',
     demos:['filtered','arp','stutter'], version:'1.0.0', dwarf:helm+'Helm-Bass-Synth-Suite.zip',
     source:helm+'Source.zip', release:'v1.0.0-mod.1'
   },{
@@ -211,15 +211,15 @@ function card(p) {
       actions(p)+'</div></article>'
 }
 const modBuilds=[
-  {id:'aallokko',name:'Aallokko Dynamics Shaper',href:'https://builder.mod.audio/install/uxv9t2bs'},
-  {id:'luode',name:'Luode EQ',href:'https://builder.mod.audio/install/c1yhj06a'},
-  {id:'double-tracker',name:'Double Tracker',href:'https://builder.mod.audio/install/x_a82zcg'},
-  {id:'overglint',name:'Overglint',href:'https://builder.mod.audio/install/4rskn19p'},
-  {id:'deusva',name:'Deusva',href:'https://builder.mod.audio/install/ntzrrdi2'},
+  {id:'aallokko',name:'Aallokko Dynamics Shaper',lv2:'6.4',href:'https://builder.mod.audio/install/n5ytdw43'},
+  {id:'luode',name:'Luode EQ',lv2:'16.4',href:'https://builder.mod.audio/install/4rqq1q68'},
+  {id:'double-tracker',name:'Double Tracker',lv2:'2.4',href:'https://builder.mod.audio/install/jckqvyx4'},
+  {id:'overglint',name:'Overglint',lv2:'6.4',href:'https://builder.mod.audio/install/l8408k7d'},
+  {id:'deusva',name:'Deusva',lv2:'2.6',href:'https://builder.mod.audio/install/thu4ux5x'},
   {id:'fast',name:'Shimmizita Fast',href:'https://builder.mod.audio/install/mvt0m8c_'},
   {id:'zam',name:'ZaMultiCompX2 Extended',href:'https://builder.mod.audio/install/pcbtsimk'},
-  {id:'jt',name:'JT Bass MIDI CV',href:'https://builder.mod.audio/install/2i1o6eb9'},
-  {id:'helm',name:'Helm Synth for bass',href:'https://builder.mod.audio/install/7pr7_j2z'},
+  {id:'jt',name:'JT Bass MIDI CV',lv2:'2.0',href:'https://builder.mod.audio/install/odzfk5co'},
+  {id:'helm',name:'Helm Synth for bass',lv2:'2.0',href:'https://builder.mod.audio/install/j6zgr_74'},
 ]
 function modButtons(p){
   const pair=p.id==='helm'
@@ -232,10 +232,11 @@ function modButtons(p){
 }
 function modInstall(p){
   const buttons=modButtons(p)
+  const modVersion=modBuilds.find(b=>b.id===p.id)?.lv2
   if(!buttons)return ''
   return `<div class="mod-choice">
-    <strong>MOD Cloud Builder</strong>
-    <p>Connect your Dwarf, Duo or Duo X by USB and select Install in the new tab.${p.id==='helm'?' Install both plug-ins. '+link(p.repo+'#connect-the-plug-ins','Wiring guide'):''}</p>
+    <strong>MOD Cloud Builder${modVersion ? ' · LV2 '+modVersion : ''}</strong>
+    <p>Connect your Dwarf, Duo or Duo X by USB and select Install in the new tab.${p.id==='helm'?' For bass guitar, install both plug-ins. For MIDI alone, install Helm. '+link(p.repo+'#connect-the-plug-ins','Wiring guide'):''}</p>
     <div class="mod-buttons">${buttons}</div>
   </div>`
 }

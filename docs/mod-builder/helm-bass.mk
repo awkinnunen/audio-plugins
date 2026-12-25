@@ -6,12 +6,11 @@ HELM_BASS_LICENSE_FILES = COPYING NOTICE.md FACTORY.txt
 HELM_BASS_DEPENDENCIES = lv2
 HELM_BASS_BUNDLES = HelmBassLiveFast.lv2
 
-# Cloud Builder accepts a single recipe. Keep the MOD changes with it.
+# Carry the local MOD patches in this single-file Cloud Builder recipe.
 define HELM_BASS_MOD_CHANGES
-Subject: [PATCH] Add a complete Default preset and identify the Helm port
+Subject: [PATCH] Set the MOD homepage, description and LV2 version for Helm Synth for bass
 
-These changes target the MOD package for the pinned release.
-The audio processing and port layout are unchanged.
+Keep the existing URI, signal processing and port layout.
 
 --- a/helm/ui/modgui.ttl
 +++ b/helm/ui/modgui.ttl
@@ -31,21 +30,30 @@ The audio processing and port layout are unchanged.
      var items = tree.querySelector(".hb-items");
 --- a/helm/dwarf/metadata/helm.ttl
 +++ b/helm/dwarf/metadata/helm.ttl
-@@ -13,2 +13,4 @@
+@@ -11,9 +11,12 @@
+ @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+ 
 -<urn:helm-bass:mod-dwarf:live-fast> a lv2:Plugin, lv2:InstrumentPlugin ;
 -  doap:name "Helm Synth for bass" ; mod:brand "Helm" ; mod:label "Synth for bass" ;
 +<urn:helm-bass:mod-dwarf:live-fast> a lv2:Plugin, lv2:InstrumentPlugin, doap:Project ;
-+  doap:homepage <https://github.com/awkinnunen/Helm-Bass-Synth-Suite> ;
-+  doap:maintainer [ <http://xmlns.com/foaf/0.1/name> "awkinnunen" ; <http://xmlns.com/foaf/0.1/homepage> <https://github.com/awkinnunen/Helm-Bass-Synth-Suite> ] ;
++  doap:homepage <https://awkinnunen.github.io/audio-plugins/#helm> ;
++  doap:maintainer [ <http://xmlns.com/foaf/0.1/name> "awkinnunen" ; <http://xmlns.com/foaf/0.1/homepage> <https://awkinnunen.github.io/audio-plugins/#helm> ] ;
++  doap:developer [ <http://xmlns.com/foaf/0.1/name> "Matt Tytel" ] ;
 +  doap:name "Helm Synth for bass" ; mod:brand "awkinnunen" ; mod:label "Helm Synth for bass" ;
-@@ -16,2 +18,2 @@
+   doap:license <https://www.gnu.org/licenses/gpl-3.0.html> ;
 -  rdfs:comment "JT Live takes Audio, Pitch, Envelope, Trigger and optional Synth Fade CV. The bass feeds the voice filter until Pitch rises above zero. Modes 0 to 2 retain the standalone synth." ;
 -  lv2:requiredFeature urid:map ; lv2:minorVersion 0 ; lv2:microVersion 14 ;
-+  rdfs:comment "Adapted from Helm by Matt Tytel. JT Live takes Audio, Pitch, Envelope, Trigger and optional Synth Fade CV. The bass feeds the voice filter until Pitch rises above zero. Modes 0 to 2 retain the standalone synth." ;
-+  lv2:requiredFeature urid:map ; lv2:minorVersion 0 ; lv2:microVersion 18 ;
-@@ -566 +568 @@
++  rdfs:comment "Helm Synth for bass is a polyphonic MIDI synthesizer based on Matt Tytel’s Helm. You can play up to eight voices from a MIDI keyboard or use JT Bass MIDI CV to play the synth with a bass guitar. In JT Live mode, you hear the pluck through Helm’s filter while JT detects the pitch. With Crossfade enabled in JT, the bass fades out and the synth fades in as soon as the pitch locks." ;
++  lv2:requiredFeature urid:map ; lv2:minorVersion 2 ; lv2:microVersion 0 ;
+   lv2:port [ a lv2:InputPort, atom:AtomPort ; atom:bufferType atom:Sequence ; atom:supports midi:MidiEvent, time:Position ;
+     lv2:index 0 ; lv2:symbol "midi" ; lv2:name "MIDI In" ; lv2:portProperty lv2:connectionOptional ],
+@@ -564,5 +567,5 @@
+     lv2:scalePoint [ rdfs:label "Internal" ; rdf:value 0 ], [ rdfs:label "Host" ; rdf:value 1 ] ],
+   [ a lv2:InputPort, lv2:ControlPort ;
 -    lv2:index 172 ; lv2:symbol "host_bpm" ; lv2:name "Host Tempo" ; units:unit units:bpm ; lv2:designation time:beatsPerMinute ; lv2:portProperty lv2:connectionOptional, lv2:notOnGUI ;
 +    lv2:index 172 ; lv2:symbol "host_bpm" ; lv2:name "Host Tempo" ; units:unit units:bpm ; lv2:designation time:beatsPerMinute ; lv2:portProperty lv2:connectionOptional, <http://lv2plug.in/ns/ext/port-props#notOnGUI> ;
+     lv2:minimum 0 ; lv2:maximum 300 ; lv2:default 0 ],
+   [ a lv2:OutputPort, lv2:ControlPort ;
 --- a/helm/dwarf/metadata/manifest.ttl
 +++ b/helm/dwarf/metadata/manifest.ttl
 @@ -59,2 +59,5 @@

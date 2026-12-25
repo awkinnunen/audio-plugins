@@ -1,4 +1,4 @@
-# Double Tracker for MOD Dwarf
+# Double Tracker for MOD Dwarf, Duo X and Duo
 DOUBLE_TRACKER_VERSION = c55485a5cea24d3a94af517c0d8eda89bea675f5
 DOUBLE_TRACKER_SITE = $(call github,awkinnunen,Double-Tracker,$(DOUBLE_TRACKER_VERSION))
 DOUBLE_TRACKER_LICENSE = GPL-3.0, ISC
@@ -7,12 +7,11 @@ DOUBLE_TRACKER_BUNDLES = DoubleTracker.lv2
 
 # The upstream generator uses only the build host's Python 3 standard library.
 # Adapt std::clamp in temporary sources as in tools/dwarf.sh for C++14 targets.
-# Cloud Builder accepts a single recipe. Keep the MOD changes with it.
+# Carry the local MOD patches in this single-file Cloud Builder recipe.
 define DOUBLE_TRACKER_MOD_CHANGES
-Subject: [PATCH] Derive the Default preset from the DSP controls and supply store metadata
+Subject: [PATCH] Set the MOD homepage, description and LV2 version for Double Tracker
 
-These changes target the MOD package for the pinned release.
-The audio processing and port layout are unchanged.
+Keep the existing URI, signal processing and port layout.
 
 --- a/dwarf/ports.py
 +++ b/dwarf/ports.py
@@ -38,14 +37,16 @@ The audio processing and port layout are unchanged.
      (stage/'double-tracker.ttl').write_text(prefix+f"""@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 -<{URI}> a lv2:Plugin, lv2:SpatialPlugin ;
 +<{URI}> a lv2:Plugin, lv2:SpatialPlugin, doap:Project ;
-+    doap:homepage <https://github.com/awkinnunen/Double-Tracker> ;
-+    doap:maintainer [ <http://xmlns.com/foaf/0.1/name> "awkinnunen" ; <http://xmlns.com/foaf/0.1/homepage> <https://github.com/awkinnunen/Double-Tracker> ] ;
++    doap:homepage <https://awkinnunen.github.io/audio-plugins/#double-tracker> ;
++    doap:maintainer [ <http://xmlns.com/foaf/0.1/name> "awkinnunen" ; <http://xmlns.com/foaf/0.1/homepage> <https://awkinnunen.github.io/audio-plugins/#double-tracker> ] ;
 +    doap:license <https://spdx.org/licenses/GPL-3.0-only.html> ;
      doap:name "Double Tracker" ;
 -    mod:brand "Plugarikehitys" ; mod:label "Double Tracker" ;
+-    rdfs:comment "A single adaptive double with a dry low band for bass and guitar. Mono in, stereo out." ;
+-    lv2:minorVersion 2 ; lv2:microVersion 2 ;
 +    mod:brand "awkinnunen" ; mod:label "Double Tracker" ;
-     rdfs:comment "A single adaptive double with a dry low band for bass and guitar. Mono in, stereo out." ;
-     lv2:minorVersion 2 ; lv2:microVersion 2 ;
++    rdfs:comment "Double Tracker is a real-time stereo doubler for bass and guitar. It creates a second voice from a mono input, varying the timing and pitch slightly as you play. Bass Mono keeps the lows centred and Body Width controls the stereo spread of the low mids." ;
++    lv2:minorVersion 2 ; lv2:microVersion 4 ;
      lv2:optionalFeature lv2:hardRTCapable ;
      lv2:port
 @@ -123,5 +136,5 @@

@@ -6,45 +6,61 @@ JT_BASS_CV_LICENSE_FILES = COPYING NOTICE.md
 JT_BASS_CV_DEPENDENCIES = lv2
 JT_BASS_CV_BUNDLES = JTBassMIDICVFast.lv2
 
-# Cloud Builder accepts a single recipe. Keep the MOD changes with it.
+# Carry the local MOD patches in this single-file Cloud Builder recipe.
 define JT_BASS_CV_MOD_CHANGES
-Subject: [PATCH] Add a complete Default preset and identify the JT CV adaptation
+Subject: [PATCH] Set the MOD homepage, description and LV2 version for JT Bass MIDI CV
 
-These changes target the MOD package for the pinned release.
-The audio processing and port layout are unchanged.
+Keep the existing URI, signal processing and port layout.
 
 --- a/jt/JTBassMIDICVFast.lv2/JTBassMIDI.ttl
 +++ b/jt/JTBassMIDICVFast.lv2/JTBassMIDI.ttl
-@@ -14,2 +14,2 @@
+@@ -12,6 +12,6 @@
+ 
+ <urn:jt-bassmidi-cv:mod-dwarf-fast>
 -	a lv2:Plugin , lv2:MIDIPlugin ;
 -	doap:name "JTBAssMIDI CV" ;
 +	a lv2:Plugin , lv2:MIDIPlugin , doap:Project ;
 +	doap:name "JT Bass MIDI CV" ;
-@@ -21 +21,2 @@
+ 	doap:license <http://opensource.org/licenses/GPL-3.0> ;
+ 	doap:developer [
+@@ -19,15 +19,16 @@
+ 		foaf:name "Jonas Temple"
+ 	] ;
 -	doap:homepage <https://github.com/jtemple967/JTBassMIDI> ;
-+	doap:homepage <https://github.com/awkinnunen/Helm-Bass-Synth-Suite> ;
-+	doap:maintainer [ <http://xmlns.com/foaf/0.1/name> "awkinnunen" ; <http://xmlns.com/foaf/0.1/homepage> <https://github.com/awkinnunen/Helm-Bass-Synth-Suite> ] ;
-@@ -23 +24 @@
++	doap:homepage <https://awkinnunen.github.io/audio-plugins/#helm> ;
++	doap:maintainer [ <http://xmlns.com/foaf/0.1/name> "awkinnunen" ; <http://xmlns.com/foaf/0.1/homepage> <https://awkinnunen.github.io/audio-plugins/#helm> ] ;
+ 	doap:repository [
 -		a doap:GitRepository ;
 +		a doap:Repository ;
-@@ -27,2 +28,2 @@
+ 		doap:location <https://github.com/jtemple967/JTBassMIDI.git> ;
+ 		doap:browse <https://github.com/jtemple967/JTBassMIDI>
+ 	] ;
 -	mod:brand "JT" ;
 -	mod:label "JTBAssMIDI CV" ;
-+	mod:brand "awkinnunen" ;
-+	mod:label "JT Bass MIDI CV" ;
-@@ -30,2 +31,2 @@
+-	lv2:minorVersion 0 ;
 -	lv2:microVersion 12 ;
 -	rdfs:comment "Monophonic bass-to-MIDI converter. Tracks the pitch of a bass guitar and sends MIDI notes with velocity and optional pitch bend. Thru FX affects only the audio output. Pitch, envelope, trigger and MIDI always follow the clean input." ;
-+	lv2:microVersion 14 ;
-+	rdfs:comment "Adapted from JTBassMIDI by Jonas Temple. Monophonic bass tracker with MIDI and four CV outputs for pitch, envelope, trigger and synth fade. Thru FX affects the audio output. Tracking uses the clean input." ;
-@@ -212,2 +213,2 @@
++	mod:brand "awkinnunen" ;
++	mod:label "JT Bass MIDI CV" ;
++	lv2:minorVersion 2 ;
++	lv2:microVersion 0 ;
++	rdfs:comment "JT Bass MIDI CV is a monophonic pitch tracker that converts a bass guitar signal into MIDI and control voltages. It combines ADF and YIN pitch detection to follow individual notes, slides and bends. Four CV outputs control pitch, dynamics, note onset and the crossfade into Helm." ;
+ 	lv2:requiredFeature urid:map ;
+ 	lv2:optionalFeature lv2:hardRTCapable ;
+@@ -210,6 +211,6 @@
+         modgui:screenshot <modgui/screenshot.png> ;
+         modgui:thumbnail <modgui/thumbnail.png> ;
 -        modgui:brand "JT" ;
 -        modgui:label "JTBAssMIDI CV" ;
 +        modgui:brand "awkinnunen" ;
 +        modgui:label "JT Bass MIDI CV" ;
+         modgui:port [ lv2:index 0 ; lv2:symbol "repluck" ; lv2:name "Repluck" ],
+                     [ lv2:index 1 ; lv2:symbol "sensitivity" ; lv2:name "Gate" ],
 --- a/jt/JTBassMIDICVFast.lv2/manifest.ttl
 +++ b/jt/JTBassMIDICVFast.lv2/manifest.ttl
-@@ -7,0 +8,4 @@
+@@ -6,2 +6,6 @@
+ 	lv2:binary <JTBassMIDI.so> ;
+ 	rdfs:seeAlso <JTBassMIDI.ttl> .
 +
 +@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
 +<urn:jt-bassmidi-cv:mod-dwarf-fast#default> a pset:Preset ; lv2:appliesTo <urn:jt-bassmidi-cv:mod-dwarf-fast> ;
