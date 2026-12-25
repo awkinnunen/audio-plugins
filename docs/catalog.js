@@ -160,7 +160,7 @@ function actions(p) {
   </div>`
 }
 const interactive={
-  aallokko:['Try Drum Focus','Press Play and listen to the mid band with the headphones beside Punch. Try 50 / 50 to compare the original detector. Choose another recording beside Play to hear the same settings on a different source.',568],
+  aallokko:['Try Drum Focus','Press Play and listen to the mid band with the headphones beside Punch. Choose another recording beside Play to hear the same settings on a different source.',568],
   luode:['Try the bass riff','Select Tilt · Balance and press Play. Switch between Cut and Boost to hear the balance change around 145 Hz. Select ⛶ beside the power switch for a larger view.',593],
   'double-tracker':['Try Bright Pick','Adjust Timing, then hold Mono Check. At 55:45, Mix gives you 55% original and 45% double.',690],
   overglint:['Try Swansong','Move Dyno from Post to Pre and listen to the guitar attack. Follow the green and amber meters to see which bands change.',845],
