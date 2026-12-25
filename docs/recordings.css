@@ -1,0 +1,37 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Keep similar recording names distinguishable inside narrow catalog cards. */
+html #aallokko-demo.compact .transport {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+html #aallokko-demo.compact .transport .sound {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100%;
+}
+html #aallokko-demo.compact .transport .sound select {
+  font-size: 13px;
+  height: 32px;
+}
+html #aallokko-demo.compact .transport label {grid-column: 1}
+html #aallokko-demo.compact .transport .monitor {grid-column: 2}
+html #aallokko-demo.compact .transport .space {display: none}
+html #aallokko-demo.compact .transport .file svg {display: block}
+@media (min-width: 860px) {
+  html #aallokko-demo .transport .sound {width: 223px}
+  header .source select#sound {max-width: 236px}
+}
+@media (max-width: 470px) {
+  header .source:has(select#sound) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  header .source select#sound {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    max-width: 100%;
+    width: 100%;
+    min-width: 0;
+  }
+  header .source #open {justify-content: center}
+}

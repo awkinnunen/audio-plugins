@@ -68,6 +68,7 @@ class Handler(SimpleHTTPRequestHandler):
 server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 def run(browser,case,w):
+    work.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as prof,(work/'browser.log').open('ab') as log:
         url=f'http://127.0.0.1:{server.server_port}/frame/{w}/{case}'
         if browser=='firefox':

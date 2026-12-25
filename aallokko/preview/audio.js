@@ -101,7 +101,8 @@ function checkVisible(){
 }
 document.addEventListener('visibilitychange',checkVisible);
 if(window.IntersectionObserver)new IntersectionObserver(items=>{
-    const yes=items[0].isIntersecting;
+    // A scroll past the plot and back can arrive in a single batch.
+    const yes=items[items.length-1].isIntersecting;
     if(visible===yes)return;
     visible=yes;checkVisible();
 }).observe($('.plot'));

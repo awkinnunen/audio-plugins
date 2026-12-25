@@ -18,9 +18,9 @@ const link = (url,text) => '<a href="'+url+'">'+text+' '+svg('external')+'</a>'
 const trackerFiles=mine+'Double-Tracker/releases/download/'+trackerTag+'/'
 const luodeTag = 'luode-eq-v0.9.1'
 const luodeFiles = native+'download/'+luodeTag+'/'
-const aallokkoTag = 'aallokko-v0.3.0'
+const aallokkoTag = 'aallokko-v0.3.1'
 const aallokkoFiles = native+'download/'+aallokkoTag+'/'
-const aallokkoBase = aallokkoFiles+'Aallokko-Dynamics-Shaper-0.3.0-'
+const aallokkoBase = aallokkoFiles+'Aallokko-Dynamics-Shaper-0.3.1-'
 const plugins = [
   {
     id:'double-tracker', name:'Double Tracker', type:'Bass & guitar doubler', repo:mine+'Double-Tracker',
@@ -36,17 +36,17 @@ const plugins = [
   {
     id:'aallokko',name:'Aallokko Dynamics Shaper',type:'Multiband dynamics',repo:mine+'audio-plugins',
     project:mine+'audio-plugins/tree/main/aallokko',
-    art:[['aallokko-linux.png?v=030','Linux'],['aallokko-expander.png?v=030','Expander'],['aallokko-gate.png?v=030','Gate']],
+    art:[['aallokko-linux.png?v=031','Linux'],['aallokko-expander.png?v=031','Expander'],['aallokko-gate.png?v=031','Gate']],
     text:'Bring out the attack of a kick without making the low end ring. Split the signal into up to 12 bands and shape Punch and Sustain independently. Turn Ratio right to compress, left to expand or fully left to gate.',
-    credit:link('aallokko-detector.html?v=030','Try ±24 dB Punch and Sustain with percentage controls'),
-    info:'Version 0.3.0 starts with Drum Focus. Choose Neutral for unity gain. On Linux, extract one LV2 bundle to ~/.lv2/ or the VST3 bundle to ~/.vst3/ and rescan your host. Choose the Linux ZIPs for native editors. On MOD, save your board before installing and refresh the browser afterwards.',
+    credit:link('aallokko-detector.html?v=031','Try ±24 dB Punch and Sustain with percentage controls'),
+    info:'Version 0.3.1 starts with the updated Drum Focus preset and +1.5 dB of trim. Choose Neutral for unity gain. On Linux, extract one LV2 bundle to ~/.lv2/ or the VST3 bundle to ~/.vst3/ and rescan your host. Choose the Linux ZIPs for native editors. On MOD, save your board before installing and refresh the browser afterwards.',
     test:'Band OFF',machine:'ARM emulation',
     measurement:'With two active compressors and one bypassed band set to 20:1, the 0.2.4 Dwarf build executed 13.4% fewer ARM instructions than 0.2.3 on a four-tone input. The output samples matched.',
     benchmark:mine+'audio-plugins/tree/main/aallokko#what-changed-in-024',
-    version:'0.3.0',dwarf:aallokkoBase+'Dwarf.tar.gz', packages:aallokkoFiles, release:aallokkoTag,
+    version:'0.3.1',dwarf:aallokkoBase+'Dwarf.tar.gz', packages:aallokkoFiles, release:aallokkoTag,
     source:aallokkoBase+'Source.zip',formats:['dwarf','linux'],
     modDesktop:aallokkoBase+'Linux-x86_64.tar.gz',
-    desktopFiles:{LV2:'Aallokko-Dynamics-Shaper-0.3.0-Linux-x86_64-LV2.zip',VST3:'Aallokko-Dynamics-Shaper-0.3.0-Linux-x86_64-VST3.zip'}
+    desktopFiles:{LV2:'Aallokko-Dynamics-Shaper-0.3.1-Linux-x86_64-LV2.zip',VST3:'Aallokko-Dynamics-Shaper-0.3.1-Linux-x86_64-VST3.zip'}
   },
   {
     id:'luode', name:'Luode EQ', type:'Stereo dynamic EQ', repo:mine+'audio-plugins',
@@ -159,7 +159,7 @@ function actions(p) {
   </div>`
 }
 const interactive={
-  aallokko:['Try Drum Focus','Drum Focus is ready. Press Play and click the headphones beside Punch. Raise Sensitivity to catch softer hits and use Length to include more of the sound after each hit. Press 50 / 50 to compare.',568],
+  aallokko:['Try Drum Focus','Press Play and listen to the mid band with the headphones beside Punch. Try 50 / 50 to compare the original detector. Choose another recording beside Play to hear the same settings on a different source.',568],
   luode:['Try the bass riff','Select Tilt · Balance and press Play. Switch between Cut and Boost to hear the balance change around 145 Hz. Select ⛶ beside the power switch for a larger view.',593],
   'double-tracker':['Try Bright Pick','Adjust Timing, then hold Mono Check. At 55:45, Mix gives you 55% original and 45% double.',690],
   overglint:['Try Swansong','Move Dyno from Post to Pre and listen to the guitar attack. Follow the green and amber meters to see which bands change.',845],
@@ -184,7 +184,7 @@ function card(p) {
   const stats=performanceDetails(p)
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v='+(p.id==='aallokko'?'030':p.id==='luode'?'17':'10')
+    const path=p.id+'.html?v='+(p.id==='aallokko'?'031':p.id==='luode'?'18':'11')
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         ${intro}${stats}
@@ -210,7 +210,7 @@ function card(p) {
       actions(p)+'</div></article>'
 }
 const modBuilds=[
-  {id:'aallokko',name:'Aallokko Dynamics Shaper',href:'https://builder.mod.audio/install/cpge8w_4'},
+  {id:'aallokko',name:'Aallokko Dynamics Shaper',href:'https://builder.mod.audio/install/uxv9t2bs'},
   {id:'luode',name:'Luode EQ',href:'https://builder.mod.audio/install/c1yhj06a'},
   {id:'double-tracker',name:'Double Tracker',href:'https://builder.mod.audio/install/x_a82zcg'},
   {id:'overglint',name:'Overglint',href:'https://builder.mod.audio/install/4rskn19p'},

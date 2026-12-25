@@ -67,5 +67,6 @@ audition=installSources({
 });
 refresh();
 </script>""")
+    replace('<style>','<script src="recordings.js?v=1"></script>\n<style>')
     (site/'double-tracker.html').write_text(with_hearing_notice(html))
 if __name__=='__main__':build_tracker()

@@ -8,22 +8,14 @@ function installSources(options){
   const catalog=window.frameElement?.matches('article.tracker > iframe')&&/^https?:$/.test(location.protocol)
   const owner=catalog?parent:window
   const library=owner.demoAudioLibrary??={file:null,clients:new Set(),revision:0}
-  const presets=[
-    ['double-tracker','Bright Pick · 4 s','double-tracker-dry'],
-    ['overglint','Swansong · 9 s','overglint-dry'],
-    ['deusva','Bass & pause · 11.5 s','noise'],
-    ['zam','Bass · Mono · 5 s','bass'],
-    ['fast','Bass arpeggio · 12 s','fast-dry']
-  ]
-  const choices=new Map()
-  for(const [key,label,path] of presets){
-    if(key===id)menu.add(new Option(label,'0'))
-    else if(/^https?:$/.test(location.protocol)){
-      choices.set(key,'audio/'+path+'.mp3?v=4')
-      menu.add(new Option(label,key))
-    }
+  const builtIn={
+    'double-tracker':'Bright Pick · 4 s',overglint:'Swansong · 9 s',
+    deusva:'Bass & pause · 11.5 s',zam:'Bass · Mono · 5 s',fast:'Bass arpeggio · 12 s'
   }
+  menu.add(new Option(builtIn[id],'0'))
   if(id==='zam')menu.add(new Option('Swansong · Stereo · 5 s','1'))
+  const embedded=id==='zam'?[id,'zam-stereo']:[id]
+  const choices=window.demoRecordings?.addTo(menu,embedded)??new Map()
   menu.value='0'
   let selected='0',current=null,serial=0,run=0,animation,ctx,setup,engine
   const note=(s=hint,error=false)=>{

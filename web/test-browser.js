@@ -402,14 +402,16 @@ function longRecording(){
   return new File([bytes],'Bass <take> & "test".wav',{type:'audio/wav'})
 }
 async function filesTest(){
-  const frames=[...document.querySelectorAll('.tracker iframe')]
+  const players=[...document.querySelectorAll('.tracker iframe')]
+  check(players.map(f=>f.parentElement.id).join(',')==='double-tracker,aallokko,luode,overglint,deusva,zam,fast','all players')
+  // The EQ and dynamics editor load local files separately.
+  const frames=players.filter(f=>!['luode','aallokko'].includes(f.parentElement.id))
   const localPlays=[]
   for(const frame of frames)frame.addEventListener('local-playback-start',e=>{
     check(e.detail===undefined&&frame.contentDocument.body.classList.contains('playing'),'local playback signal carries no file data')
     localPlays.push(frame.parentElement.id)
   })
   check(frames.map(f=>f.parentElement.id).join(',')==='double-tracker,overglint,deusva,zam,fast','all file players')
-  check([...document.querySelectorAll('article')].slice(0,4).map(n=>n.id).join(',')==='double-tracker,overglint,deusva,zam','demo order')
   for(const frame of frames)frame.loading='eager'
   const wav=longRecording()
   const send=(doc,file)=>{
