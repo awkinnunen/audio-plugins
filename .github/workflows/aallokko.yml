@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: github.event.head_commit.message == 'Publish Aallokko Dynamics Shaper 0.2.4'
+    if: github.event.head_commit.message == 'Publish Aallokko Dynamics Shaper 0.2.4 with GCC 11 Linux builds'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -17,7 +17,7 @@ jobs:
         working-directory: aallokko
         run: |
           set -euo pipefail
-          echo '86b3fe90697459f0d8beecd6ca2bed451404d8c7d418e00ec253c7f255dba514  downloads/SHA256SUMS' | sha256sum --check
+          echo '7b6db2a1c453f856bdeb87d13e04ccea01a0eeede40147a37e643f08157c4e4f  downloads/SHA256SUMS' | sha256sum --check
           (cd downloads && sha256sum --check SHA256SUMS)
           name=Aallokko-Dynamics-Shaper-0.2.4
           bundle=AallokkoDynamicsShaper.lv2
