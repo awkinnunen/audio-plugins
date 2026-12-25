@@ -40,9 +40,12 @@ const plugins = [
     text:'Bring out the attack of a kick without making the low end ring. Split the signal into up to 12 bands and shape Punch and Sustain independently. Turn Ratio right to compress, left to expand or fully left to gate.',
     credit:link('aallokko-detector.html?v=031','Try ±24 dB Punch and Sustain with percentage controls'),
     info:'Version 0.3.1 starts with the updated Drum Focus preset and +1.5 dB of trim. Choose Neutral for unity gain. On Linux, extract one LV2 bundle to ~/.lv2/ or the VST3 bundle to ~/.vst3/ and rescan your host. Choose the Linux ZIPs for native editors. On MOD, save your board before installing and refresh the browser afterwards.',
-    test:'Band OFF',machine:'ARM emulation',
-    measurement:'With two active compressors and one bypassed band set to 20:1, the 0.2.4 Dwarf build executed 13.4% fewer ARM instructions than 0.2.3 on a four-tone input. The output samples matched.',
-    benchmark:mine+'audio-plugins/tree/main/aallokko#what-changed-in-024',
+    cpu:{
+      measuredVersion:'v0.2.1',
+      readings:[['3 bands · compression only','5.88%'],['3 bands · Bass Punch','7.46%'],['12 bands · Linked','25.72%']],
+      note:'Medians of six runs with the spectrum off. Bass Punch and the 12-band test combined compression and transient shaping. With both spectra on, 12 bands used 31.06%.',
+      source:mine+'audio-plugins/blob/main/aallokko/TESTIT.md#fyysinen-mod-dwarf-ja-linuxin-työpöytäversiot'
+    },
     version:'0.3.1',dwarf:aallokkoBase+'Dwarf.tar.gz', packages:aallokkoFiles, release:aallokkoTag,
     source:aallokkoBase+'Source.zip',formats:['dwarf','linux'],
     modDesktop:aallokkoBase+'Linux-x86_64.tar.gz',
@@ -169,12 +172,12 @@ const interactive={
 }
 function performanceDetails(p) {
   if(!p.cpu) return p.test?'<details><summary>'+svg('down')+'<strong>'+p.test+'</strong> · '+p.machine+'</summary><p>'+p.measurement+' '+link(p.benchmark,'Test details')+'</p></details>':''
-  const {readings,note,source}=p.cpu
+  const {readings,note,source,measuredVersion}=p.cpu
   const lines=readings.map(([label,load,version])=>
     `<span class="cpu-row"><span>${label}</span><span><strong>${load}</strong>${version?' ('+version+')':''}</span></span>`
   ).join('')
   return `<details class="cpu">
-    <summary><span class="cpu-heading">${svg('down')}MOD Dwarf CPU <span>· one core</span></span>${lines}</summary>
+    <summary><span class="cpu-heading">${svg('down')}MOD Dwarf CPU <span>· one core${measuredVersion?' · '+measuredVersion:''}</span></span>${lines}</summary>
     <p>Measured for one plug-in at 48 kHz with 256-frame blocks. ${note}${source?' '+link(source,'Test details'):''}</p>
   </details>`
 }
