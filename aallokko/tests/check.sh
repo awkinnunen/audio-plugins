@@ -14,7 +14,7 @@ export PYTHONPATH="${PYTHONPATH:-}:$PWD/../.audio-tools/py"
 export OPENBLAS_NUM_THREADS=1
 checker=${BUNDLE_CHECKER:-$HOME/.codex/skills/mod-dwarf/scripts/check_bundle.py}
 bin=AallokkoDynamicsShaper.lv2/aallokko.so
-prefix=dist/Aallokko-Dynamics-Shaper-0.3.0
+prefix=dist/Aallokko-Dynamics-Shaper-0.3.1
 ./build.sh
 mkdir -p build/unpacked build/unpacked-linux
 tar -xzf "$prefix-Dwarf.tar.gz" -C build/unpacked
@@ -42,7 +42,7 @@ if [[ ${RENDER:-0} == 1 ]]; then
     tar -xzf "$prefix-Dwarf.tar.gz" -C build/unpacked
     tar -xzf "$prefix-Linux-x86_64.tar.gz" -C build/unpacked-linux
 fi
-previous=dist/Aallokko-Dynamics-Shaper-0.2.4-Dwarf.tar.gz
+previous=dist/Aallokko-Dynamics-Shaper-0.3.0-Dwarf.tar.gz
 python3 -B "$checker" --sdk --json "$prefix-Dwarf.tar.gz" >build/bundle.json
 if [[ -f $previous ]];then
     python3 -B "$checker" --sdk --json --previous "$previous" "$prefix-Dwarf.tar.gz" >build/compatibility.json || test "$?" = 2
@@ -50,16 +50,17 @@ if [[ -f $previous ]];then
 import json
 from pathlib import Path
 report=json.loads(Path("build/compatibility.json").read_text())
-expected={f"Uusi valinnainen portti b{i}_{k}" for i in range(1,13) for k in ("sensitivity","length")}
-# The only edits to existing ports are intentional factory default changes.
+# Check all 247 ports against the last release. Only Drum Focus defaults change.
+old={"trim":2.8}
+for i,(p,s) in enumerate([(-7.3,3.6),(4,-5.8),(-2.1,0)],1):
+    old.update({f'b{i}_punch':p,f'b{i}_sustain':s,f'b{i}_sensitivity':50,f'b{i}_length':50})
 schema=json.loads(Path("build/schema.json").read_text())
 d={v["symbol"]:v["default"] for v in schema["inputs"]}
-for k,v in schema['presets']['default'][1].items():
-    expected.add(f"{k} default ['{v}'] → ['{d[k]}']")
+expected={f"{k} default ['{v}'] → ['{d[k]}']" for k,v in old.items()}
 assert set(report["review"])==expected,report["review"]
-assert report["lv2"]==[6,0] and report["previous"]["lv2"]==[4,0]
+assert report["lv2"]==[6,2] and report["previous"]["lv2"]==[6,0]
 assert len(report["ports"])==247
-print("PASS 223 stable indices and 24 optional controls")
+print("PASS 247 stable indices, 13 Drum Focus defaults updated")
 CHECK
 fi
 diff -r build/{dwarf,unpacked}/AallokkoDynamicsShaper.lv2

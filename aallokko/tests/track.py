@@ -40,7 +40,7 @@ shaped,_=test(native,'groove',60)
 assert np.max(shaped[:,323::3])==0
 test(native,'bass',60)
 records,out=test(native,'drum',60)
-assert np.max(np.abs(out))<1
+assert -1.15 < 20*np.log10(np.max(np.abs(out))) < -1.0, "Drum Focus sample peak (dBFS)"
 # A measured frame at 0.96 s, using the same preset as the offline demo.
 subset=records[:360]
 frames=subset[:,256:320]

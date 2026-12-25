@@ -88,12 +88,13 @@ console.log('PASS ±24 dB at each extreme, transient + sustain reconstruction er
         const field=k=>q('[data-key='+k+'] .value');
         async function set(k,v){const t=field(k);await t.fill(String(v));await t.press('Enter');}
         const params=()=>page.evaluate(()=>window.params);
-        await page.goto(pathToFileURL('dist/Aallokko-Dynamics-Shaper-0.3.0-Detector.html').href);
+        await page.goto(pathToFileURL('dist/Aallokko-Dynamics-Shaper-0.3.1-Detector.html').href);
         await q('.demo:enabled').waitFor();
         assert.equal(await q('.dial').count(),11);
-        assert.equal(await field('punch').inputValue(),'+16.7%');
-        assert.equal(await field('sustain').inputValue(),'−24.2%');
-        assert.equal(await field('length').inputValue(),'50%');
+        assert.equal(await field('punch').inputValue(),'+29.6%');
+        assert.equal(await field('sustain').inputValue(),'−32.1%');
+        assert.equal(await field('length').inputValue(),'79%');
+        assert.equal(await field('sensitivity').inputValue(),'71%');
         await q('.zm-stage').screenshot({path:'build/Detector.png'});
         await set('punch',0);await set('sustain',0);
         assert.equal(await q('.shaper-idle .tuning .knobs').evaluate(e=>getComputedStyle(e).filter),'grayscale(1)');

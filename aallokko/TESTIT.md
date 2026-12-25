@@ -1,4 +1,12 @@
-# Aallokko Dynamics Shaper 0.3.0 · testit 25.12.2026
+# Aallokko Dynamics Shaper 0.3.1 · testit 25.12.2026
+
+**Drum Focus** käyttää jokaisella kaistalla omia Punch-, Sustain-, Sensitivity- ja Length-arvoja. Funky Groove -näytteen huippu oli samoilla kaista-asetuksilla ja Trim-arvolla +2,8 dB ensin +0,22 dBFS. Neljä näytettä ylitti täyden tason. Trim-arvolla +1,5 dB huippu oli −1,08 dBFS. Kun myös vertailuversion 0.3.0 Trim oli +1,5 dB, Linuxin LV2-lähtö oli näytetarkasti sama. Koko testissä oli 2 359 424 stereonäyteparia, 48 kHz ja 128 näyteparia lohkossa. [Raitatesti](tests/track.py) mittaa näytehuipun.
+
+**Yhteensopivuus.** LV2 6.2 säilyttää version 0.3.0 kaikki 247 porttia. Kolmen kaistan neljän säätimen ja lähtötason oletukset muuttuivat. Muut viisi esiasetusta säilyttivät arvonsa. Ilman tunnistusportteja toimiva isäntä saa edelleen alkuperäisen 50 % / 50 % -tunnistuksen. REAPER 7.86 palautti LV2- ja VST3-projektien keskikaistan 83 % / 31 % -säädöt. Versiolla 0.3.0 tallennetut testiprojektit tuottivat päivityksen jälkeen samat 24-bittiset näytteet.
+
+**MOD.** Dwarf-, Duo X- ja Duo-pakettien äänitestit ajettiin QEMUssa. Ensimmäisen kahden sekunnin aikana Dwarfin ja Linuxin testiversioiden suurin näyte-ero oli 1,79 × 10⁻⁷. Fyysisellä laitteella ei tehty kuuntelu- tai kuormitustestiä.
+
+## Aallokko Dynamics Shaper 0.3.0 · testit 25.12.2026
 
 **Drum Focus** vastasi selaimen 0.2.4-asetuksia kaikilla kolmella kaistalla. Verrattaessa samoilla asetuksilla Linuxin LV2-versioiden lähtöjä koko Funky Groove -näytteellä suurin erotus oli 0. Mittauksessa oli 2 359 424 stereonäyteparia, näytetaajuus 48 kHz ja huippu −0,49 dBFS. Vertailussa tarkistettiin myös aiempien viiden esiasetuksen arvot. Nelikaistaisen esiasetuksen tunniste säilyi ja nimi vaihtui muotoon Transient Only.
 

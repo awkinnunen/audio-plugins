@@ -169,16 +169,28 @@ file.onchange=()=>{
         await stop(false);await audioContext();
         const buf=await ctxAudio.decodeAudioData(await src.arrayBuffer());
         channels=[buf.getChannelData(0),buf.getChannelData(buf.numberOfChannels>1?1:0)];
-        demo.options[2].textContent=src.name;demo.selectedIndex=2;preview();
+        demo.options[2].textContent=src.name;demo.selectedIndex=lastDemo=2;preview();
     });
 };
 window.addEventListener('pagehide',()=>stop(false));
 const demo=$('.demo');
-let groove;
+// The catalog supplies extra sources. The standalone player stays offline.
+const recordings=window.demoRecordings?.addTo(demo,['groove','stereo']);
+let groove,lastDemo=0;
 async function switchDemo(){
     const playing=!!track;
     await stop(false);
-    if(demo.selectedIndex===1)loadBass();
+    if(recordings?.has(demo.value)){
+        try{
+            const decoder=new OfflineAudioContext(2,128,48000);
+            const buf=await window.demoRecordings.decode(decoder,recordings.get(demo.value));
+            channels=[buf.getChannelData(0),buf.getChannelData(buf.numberOfChannels>1?1:0)];
+        }catch(e){
+            demo.selectedIndex=lastDemo;
+            preview();
+            throw e;
+        }
+    }else if(demo.selectedIndex===1)loadBass();
     else {
         try {
             if(!groove){
@@ -192,6 +204,7 @@ async function switchDemo(){
             $('.error').textContent='MP3 unavailable. Using the stereo bass sample.';
         }
     }
+    lastDemo=demo.selectedIndex;
     preview();
     if(playing)await start();
 }

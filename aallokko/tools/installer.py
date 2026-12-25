@@ -103,7 +103,7 @@ def install(data, write):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Aallokko Dynamics Shaper 0.3.0, MOD Dwarf")
+    parser = argparse.ArgumentParser(description="Aallokko Dynamics Shaper 0.3.1, MOD Dwarf")
     options = parser.add_mutually_exclusive_group()
     options.add_argument("--check", action="store_true", help="Tarkista paketti paikallisesti (oletus).")
     options.add_argument("--status", action="store_true", help="Tarkista USB-yhteys ja asennuksen tila.")
@@ -113,7 +113,7 @@ def main():
         data = z.read("bundle.tar.gz")
         if hashlib.sha256(data).hexdigest() != z.read("SHA256").decode():
             raise RuntimeError("Paketin tarkistussumma ei täsmää.")
-    print("Aallokko Dynamics Shaper 0.3.0, Dwarf. Paketti OK.", flush=True)
+    print("Aallokko Dynamics Shaper 0.3.1, Dwarf. Paketti OK.", flush=True)
     if args.status or args.install:
         install(data, args.install)
 

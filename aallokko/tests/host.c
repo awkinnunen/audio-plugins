@@ -40,6 +40,7 @@ static void init(Host *x,double rate){
         x->p[P_B1_THRESHOLD+k]=-20+i*2;x->p[P_B1_RATIO+k]=1;
         x->p[P_B1_ATTACK+k]=10;x->p[P_B1_RELEASE+k]=80;x->p[P_B1_KNEE+k]=0;
         x->p[P_B1_MAKEUP+k]=x->p[P_B1_PUNCH+k]=x->p[P_B1_SUSTAIN+k]=0;
+        x->p[P_B1_SENSITIVITY+2*i]=x->p[P_B1_LENGTH+2*i]=50;
     }
 }
 static void finish(Host *x){d->deactivate(x->h);d->cleanup(x->h);}
@@ -93,10 +94,14 @@ static void constant(Host *x,float l,float r){
 }
 static void detection(void){
     Host a,b;factory(&a,48000);factory(&b,48000);
-    assert(a.p[P_TRIM]==2.8f&&a.p[P_B1_PUNCH]==-7.3f&&a.p[P_B2_SUSTAIN]==-5.8f);
+    assert(a.p[P_TRIM]==1.5f&&a.p[P_B1_PUNCH]==-8.6f&&a.p[P_B1_SUSTAIN]==3.4f);
+    assert(a.p[P_B2_PUNCH]==7.1f&&a.p[P_B2_SUSTAIN]==-7.7f);
+    assert(a.p[P_B3_PUNCH]==5.6f&&a.p[P_B3_SUSTAIN]==-3.7f);
     assert(a.p[P_B3_THRESHOLD]==-45.1f&&a.p[P_B3_RATIO]==3.7f&&a.p[P_B3_MAKEUP]==8.4f);
+    const float tuned[]={60,35,71,79,38,76};
     for(int p=P_B1_SENSITIVITY;p<=P_B12_LENGTH;p++){
-        assert(a.p[p]==50);d->connect_port(b.h,p,NULL);
+        assert(a.p[p]==(p<=P_B3_LENGTH?tuned[p-P_B1_SENSITIVITY]:50));
+        a.p[p]=50;d->connect_port(b.h,p,NULL);
     }
     for(int i=0;i<18;i++){
         constant(&a,i%2?.016f:.21f,.01f);constant(&b,i%2?.016f:.21f,.01f);

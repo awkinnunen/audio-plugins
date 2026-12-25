@@ -1,14 +1,20 @@
-# Aallokko Dynamics Shaper 0.3.0
+# Aallokko Dynamics Shaper 0.3.1
 
 Shape attacks and tails across 1–12 stereo bands. Turn Ratio right to compress, center it at 1:1 for independent transient shaping, or turn left for downward expansion and a gate. Use the headphone buttons to hear a band, attacks, tails or the difference signal.
 
-[Try Aallokko and install on MOD](https://awkinnunen.github.io/audio-plugins/#aallokko) · [Controls and build instructions](https://github.com/awkinnunen/audio-plugins/tree/aallokko-v0.3.0/aallokko)
+[Try Aallokko and install on MOD](https://awkinnunen.github.io/audio-plugins/#aallokko) · [Controls and build instructions](https://github.com/awkinnunen/audio-plugins/tree/aallokko-v0.3.1/aallokko)
 
-**Drum Focus** now loads by default on MOD, Linux and in the browser. The three bands cross at 160 Hz and 1.4 kHz. Trim is +2.8 dB. Select **Neutral** for unity gain, or **Transient Only** for the earlier four-band Drum Focus.
+**Drum Focus** now has a different attack shape in each band. It softens the initial low hit and brings out the mid and high attacks. The crossovers stay at 160 Hz and 1.4 kHz. With Trim at +1.5 dB, the Funky Groove example peaked at −1.08 dBFS in the Linux LV2 test at 48 kHz.
 
-**Sensitivity and Length** are now available on every band in all formats. Start at 50% on each to match the original detector. Raise Sensitivity to pick up softer attacks, then adjust Length while listening through the headphones beside Punch. The new preset matched the same settings in 0.2.4 sample for sample across the full demo loop on Linux.
+| Band | Punch | Sustain | Sensitivity | Length |
+| --- | ---: | ---: | ---: | ---: |
+| Low | −8.6 dB | +3.4 dB | 60% | 35% |
+| Mid | +7.1 dB | −7.7 dB | 71% | 79% |
+| High | +5.6 dB | −3.7 dB | 38% | 76% |
 
-LV2 6.0 keeps all 223 existing indices and adds 24 optional detector inputs. The prior five factory sounds are still available. Existing projects that save their controls can restore the old settings. Check the levels of sessions that rely on unspecified defaults.
+Try the headphones beside Punch. Press **50 / 50** in the browser to compare the selected band with the original detector.
+
+LV2 6.2 keeps all 247 port indices from 0.3.0. The other five presets retain their settings. Unconnected detector inputs still use 50%. Check levels on sessions that depend on unspecified defaults.
 
 ## Choose a download
 
@@ -19,6 +25,6 @@ LV2 6.0 keeps all 223 existing indices and adds 24 optional detector inputs. The
 
 ## Tests
 
-Linux LV2 and VST3 ran in REAPER 7.86 and recalled Sensitivity at 83% and Length at 31%. Test projects saved in 0.2.4 rendered identical 24-bit samples in 0.3.0. ARM packages passed LV2 signal tests for Dwarf, Duo and Duo X in QEMU. The OFF tests cover 44.1, 48 and 96 kHz, all three stereo modes, rapid switching and headphone monitoring. The MOD editor and both browser players were exercised on Linux. No physical-device listening test was performed for 0.3.0.
+Linux LV2 and VST3 ran in REAPER 7.86 and recalled Sensitivity at 83% and Length at 31%. Test projects saved in 0.3.0 rendered identical 24-bit samples in 0.3.1. ARM packages passed LV2 signal tests for Dwarf, Duo and Duo X in QEMU. The OFF tests cover 44.1, 48 and 96 kHz, all three stereo modes, rapid switching and headphone monitoring. The MOD editor and both browser players were exercised on Linux. No physical-device listening test was performed for 0.3.1.
 
 The DSP and user interface are distributed under GPL-2.0-or-later.

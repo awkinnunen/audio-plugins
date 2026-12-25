@@ -87,9 +87,10 @@ async function run(browser) {
     assert.equal(await changes(),0);
     const idle=()=>box.evaluate(el=>el.classList.contains('shaper-idle'));
     assert(!await idle());
-    assert.equal(await dial('sustain').inputValue(),'−5.8 dB');
-    assert.equal(await dial('trim').inputValue(),'+2.8 dB');
-    assert.equal(await dial('sensitivity').inputValue(),'50%');
+    assert.equal(await dial('sustain').inputValue(),'−7.7 dB');
+    assert.equal(await dial('trim').inputValue(),'+1.5 dB');
+    assert.equal(await dial('sensitivity').inputValue(),'71%');
+    assert.equal(await dial('length').inputValue(),'79%');
     await apply({b2_sensitivity:78,b2_length:32});await frame();
     assert.equal(await dial('sensitivity').inputValue(),'78%');
     assert.equal(await dial('length').inputValue(),'32%');
@@ -128,7 +129,7 @@ async function run(browser) {
     await page.waitForFunction(()=>frameRequests.every(q=>q.length>=1));
     assert.deepEqual(await page.evaluate(()=>[frameRequests[0][0],frameRequests[1][0]]),
                      [schema.uri+'#spectrumFrame',schema.uri+'#spectrumFrame']);
-    assert.equal(await dial('punch').inputValue(),'+4.0 dB');
+    assert.equal(await dial('punch').inputValue(),'+7.1 dB');
     const meters=path.join(root,'build/meters.json');
     if(fs.existsSync(meters)){
         await page.evaluate(({m,uri})=>{

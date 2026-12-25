@@ -87,8 +87,10 @@ static void configure(Plugin *x,float *cfg){
         cfg[EXP_START+2*j]=choice(read_port(x,ext));
         cfg[EXP_START+2*j+1]=read_port(x,ext+1);
         const int tune=P_B1_SENSITIVITY+2*order[j];
-        cfg[TUNING_START+2*j]=read_port(x,tune);
-        cfg[TUNING_START+2*j+1]=read_port(x,tune+1);
+        // Pre-0.3 hosts may leave these optional ports disconnected.
+        // Restore the original detector in that case, independently of presets.
+        cfg[TUNING_START+2*j]=x->port[tune]?read_port(x,tune):50.f;
+        cfg[TUNING_START+2*j+1]=x->port[tune+1]?read_port(x,tune+1):50.f;
     }
 }
 static inline float input(const float *p,unsigned i){

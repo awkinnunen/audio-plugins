@@ -3,7 +3,7 @@
 from pathlib import Path
 import zipfile
 base=Path(__file__).resolve().parents[1]
-label='Aallokko-Dynamics-Shaper-0.3.0'
+label='Aallokko-Dynamics-Shaper-0.3.1'
 files=[base/name for name in ['README.md','README.fi.md','TESTIT.md','COPYING','CREDITS.md','LV2-NOTICE.txt','build.sh','.gitignore']]
 for name in ['docs','include','src','lv2','gui','tools','preview','tests','profilointi','desktop']:
     files.extend(f for f in (base/name).rglob('*') if f.is_file() and '__pycache__' not in f.parts)

@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const filename=process.cwd()+'/dist/Aallokko-Dynamics-Shaper-0.3.0.html';
+const filename=process.cwd()+'/dist/Aallokko-Dynamics-Shaper-0.3.1.html';
 const ua=process.env.BROWSER_BIN||'/opt/brave.com/brave/brave';
 (async()=>{
  const browser=await chromium.launch({executablePath:ua,headless:true,args:['--mute-audio']});
@@ -36,15 +36,20 @@ const ua=process.env.BROWSER_BIN||'/opt/brave.com/brave/brave';
  assert.equal(await q('.error').innerText(),'');
  await shot('build/Aallokko');
  assert.equal(await q('.preset').inputValue(),'Drum Focus');
- assert.equal(await value('trim'),'2.8');
- assert.equal(await value('sustain'),'-5.8');
- assert.equal(await value('sensitivity'),'50');assert.equal(await value('length'),'50');
+ assert.equal(await value('trim'),'1.5');
+ for(const [i,punch,sustain,sense,length] of [[0,-8.6,3.4,60,35],[2,5.6,-3.7,38,76],[1,7.1,-7.7,71,79]]){
+    await q('.band').nth(i).click();
+    for(const [key,expected] of Object.entries({punch,sustain,sensitivity:sense,length}))
+        assert.equal(await value(key),String(expected));
+ }
+ assert.equal(await value('sustain'),'-7.7');
+ assert.equal(await value('sensitivity'),'71');assert.equal(await value('length'),'79');
  await set('sensitivity',82);await set('length',33);
  assert.equal(await q('.preset').inputValue(),'Custom');
  await click('.reference');assert.equal(await q('.reference').getAttribute('aria-pressed'),'true');
  await click('.reference');assert.equal(await value('sensitivity'),'82');assert.equal(await value('length'),'33');
  await q('.preset').selectOption({label:'Drum Focus'});
- assert.equal(await value('length'),'50');
+ assert.equal(await value('length'),'79');
 
  assert.equal(await q('.zm-top .peak').count(),0);
  await q('.plot .peak strong').filter({hasText:/[0-9]/}).waitFor();
@@ -149,7 +154,7 @@ const ua=process.env.BROWSER_BIN||'/opt/brave.com/brave/brave';
  await click('.minus');assert.equal(await q('.node').count(),3);
  await q('.preset').selectOption({label:'Drum Focus'});
  assert.equal(await q('.node').count(),3);assert.equal(await value('makeup'),'3.3');
- assert.equal(await value('length'),'50');assert.equal(await value('sensitivity'),'50');
+ assert.equal(await value('length'),'79');assert.equal(await value('sensitivity'),'71');
  await q('.band').last().click();assert.equal(await value('threshold'),'-45.1');
  assert.equal(await value('ratio'),'3.7');assert.equal(await value('makeup'),'8.4');
  await q('.preset').selectOption({label:'Transient Only'});

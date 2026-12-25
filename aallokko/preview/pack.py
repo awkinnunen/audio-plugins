@@ -41,7 +41,7 @@ page=(preview/'page.html').read_text()
 guide=(preview/'tuning-help.html').read_text()
 if tuning:
     panel=panel.replace('id="aallokko-demo"','id="aallokko-demo" data-percent-gain')
-    page=page.replace('· 0.3.0</title>','· ±24 dB · 0.3.0</title>')
+    page=page.replace('· 0.3.1</title>','· ±24 dB · 0.3.1</title>')
     page=page.replace('· Selainversio','· Laajennettu säätövara')
     guide=guide.replace('säätövara on ±12 dB.', '<b>±100 %</b> vastaa tässä kokeilussa ±24 dB:n säätövaraa.')
 page=page.replace('<footer class="help">','<footer class="help">\n'+guide)
@@ -50,4 +50,4 @@ assert '@@' not in html
 notices='\n\n'.join(p.read_text() for p in (base/'CREDITS.md',base/'LV2-NOTICE.txt',base/'COPYING',base/'preview/NOTICES.txt'))
 page=page.replace('@@panel@@',html).replace('@@notes@@',escape(notices))
 suffix='-Detector' if tuning else ''
-Path('dist/Aallokko-Dynamics-Shaper-0.3.0'+suffix+'.html').write_text(page)
+Path('dist/Aallokko-Dynamics-Shaper-0.3.1'+suffix+'.html').write_text(page)

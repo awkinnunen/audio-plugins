@@ -76,13 +76,15 @@ assert len(set(allkeys))==len(allkeys)
 # The neutral preset and the older factory sounds keep their original values.
 # Generate the host defaults and the Drum Focus preset from the same settings.
 neutral={p['symbol']:p['default'] for p in inputs if p['symbol'] not in ('enabled','reset_peak')}
-drum={'trim':2.8,'spectrum':3,'b1_end':160,'b2_end':1400}
+drum={'trim':1.5,'spectrum':3,'b1_end':160,'b2_end':1400}
+drum_keys='threshold ratio attack release knee makeup punch sustain sensitivity length'.split()
 for i,row in enumerate([
-    [-22,  2.5,18,120,2,   2,-7.3, 3.6],
-    [-27,  3,  10, 80,2, 3.3,   4,-5.8],
-    [-45.1,3.7, 4, 62,1.5,8.4,-2.1, 0],
+    [-22,  2.5,18,120,2,   2,-8.6, 3.4,60,35],
+    [-27,  3,  10, 80,2, 3.3, 7.1,-7.7,71,79],
+    [-45.1,3.7, 4, 62,1.5,8.4, 5.6,-3.7,38,76],
 ],1):
-    for k,x in zip('threshold ratio attack release knee makeup punch sustain'.split(),row):
+    assert len(row)==len(drum_keys)
+    for k,x in zip(drum_keys,row):
         drum[f'b{i}_{k}']=x
 for p in inputs:
     if p['symbol'] in drum:p['default']=drum[p['symbol']]
@@ -153,7 +155,7 @@ spec+=f"""
     doap:name "Aallokko Dynamics Shaper" ;
     doap:license <https://spdx.org/licenses/GPL-2.0-or-later.html> ;
     mod:brand "Plugarikehitys" ; mod:label "Aallokko" ;
-    lv2:minorVersion 6 ; lv2:microVersion 0 ;
+    lv2:minorVersion 6 ; lv2:microVersion 2 ;
     lv2:optionalFeature lv2:hardRTCapable, urid:map ;
     patch:readable <{uri}#spectrumFrame> ;
     rdfs:comment "Stereo multiband compressor, downward expander, gate and transient shaper. Turn Ratio left of 1:1 to expand, fully left to gate. Range limits attenuation. In generic hosts enable Expand and set Ratio to 20 for Gate. Punch, Sustain and Makeup work independently of compression. Sensitivity picks up smaller attacks as you turn it up. Length adjusts the transient window. Both default to 50%." ;

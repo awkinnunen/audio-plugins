@@ -11,19 +11,19 @@ struct TestPanel : Panel {
         for(int i=0;i<N_INPUTS;i++)assert(v[bounds[i].port]==presets[0].values[i]);
         for(int i=0;i<dialCount;i++)assert(knob(knobX[i],468)==dialPort(i,selected));
         wheel(knobX[8],468,12,false);wheel(knobX[9],468,-7,false);
-        assert(v[P_B2_SENSITIVITY]==62 && v[P_B2_LENGTH]==43 && v[P_B1_LENGTH]==50);
+        assert(v[P_B2_SENSITIVITY]==83 && v[P_B2_LENGTH]==72 && v[P_B1_LENGTH]==35);
         split(1);
-        assert(n==4 && selected==3 && v[P_B4_SENSITIVITY]==62 && v[P_B4_LENGTH]==43);
+        assert(n==4 && selected==3 && v[P_B4_SENSITIVITY]==83 && v[P_B4_LENGTH]==72);
         for(int i:{8,9}){
             press(knobX[i],468);release();press(knobX[i],468);release();
             assert(v[dialPort(i,selected)]==50);
         }
-        remove();select(1);assert(v[P_B2_LENGTH]==43);
+        remove();select(1);assert(v[P_B2_LENGTH]==72);
         load(0);
         for(int i=1;i<=presetCount;i++){
             press(400,24);release();assert(preset==i%presetCount);
         }
-        assert(v[P_B2_SENSITIVITY]==50 && v[P_B2_LENGTH]==50);
+        assert(v[P_B2_SENSITIVITY]==71 && v[P_B2_LENGTH]==79);
         for(int i:{6,7}){
             press(cueX(i),434);release();assert(v[P_MONITOR_MODE]==i-4);
         }

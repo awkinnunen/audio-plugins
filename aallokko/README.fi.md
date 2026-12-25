@@ -1,4 +1,4 @@
-# Aallokko Dynamics Shaper 0.3.0
+# Aallokko Dynamics Shaper 0.3.1
 
 Aallokko on stereofoninen monikaistakompressori, ekspanderi, gate ja transienttimuokkain MOD Dwarfille ja Linuxin LV2- ja VST3-isännille. Jokaisessa 1–12 kaistassa on oma kompressori, Punch ja Sustain. Valitun kaistan säätimet ovat aina samassa paikassa. Luode EQ:sta tuttu spektrinäyttö näyttää tulon, lähdön tai molemmat.
 
@@ -8,11 +8,11 @@ Aallokko on stereofoninen monikaistakompressori, ekspanderi, gate ja transientti
 
 **Drum Focus** on oletus selaimessa, Linuxissa ja MODissa. Kaikissa versioissa on kaistakohtaiset **Sensitivity**- ja **Length**-säätimet. Molempien keskiasento 50 % vastaa aiempaa tunnistusta.
 
-Tavallisen version Punch ja Sustain toimivat välillä ±12 dB. Erillinen `Aallokko-Dynamics-Shaper-0.3.0-Detector.html` tarjoaa prosenttiasteikon ja ±24 dB:n säätövaran. Molemmissa selainversioissa on kuusi kuuntelutilaa ja erillinen säie elävän spektrin laskentaan.
+Tavallisen version Punch ja Sustain toimivat välillä ±12 dB. Erillinen `Aallokko-Dynamics-Shaper-0.3.1-Detector.html` tarjoaa prosenttiasteikon ja ±24 dB:n säätövaran. Molemmissa selainversioissa on kuusi kuuntelutilaa ja erillinen säie elävän spektrin laskentaan.
 
 ## Kokeile ensin
 
-Avaa kokeilu tai perusversio `Aallokko-Dynamics-Shaper-0.3.0.html` paikallisesti ajantasaisessa Firefoxissa tai Chromium-pohjaisessa selaimessa. Siinä on mukana äänenkäsittely, esimerkit ja käyttöohje. Omia äänitiedostoja käsitellään vain selaimessa.
+Avaa kokeilu tai perusversio `Aallokko-Dynamics-Shaper-0.3.1.html` paikallisesti ajantasaisessa Firefoxissa tai Chromium-pohjaisessa selaimessa. Siinä on mukana äänenkäsittely, esimerkit ja käyttöohje. Omia äänitiedostoja käsitellään vain selaimessa.
 
 1. Paina **Play**. **Drum Focus** on valmiiksi valittuna. Oletusraita on code_boxin [Funky Groove](https://freesound.org/people/code_box/sounds/566952/). Sen kesto on noin 49 sekuntia. Lähdevalikosta saa myös bassonäytteen.
 2. Valitse ensimmäinen kaista. Pienennä **Sustain**-arvoa lyhentääksesi bassorummun jälkisointia ja nosta **Punch**-arvoa vahvistaaksesi alkua. Kuuntele myös ylintä kaistaa. Kokeile siinä pienempää Punch-arvoa peltien iskujen pehmentämiseen.
@@ -21,7 +21,7 @@ Avaa kokeilu tai perusversio `Aallokko-Dynamics-Shaper-0.3.0.html` paikallisesti
 
 | Esiasetus | Kaistoja | Tarkoitus |
 | --- | ---: | --- |
-| Drum Focus | 3 | Oletus. Kompressio ja transienttien muokkaus, jakotaajuudet 160 Hz ja 1,4 kHz. Trim +2,8 dB. |
+| Drum Focus | 3 | Oletus. Kompressio ja transienttien muokkaus, jakotaajuudet 160 Hz ja 1,4 kHz. Trim +1,5 dB. |
 | Neutral | 3 | Jakotaajuudet 160 Hz ja 1,4 kHz. Käsittely on neutraali ja spektri pois päältä. |
 | Transient Only | 4 | Entinen nelikaistainen Drum Focus. Punch ja Sustain ilman kompressiota. Jakotaajuudet 115 Hz, 2,2 kHz ja 7,2 kHz. Lähtötason säätö −1 dB. |
 | Bass Punch | 3 | Basson, keskialueen ja yläpään eri kompressio ja transienttisäädöt. |
@@ -30,11 +30,13 @@ Avaa kokeilu tai perusversio `Aallokko-Dynamics-Shaper-0.3.0.html` paikallisesti
 
 ### Drum Focus
 
-| Kaista | Threshold | Ratio | Attack | Release | Knee | Makeup | Punch | Sustain |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 20–160 Hz | −22 dB | 2,5:1 | 18 ms | 120 ms | 2 dB | +2 dB | −7,3 dB | +3,6 dB |
-| 160 Hz – 1,4 kHz | −27 dB | 3:1 | 10 ms | 80 ms | 2 dB | +3,3 dB | +4 dB | −5,8 dB |
-| 1,4–20 kHz | −45,1 dB | 3,7:1 | 4 ms | 62 ms | 1,5 dB | +8,4 dB | −2,1 dB | 0 dB |
+| Kaista | Threshold | Ratio | Attack | Release | Knee | Makeup | Punch | Sustain | Sensitivity | Length |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20–160 Hz | −22 dB | 2,5:1 | 18 ms | 120 ms | 2 dB | +2 dB | −8,6 dB | +3,4 dB | 60 % | 35 % |
+| 160 Hz – 1,4 kHz | −27 dB | 3:1 | 10 ms | 80 ms | 2 dB | +3,3 dB | +7,1 dB | −7,7 dB | 71 % | 79 % |
+| 1,4–20 kHz | −45,1 dB | 3,7:1 | 4 ms | 62 ms | 1,5 dB | +8,4 dB | +5,6 dB | −3,7 dB | 38 % | 76 % |
+
+Trim on +1,5 dB. Funky Groove -näytteen huippu oli −1,08 dBFS Linuxin LV2-versiossa 48 kHz:n näytetaajuudella. Tarkista lähtötaso omalla materiaalilla.
 
 Kaikki kolme kaistaa ovat päällä. Stereoasetukset ovat Linked ja Louder channel. Bass Mono ja Solo ovat pois päältä. In+Out näyttää molemmat spektrit. Selaimessa **Custom** kertoo, että olet muokannut asetuksia. Valitse Drum Focus uudelleen palauttaaksesi ne.
 
@@ -42,9 +44,9 @@ Kaikki kolme kaistaa ovat päällä. Stereoasetukset ovat Linked ja Louder chann
 
 **Kaistan OFF-asento** päästää kaistan läpi sellaisenaan. Pehmeän siirtymän jälkeen kompressori, ekspanderi, gate ja transienttimuokkaus lepäävät. Jakosuodattimet ja kevyt tasoseuranta säilyvät käytössä. Iskujen tai jälkisoinnin kuuntelu käynnistää tarvittavan tunnistuksen myös ohitetulla kaistalla.
 
-Ratio-nupin keskikohta on **1:1**. Oikealle kääntäminen kompressoi kynnyksen ylittäviä kohtia, vasemmalle kääntäminen vaimentaa kynnyksen alittavia kohtia. [Ekspanderin](tests/results/0.3.0/expander.png) suhteella **1:2** taso 10 dB kynnyksen alapuolella vaimenee vielä 10 dB, kun Knee on nollassa ja Range sallii sen. Range rajaa vaimennuksen 0–80 desibeliin. Oletusarvo on 60 dB. Kokeile aluksi 12–18 dB, jos haluat säilyttää hiljaisen jälkisoinnin.
+Ratio-nupin keskikohta on **1:1**. Oikealle kääntäminen kompressoi kynnyksen ylittäviä kohtia, vasemmalle kääntäminen vaimentaa kynnyksen alittavia kohtia. [Ekspanderin](tests/results/0.3.1/expander.png) suhteella **1:2** taso 10 dB kynnyksen alapuolella vaimenee vielä 10 dB, kun Knee on nollassa ja Range sallii sen. Range rajaa vaimennuksen 0–80 desibeliin. Oletusarvo on 60 dB. Kokeile aluksi 12–18 dB, jos haluat säilyttää hiljaisen jälkisoinnin.
 
-Vasen ääriasento avaa [Gate-tilan](tests/results/0.3.0/gate.png). Kynnys määrää portin avautumisen. **Hyst.** kertoo, kuinka monta desibeliä kynnyksen alle tason on laskettava ennen sulkemista. Portti odottaa siellä 25 ms ennen vaimentamista. Molemmissa tiloissa Attack määrää aukeamisajan ja Release vaimenemisajan. Dual Mono seuraa kanavia itsenäisesti. Muissa tiloissa Link source valitsee yhteisen tunnistustason.
+Vasen ääriasento avaa [Gate-tilan](tests/results/0.3.1/gate.png). Kynnys määrää portin avautumisen. **Hyst.** kertoo, kuinka monta desibeliä kynnyksen alle tason on laskettava ennen sulkemista. Portti odottaa siellä 25 ms ennen vaimentamista. Molemmissa tiloissa Attack määrää aukeamisajan ja Release vaimenemisajan. Dual Mono seuraa kanavia itsenäisesti. Muissa tiloissa Link source valitsee yhteisen tunnistustason.
 
 MOD- ja selainpaneelissa voit myös kirjoittaa Ratio-lukemaan `1:2`, `1:1`, `2:1` tai `Gate`. Isännän omissa säätimissä **Expand** vaihtaa suuntaa ja vanha Ratio säilyttää asteikkonsa 1–20. Gate vastaa asetuksia Expand päällä ja Ratio 20. Jokaisen paikan kaksi lisäporttia ovat valinnaisia. Vanhat projektit latautuvat kompressoritilassa.
 
@@ -95,9 +97,9 @@ Jako on pehmeä. Iskuosuus seuraa käsittelemättömästä kaistasta mitattua no
 
 ## LV2 ja MOD
 
-Versio 0.3.0 käyttää nimeä **Aallokko Dynamics Shaper**, tunnistetta `urn:plugarikehitys:aallokko-dynamics-shaper` ja LV2-versiota 6.0. Version 0.2.4 kaikki 223 porttia säilyttävät indeksinsä. Alkuarvot vastaavat nyt Drum Focus -asetusta. Tunniste säilyy samana kuin versioissa 0.1.0, 0.2.0 ja 0.2.1. ZA Multicomp ja Luode ovat erillisiä plugineja. Siinä on kaksi tuloa ja kaksi lähtöä. Yksikanavaisen lähteen voi kytkeä kumpaankin tuloon.
+Versio 0.3.1 käyttää nimeä **Aallokko Dynamics Shaper**, tunnistetta `urn:plugarikehitys:aallokko-dynamics-shaper` ja LV2-versiota 6.2. Version 0.3.0 kaikki 247 porttia säilyttävät indeksinsä. Alkuarvot vastaavat nyt Drum Focus -asetusta. Tunniste säilyy samana kuin versioissa 0.1.0, 0.2.0 ja 0.2.1. ZA Multicomp ja Luode ovat erillisiä plugineja. Siinä on kaksi tuloa ja kaksi lähtöä. Yksikanavaisen lähteen voi kytkeä kumpaankin tuloon.
 
-- Dwarfin ARM64-paketti on `Aallokko-Dynamics-Shaper-0.3.0-Dwarf.tar.gz`. Erillinen Linuxin Python 3 -asennin `Aallokko-Dynamics-Shaper-0.3.0-Dwarf.pyz` sisältää saman paketin. Oletustoiminto ja `--check` tarkistavat vain paikallisen paketin. `--status` lukee kytketyn Dwarfin tiedot ja `--install` yrittää ensiasennusta suoran USB-verkkoyhteyden yli. Se kieltäytyy korvaamasta aiempaa asennusta. [Testiraportti](TESTIT.md) erittelee tämän version emulaattoritestit ja vanhempien versioiden laitemittaukset.
+- Dwarfin ARM64-paketti on `Aallokko-Dynamics-Shaper-0.3.1-Dwarf.tar.gz`. Erillinen Linuxin Python 3 -asennin `Aallokko-Dynamics-Shaper-0.3.1-Dwarf.pyz` sisältää saman paketin. Oletustoiminto ja `--check` tarkistavat vain paikallisen paketin. `--status` lukee kytketyn Dwarfin tiedot ja `--install` yrittää ensiasennusta suoran USB-verkkoyhteyden yli. Se kieltäytyy korvaamasta aiempaa asennusta. [Testiraportti](TESTIT.md) erittelee tämän version emulaattoritestit ja vanhempien versioiden laitemittaukset.
 - Linux x86-64 -työpöytäversioissa on oma skaalautuva X11-paneeli. Pura `-Linux-x86_64-LV2.zip` kansioon `~/.lv2/` ja `-Linux-x86_64-VST3.zip` kansioon `~/.vst3/`. Päivitä tarvittaessa isännän pluginluettelo. Erillinen `-Linux-x86_64.tar.gz` sisältää saman LV2-tunnisteen ja MOD-paneelin ilman X11-editoria. Valitse vain yksi LV2-paketti. [Työpöytäversion ohje](desktop/README.md)
 - Säätimien nimet ovat muotoa `b2_punch`. Numero tarkoittaa pysyvää ohjauspaikkaa. Kaistan järjestys taajuusakselilla näkyy parametrissa `b2_position`. Nolla jättää paikan käyttämättä. `b2_end` määrää yläjakotaajuuden, paitsi ylimmällä kaistalla. Kaikkien paikkojen ollessa nollassa prosessori käyttää paikkaa 1. Näyttöalueen 20 Hz ja 20 kHz ulkopuoliset signaalit kuuluvat reunakaistoihin.
 - Valinnaiset Sensitivity- ja Length-portit ovat indekseissä 223–246 pareittain. Kytkemättömänä molempien arvo on 50 %. Expand- ja Range-portit ovat indekseissä 199–222. Valinnaiset kuunteluportit ovat `monitor_slot` (197, paikka 1–12) ja `monitor_mode` (198, nolla palauttaa miksauksen ja arvot 1–6 vastaavat kuuloketaulukon järjestystä). Valinnan vaihto häivytetään 12 ms:ssa. Käyttämätön paikka palauttaa miksauksen kaistakuuntelussa.
