@@ -1,9 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Refresh the shared menu and site-only recordings using the checked-in demos."""
 from pathlib import Path
-from base64 import b64decode
 import array
-import json
 import shutil
 import sys
 import wave
@@ -13,7 +11,7 @@ root = web.parent
 site = root / 'docs'
 audio = site / 'audio'
 assets = root / 'aallokko' / 'preview'
-script = '<script src="recordings.js?v=1"></script>'
+script = '<script src="recordings.js?v=2"></script>'
 style = '<link rel="stylesheet" href="recordings.css?v=1">'
 
 
@@ -42,25 +40,12 @@ def export_audio():
         stereo.byteswap()
     write_wav('stereo-bass.wav', 2, stereo.tobytes())
 
-    # ZaMultiCompX2 already contains this edited five-second recording.
-    # Convert its two planar 24-bit channels to interleaved WAV without resampling.
-    page = (site / 'zam.html').read_text()
-    raw = page.split('<script id="material" type="application/json">')[1].split('</script>')[0]
-    planar = b64decode(json.loads(raw)['tracks'][1], validate=True)
-    assert len(planar) == 2 * 48000 * 5 * 3
-    pcm = bytearray(len(planar))
-    channel = len(planar) // 2
-    for byte in range(3):
-        pcm[byte::6] = planar[byte:channel:3]
-        pcm[byte + 3::6] = planar[channel + byte::3]
-    write_wav('swansong-5.wav', 3, pcm)
-
 
 def connect_players():
     # Keep downloaded releases self-contained. Only deployed HTML loads the library.
     for name in ('aallokko', 'aallokko-detector', 'luode'):
         path = site / (name + '.html')
-        page = path.read_text()
+        page = path.read_text().replace('recordings.js?v=1', 'recordings.js?v=2')
         if script not in page:
             assert "<style>" in page
             page = page.replace('<style>', script + '\n<style>', 1)

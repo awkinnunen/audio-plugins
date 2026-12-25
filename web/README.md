@@ -4,9 +4,9 @@
 
 [Overglint](https://awkinnunen.github.io/audio-plugins/#overglint) · [ZaMultiCompX2 Extended](https://awkinnunen.github.io/audio-plugins/#zam) · [Deusva](https://awkinnunen.github.io/audio-plugins/#deusva) · [Double Tracker](https://awkinnunen.github.io/audio-plugins/#double-tracker) · [Shimmizita Fast](https://awkinnunen.github.io/audio-plugins/#fast)
 
-Choose a recording in any of the seven interactive plug-ins, including Luode EQ and both Aallokko players. Each menu offers nine input recordings and eight processed examples from the Dry / FX player. The panel's own recording comes first. The other tracks load on demand. [Recording credits](https://awkinnunen.github.io/audio-plugins/credits.html?v=4#recordings)
+Choose a recording in any of the seven interactive plug-ins, including Luode EQ and both Aallokko players. Each menu offers the same eight source recordings. The Dry / FX player is reserved for the three Helm Bass Synth Suite comparisons. The panel's own recording comes first. The other tracks load on demand. [Recording credits](https://awkinnunen.github.io/audio-plugins/credits.html?v=5#recordings)
 
-After regenerating the demos in `docs`, run `python3 -B web/recordings.py` from the repository root. It exports the existing Funky Groove, stereo bass riff and five-second Swansong clips, then connects the site copies of Aallokko and Luode to `docs/recordings.js`. The offline releases retain their embedded recordings. Run `node web/test-recordings.cjs` with Playwright and a Chromium-compatible browser to check the menus and playback.
+After regenerating the demos in `docs`, run `python3 -B web/recordings.py` from the repository root. It exports the existing Funky Groove and stereo bass recordings, then connects the site copies of Aallokko and Luode to `docs/recordings.js`. The offline releases retain their embedded recordings. Run `node web/test-recordings.cjs` with Playwright and a Chromium-compatible browser to check the menus and playback.
 
 On Double Tracker, Overglint, Deusva, ZaMultiCompX2 and Shimmizita Fast, **Upload** makes one local file available in all five menus on the catalog page. Choose its name in another menu to compare effects. A new file replaces the previous one. Click **×** to remove it everywhere. Closing or reloading the page discards the selection. The recording and file name stay in memory in your browser. The standalone HTML files can also open local audio. The shared MP3 library is available when served over HTTP or HTTPS.
 
@@ -40,7 +40,7 @@ The referrer is limited to the external domain. For a shared link such as `?utm_
 | Demo | Engine | Listening example |
 | --- | --- | --- |
 | Overglint | [1.2.1](https://github.com/awkinnunen/Overglint/tree/1fecc317cc09173d175d5de0bcd46996e0b8d29a) | 9 s of Josh Woodward’s Swansong with the settings from the catalog session. |
-| ZaMultiCompX2 Extended | [1.0.2](https://github.com/awkinnunen/ZaMultiCompX2-Extended/tree/be512bbcc2253572758ad54ebac137e0647db68e) | 5 s of bass on both channels or a 5 s stereo Swansong excerpt. The interactive starting preset enables three bands in Linked mode. |
+| ZaMultiCompX2 Extended | [1.0.2](https://github.com/awkinnunen/ZaMultiCompX2-Extended/tree/be512bbcc2253572758ad54ebac137e0647db68e) | 5 s of bass on both channels. Choose Swansong for the shared 9 s stereo excerpt. The interactive starting preset enables three bands in Linked mode. |
 | Shimmizita Fast | [Fast](https://github.com/awkinnunen/Shimmizita-Fast/tree/b9459b4b893828de044119cf473671c887f0a25a) | 12 s bass arpeggio with Mix at 21.5%, Pitch shift at 0 st and Pitch mix at 0%. |
 | Deusva | [1.1.0](https://github.com/awkinnunen/Deusva/tree/5f9cfafbf4aee329d0ed42243f3669539a8f9c57) | Original bass performance. The stored LV2 profile, nine levels and hum mask, is restored at initial load and Reset. |
 | Double Tracker | [0.2.1](https://github.com/awkinnunen/Double-Tracker/tree/v0.2.1-ui.2) with the original:double Mix display | Bright Pick. The Mix readout shows original first and double second. The stored value 45 appears as 55:45. |
@@ -63,11 +63,11 @@ Moving one handle into the other pushes it ahead by a factor of 4/3. Moving back
 
 Deusva uses a mono sum of a stereo pedalboard return with the reducer bypassed. Other effects are audible. The stored profile was learned at the input to the pedalboard. The return has different background noise. Match input applies −18 dB to the signal before the effect and compensates at playback. Switching it off sends the original recording level into Deusva. Release spans 10–500 ms and defaults to 120 ms in the plug-in. The demo settings are Reduction 18 dB, Sensitivity +3 dB, Release 40 ms and Hum off. The dials return to these settings on double-click or Home. The saved floor is −68.33 dBFS.
 
-Learn processes two seconds of background from a separate pause of the same take. The input gain at the time of learning is retained for that profile. Switching controls or changing the input level later leaves the learned profile intact. Noise loop isolates the 2.95 s pause at the end of the riff in a separate buffer before applying 32 dB of extra listening gain. Listen monitors the material removed by the plug-in. The Dry / FX pair uses the same matched signal and saved profile as the initial interactive demo.
+Learn processes two seconds of background from a separate pause of the same take. The input gain at the time of learning is retained for that profile. Switching controls or changing the input level later leaves the learned profile intact. Noise loop isolates the 2.95 s pause at the end of the riff in a separate buffer before applying 32 dB of extra listening gain. Listen monitors the material removed by the plug-in.
 
 ## Local build
 
-Run the commands below from the root of this repository on Linux. Each player in `docs` embeds the audio and demo settings used to build it. On a clean build the script reads these from the HTML. Once extracted, `build/web/<name>/material.json` takes precedence. There is no need for the full recording or a pedalboard backup.
+Run the commands below from the root of this repository on Linux. Each player in `docs` embeds its default recording and demo settings. The original ZaMultiCompX2 stereo test uses a five-second edited excerpt of [Swansong by Josh Woodward](../docs/credits.html#recordings) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). The build reads it from `web/fixtures/swansong-5.wav` for regression tests only. On a clean build the script reads these from the HTML. Once extracted, `build/web/<name>/material.json` takes precedence. There is no need for the full recording or a pedalboard backup.
 
 - Clone [Overglint](https://github.com/awkinnunen/Overglint), [Deusva](https://github.com/awkinnunen/Deusva) and [Shimmizita Fast](https://github.com/awkinnunen/Shimmizita-Fast) next to this repository. For Double Tracker, set `TRACKER_ROOT` to a local clone of [Double Tracker](https://github.com/awkinnunen/Double-Tracker) containing the v0.2.1 revision. The build reads the commits linked above with `git show`.
 - Place [Overglint’s LV2 archive](https://github.com/awkinnunen/Overglint/releases/download/v1.2.1-mod.1/Overglint-1.2.1-Linux-x86_64-LV2.tar.gz) in `../Overglint/downloads/`. Place [Shimmizita Fast’s LV2 archive](https://github.com/awkinnunen/audio-plugins/releases/download/desktop-2026-12-21-wave/ShimmizitaFast-Linux-LV2.zip) and [Deusva’s LV2 archive](https://github.com/awkinnunen/Deusva/releases/download/v1.1.0-ui.1/Deusva-Linux-LV2.zip) in `build/packages/`. These are the Linux reference binaries for the tests.
@@ -87,7 +87,7 @@ BROWSER=brave-browser WIDTHS='1440 390' python3 -B web/test.py
 python3 -m http.server --directory docs --bind 127.0.0.1
 ```
 
-Use `python3 -B web/build.py --pages` to update the shell after an initial compilation. The catalog serves all five interactive players on the same scrolling page. Its MP3 comparisons require HTTP. Individual HTML players also work directly from disk. The Double Tracker page uses the shared streaming adapter with the panel and embedded loop renderer from [Double Tracker](https://github.com/awkinnunen/Double-Tracker/tree/v0.2.1-ui.2/web).
+Use `python3 -B web/build.py --pages` to update the shell after an initial compilation. The catalog serves all seven interactive plug-ins on the same scrolling page. The shared recording menus and Helm comparisons require HTTP. Individual HTML players also work directly from disk. The Double Tracker page uses the shared streaming adapter with the panel and embedded loop renderer from [Double Tracker](https://github.com/awkinnunen/Double-Tracker/tree/v0.2.1-ui.2/web).
 
 ## Verification
 

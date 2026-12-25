@@ -30,7 +30,7 @@ const plugins = [
       note:'Median of four runs with a 16-second bass recording on version 0.2. The 0.2.1 MOD build optimizes the stereo output and pauses meter updates when the panel is hidden.'
     },
     info:'MOD LV2 2.2 fixes pedalboard saving on Starless 19. Version 0.2.1 displays Mix as original:double. Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
-    demos:['double-tracker'], pkg:'DoubleTracker', version:'0.2.1', dwarf:trackerFiles+'DoubleTracker-0.2.1-dwarf.tar.gz',
+    pkg:'DoubleTracker', version:'0.2.1', dwarf:trackerFiles+'DoubleTracker-0.2.1-dwarf.tar.gz',
     source:trackerFiles+'DoubleTracker-0.2.1-source.zip', release:trackerTag, macRelease:'v0.2.1-ui.2', packages:trackerFiles
   },
   {
@@ -38,12 +38,11 @@ const plugins = [
     project:mine+'audio-plugins/tree/main/aallokko',
     art:[['aallokko-linux.png?v=031','Linux'],['aallokko-expander.png?v=031','Expander'],['aallokko-gate.png?v=031','Gate']],
     text:'Bring out the attack of a kick without making the low end ring. Split the signal into up to 12 bands and shape Punch and Sustain independently. Turn Ratio right to compress, left to expand or fully left to gate.',
-    credit:link('aallokko-detector.html?v=031','Try ±24 dB Punch and Sustain with percentage controls'),
     info:'Version 0.3.1 starts with the updated Drum Focus preset and +1.5 dB of trim. Choose Neutral for unity gain. On Linux, extract one LV2 bundle to ~/.lv2/ or the VST3 bundle to ~/.vst3/ and rescan your host. Choose the Linux ZIPs for native editors. On MOD, save your board before installing and refresh the browser afterwards.',
     cpu:{
       measuredVersion:'v0.2.1',
-      readings:[['3 bands · compression only','5.88%'],['3 bands · Bass Punch','7.46%'],['12 bands · Linked','25.72%']],
-      note:'Medians of six runs with the spectrum off. Bass Punch and the 12-band test combined compression and transient shaping. With both spectra on, 12 bands used 31.06%.',
+      readings:[['3 bands · compression only','5.88%'],['3 bands · Bass Punch','7.46%'],['12 bands · Linked','25.72%'],['12 bands · Linked + In/Out','31.06%']],
+      note:'Each figure is the median of six runs. Bass Punch and both 12-band settings use compression and transient shaping. Only the last row includes the input and output spectra.',
       source:mine+'audio-plugins/blob/main/aallokko/TESTIT.md#fyysinen-mod-dwarf-ja-linuxin-työpöytäversiot'
     },
     version:'0.3.1',dwarf:aallokkoBase+'Dwarf.tar.gz', packages:aallokkoFiles, release:aallokkoTag,
@@ -78,7 +77,7 @@ const plugins = [
       source:mine+'Overglint/blob/'+overTag+'/docs/dyno.md#dwarf-performance'
     },
     info:'MOD LV2 6.2 fixes pedalboard saving on Starless 19. Listen to the guitar attack and vocal consonants in Josh Woodward’s “Swansong”. Dyno follows Upward Comp on Presence and Air. Each band has two meters. The Exciter has its own mix. No added latency.',
-    demos:['overglint'], pkg:'Overglint', version:'1.2.1', dwarf:over+'Dwarf-LV2.tar.gz',
+    pkg:'Overglint', version:'1.2.1', dwarf:over+'Dwarf-LV2.tar.gz',
     source:over+'LV2-source.zip', release:overTag, macRelease:'v1.2.1-ui.2', packages:overFiles, desktopSource:over+'source.zip'
   },{
     id:'deusva', name:'Deusva', type:'Transparent, adaptive noise reduction with no added latency', repo:mine+'Deusva',
@@ -89,7 +88,7 @@ const plugins = [
       note:'Average of three 10-second runs after Learn with Hum off. The v0.4 measurement predates the smoother attack in Deusva 1.1.0.'
     },
     info:'Deusva opens smoothly while preserving sharp attacks. Release sets how quickly noise reduction returns, from 10 to 500 ms. Listen isolates the removed sound. Your session saves the noise profile. The LV2 bundle keeps its original Usva name for compatibility.',
-    demos:['deusva'], pkg:'Deusva', version:'1.1.0', dwarf:deusvaFiles+'Deusva-dwarf.tar.gz',
+    pkg:'Deusva', version:'1.1.0', dwarf:deusvaFiles+'Deusva-dwarf.tar.gz',
     source:deusvaFiles+'Deusva-1.1.0-source.zip', release:deusvaTag, packages:deusvaFiles, desktopSource:deusvaFiles+'Deusva-desktop-source.zip'
   },{
     id:'zam', name:'ZaMultiCompX2 Extended', type:'Three-band compressor', repo:mine+'ZaMultiCompX2-Extended',
@@ -99,7 +98,7 @@ const plugins = [
     measurement:'In the original optimization test at 48 kHz and 128 frames per block, processing 256,000 frames took 82 → 57 ms in Average and 84 → 44 ms in Max. This measures the DSP change on desktop. Dwarf results and Dual Mono load can differ.',
     benchmark:git+'zamaudio/zam-plugins/pull/113', origin:git+'zamaudio/zam-plugins/tree/master/plugins/ZaMultiCompX2',
     info:'Version 1.0.2 includes the red and blue crossover handles on every platform. Use Low crossover and High crossover for new automation. The legacy lanes preserve previous VST3 and AU projects.',
-    demos:['zam'], pkg:'ZaMultiCompX2-Extended', version:'1.0.2', desktopTag:tag,
+    pkg:'ZaMultiCompX2-Extended', version:'1.0.2', desktopTag:tag,
     dwarf:zamFiles+'Dwarf.tar.gz', modDesktop:zamFiles+'MOD-Desktop-Linux-x86_64.tar.gz',
     source:zamFiles+'source.tar.gz', release:'v1.0.2-ui.1'
   },{
@@ -121,7 +120,7 @@ const plugins = [
     },
     origin:git+'brummer10/guitarix/tree/master/trunk/src/LV2/gx_shimmizita.lv2',
     info:'The demo uses 21.5% Mix with Pitch Shift and Pitch Mix both at zero. Low and high decay times are 1.95 and 6.8 seconds. Fast keeps all twelve controls and double-precision delay lines. Its own identifier lets it run alongside the original.',
-    demos:['fast'], pkg:'ShimmizitaFast', version:'Fast', dwarf:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-21/ShimmizitaFast-Dwarf.tar.gz',
+    pkg:'ShimmizitaFast', version:'Fast', dwarf:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-21/ShimmizitaFast-Dwarf.tar.gz',
     source:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-21/ShimmizitaFast-source.zip', release:'dwarf-fast-2026-12-21'
   },{
     id:'prism', name:'Bass Prism Stereo', type:'Three-band bass preamp', repo:upstream, section:'recommended',
@@ -133,8 +132,7 @@ const plugins = [
   }
 ]
 const tracks = {
-  overglint:'Overglint', deusva:'Deusva', filtered:'Helm · Filtered', arp:'Helm · Arp', stutter:'Helm · Stutter',
-  fast:'Shimmizita Fast', zam:'ZaMultiCompX2', 'double-tracker':'Double Tracker · Bright Pick'
+  filtered:'Helm · Filtered', arp:'Helm · Arp', stutter:'Helm · Stutter'
 }
 const demos = {filtered:'Filtered bass',arp:'Kleer arp',stutter:'Soft stutter'}
 const platforms = {all:'All',dwarf:'MOD Dwarf',linux:'Linux',win:'Windows',mac:'macOS',jsfx:'JSFX'}
@@ -187,12 +185,12 @@ function card(p) {
   const stats=performanceDetails(p)
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v='+(p.id==='aallokko'?'031':p.id==='luode'?'18':'11')
+    const path=p.id+'.html?v='+(p.id==='aallokko'?'031.1':p.id==='luode'?'19':'12')
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         ${intro}${stats}
         <p class="try"><strong>${title}</strong>${tip}</p>
-        <div class="demos">${tracks[p.id]?'<button class="demo" data-demo="'+p.id+'" aria-describedby="listen-safety">'+svg('play')+'Dry / FX</button>':''}
+        <div class="demos">
         <a href="${path}">Open full size ${svg('external')}</a>
         ${p.art?'<button class="demo" data-zoom="'+p.id+'">'+svg('expand')+'Panels</button>':''}</div>
         ${actions(p)}

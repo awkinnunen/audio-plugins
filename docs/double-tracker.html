@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Double Tracker 0.2.1 · Interactive demo</title>
-<script src="recordings.js?v=1"></script>
+<script src="recordings.js?v=2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#113c36;background:#f6f3eb;font:16px/1.45 system-ui,sans-serif}
@@ -937,9 +937,7 @@ function installSources(options){
     deusva:'Bass & pause · 11.5 s',zam:'Bass · Mono · 5 s',fast:'Bass arpeggio · 12 s'
   }
   menu.add(new Option(builtIn[id],'0'))
-  if(id==='zam')menu.add(new Option('Swansong · Stereo · 5 s','1'))
-  const embedded=id==='zam'?[id,'zam-stereo']:[id]
-  const choices=window.demoRecordings?.addTo(menu,embedded)??new Map()
+  const choices=window.demoRecordings?.addTo(menu,[id])??new Map()
   menu.value='0'
   let selected='0',current=null,serial=0,run=0,animation,ctx,setup,engine
   const note=(s=hint,error=false)=>{
@@ -1157,7 +1155,7 @@ function installSources(options){
   }
   menu.onchange=()=>{
     const k=menu.value
-    if(k==='0'||k==='1')stock(k)
+    if(k==='0')stock(k)
     else choose(k,k==='local'?library.file:null)
   }
   $('#upload').onclick=()=>picker.click()

@@ -218,18 +218,14 @@ async function player(){
     await ready()
     check(values.thr1===-45&&values.listen1===1,'threshold and solo')
     check(await hash(loop.buffer.getChannelData(0).buffer)!==h,'changed audio')
-    const source=$('#source')
-    source.value=1;source.dispatchEvent(new Event('change'))
     $('#restore').click()
     await ready()
-    check(track===1&&await hash(clip.wet.buffer)===expected.zam[1],'stereo track')
     $('[mod-port-symbol="bassmono"]').click()
     const mode=$('[mod-port-symbol="linked"]')
     mode.value=2;mode.dispatchEvent(new Event('change'))
     await ready()
     check(values.bassmono===1&&values.linked===2,'bass mono and dual mono control values')
     await until(()=>$('.za-link-source').hidden,'hide link source after dual mono redraw')
-    source.value=0;source.dispatchEvent(new Event('change'))
   }
   $('#restore').click()
   await ready()
@@ -238,11 +234,22 @@ async function player(){
   check(!!session,'still playing')
   play.click()
   check(!session&&cursor>0,'pause')
+  if(id==='zam'){
+    const source=$('#source')
+    source.value='overglint';source.dispatchEvent(new Event('change'))
+    await until(()=>audition.active&&Math.abs(pos.max-9)<.1,'shared stereo Swansong')
+    play.click()
+    await until(()=>window.readLevel?.()>1e-5,'stereo playback')
+    source.value='0';source.dispatchEvent(new Event('change'))
+    await ready()
+    check(!audition.active&&await hash(clip.wet.buffer)===expected.zam[0],'back to bass')
+  }
   measure(document,innerWidth,id)
   return {id,width:innerWidth,height:document.querySelector('main').offsetHeight,readback}
 }
 async function catalog(){
-  const frames=[...document.querySelectorAll('.tracker iframe')]
+  const players=[...document.querySelectorAll('.tracker iframe')]
+  const frames=players.filter(f=>!['aallokko','luode'].includes(f.parentElement.id))
   const opened=[]
   window.addEventListener('downloads-opened',e=>{
     check(dialog.open&&dialog.classList.contains('files'),'download dialog must be visible')
@@ -250,10 +257,13 @@ async function catalog(){
   })
   let localPlays=0
   for(const frame of frames)frame.addEventListener('local-playback-start',()=>localPlays++)
-  check(frames.length===5,'five testers')
+  check(players.length===7&&frames.length===5,'seven demos including five shared file players')
+  check(document.querySelectorAll('.tracker [data-demo]').length===0,'no rendered copies of live demos')
+  check([...document.querySelectorAll('#aallokko .cpu-row strong')].map(e=>e.textContent).join()==='5.88%,7.46%,25.72%,31.06%','Aallokko Dwarf CPU readings')
+  check(!document.querySelector('#aallokko a[href*="aallokko-detector"]')&&!document.querySelector('#aallokko').textContent.includes('Band OFF'),'no Aallokko experiment links')
   check(!document.querySelector('#mod-install,.mod-content'),'no shared install panel')
   const shortcuts=[...document.querySelectorAll('.card .downloads a[data-builder]')]
-  check(shortcuts.length===7 && new Set(shortcuts.map(a=>a.href)).size===7,'seven distinct builds')
+  check(shortcuts.length===9 && new Set(shortcuts.map(a=>a.href)).size===9,'nine distinct builds')
   check(shortcuts.every(a=>a.offsetHeight>0 && /^https:\/\/builder\.mod\.audio\/install\/[\w-]+$/.test(a.href) &&
     a.target==='_blank' && a.relList.contains('noopener') && a.relList.contains('noreferrer')),'MOD install destinations')
   if(location.hash==='#mod-install'){
@@ -313,9 +323,12 @@ async function catalog(){
       detail.open=false
     }
   }
-  document.querySelector('[data-demo="deusva"]').click()
-  await until(()=>playing&&voices.length===2,'catalog pair '+document.querySelector('#error').textContent)
-  check(Math.abs(duration-11.5)<.05,'Deusva comparison duration '+duration)
+  check([...track.options].map(o=>o.value).join()==='filtered,arp,stutter','only Helm needs recorded comparisons')
+  for(const [key,seconds] of [['filtered',5],['arp',5],['stutter',10]]){
+    document.querySelector('#helm [data-demo="'+key+'"]').click()
+    await until(()=>playing&&voices.length===2,'catalog pair '+key+' '+document.querySelector('#error').textContent)
+    check(track.value===key&&Math.abs(duration-seconds)<.05,'Helm comparison duration '+duration)
+  }
   check(frames.every(frame=>!frame.contentDocument.querySelector('#play').textContent.includes('Pause')),'pair stops previews')
   const button=frames[0].contentDocument.querySelector('#play')
   button.click()
@@ -323,7 +336,7 @@ async function catalog(){
   filter('jsfx')
   await until(()=>!button.textContent.includes('Pause'),'hidden player stopped')
   const tips=[...document.querySelectorAll('#mixing a')]
-  check(tips.length===5&&tips.every(a=>document.querySelector(a.hash+' iframe')),'mixing tips link to demos')
+  check(tips.length===6&&tips.every(a=>document.querySelector(a.hash+' iframe')),'mixing tips link to demos')
   tips.find(a=>a.hash==='#zam').click()
   await until(()=>!$('#zam').hidden&&Math.abs($('#zam').getBoundingClientRect().top)<100,'tip reveals a filtered demo')
   $('#linux-builds').click()
@@ -357,7 +370,7 @@ async function catalog(){
     download.click()
     check(dialog.open,'download')
     const notice=dialog.querySelector('.safety')
-    check(!!notice===own,p.id+' notice scope')
+    check(!!notice===(own||p.id==='aallokko'||p.id==='luode'),p.id+' notice scope')
     const builds=[...dialog.querySelectorAll('a[data-builder]')]
     check(builds.map(a=>a.dataset.builder).join()===expectedBuilds.join(),p.id+' matching MOD builds')
     check(builds.every((a,i)=>direct[i].href===a.href &&

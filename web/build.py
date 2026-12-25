@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Build the offline players from the pinned plug-in sources."""
 from pathlib import Path
-import base64, json, os, re, shutil, subprocess as sp, sys, tarfile, tempfile, zipfile
+import base64, json, os, re, shutil, subprocess as sp, sys, tarfile, tempfile, wave, zipfile
 
 web=Path(__file__).resolve().parent
 repo=web.parent
@@ -96,6 +96,17 @@ def material(name):
     if path.exists():return json.loads(path.read_text())
     page=(site/(name+'.html')).read_text()
     data=json.loads(page.split('<script id="material" type="application/json">')[1].split('</script>')[0])
+    # Keep the original stereo regression case for the two DSP test suites.
+    # The published player streams the shared nine-second recording instead.
+    if name=='zam' and len(data['tracks'])==1:
+        with wave.open(str(web/'fixtures/swansong-5.wav'),'rb') as wav:
+            assert wav.getparams()[:4]==(2,3,48000,240000)
+            pcm=wav.readframes(wav.getnframes())
+        planar=bytearray(len(pcm))
+        for byte in range(3):
+            planar[byte:len(pcm)//2:3]=pcm[byte::6]
+            planar[len(pcm)//2+byte::3]=pcm[byte+3::6]
+        data['tracks'].append(base64.b64encode(planar).decode())
     path.write_text(json.dumps(data,separators=(',',':')))
     return data
 
@@ -199,7 +210,7 @@ copy={
         'Black and Blue Basses by Karoryfer · CC0 · Shimmizita Fast by awkinnunen, adapted from Guitarix Gxshimmizita'),
     'overglint':('Overglint',
         'Drag the dials vertically. Try Pre, Parallel and Post with Presence and Air on. Click Active to hear the original.',
-        'The opening settings come from the Swansong comparison. The sliders set band offsets from each master threshold. The two meters per band show what Upward Comp and Dyno add.',
+        'The sliders set band offsets from each master threshold. The two meters per band show what Upward Comp and Dyno add.',
         song+' · Overglint 1.2.1'),
     'deusva':('Deusva',
         'Play the riff or loop the quiet ending. Click Active for bypass. Listen isolates the removed sound. Learn uses a recorded pause on the default bass loop. With other sources, press Learn during two quiet seconds of playback. Reset restores the board profile.',
@@ -258,9 +269,11 @@ def page(name):
         extra="""<div id="profile">Dwarf profile · Saved with the pedalboard</div>
 <div class="monitor"><button id="match" aria-pressed="true" title="Reduce the input by 18 dB and restore the listening level after processing">Match input −18 dB</button>
 <button id="quiet" aria-pressed="false" title="Loop just the pause with 32 dB of listening gain">Noise loop +32 dB</button></div>"""
+    audio=material(name)
+    if name=='zam':audio['tracks']=audio['tracks'][:1]
     fields=dict(NAME=title,TIP=tip,ABOUT=about,CREDIT=credit,ID=name,EXTRA=extra,MONO=mono,
                 PANEL=panel,MODCSS=css,EDITOR=js,CONFIG=(out/'config.json').read_text(),
-                MATERIAL=json.dumps(material(name),separators=(',',':')),
+                MATERIAL=json.dumps(audio,separators=(',',':')),
                 WASM=base64.b64encode((out/'dsp.wasm').read_bytes()).decode(),
                 PLAYER=(web/'player.js').read_text(),WORKER=(web/'worker.js').read_text(),
                 CSS=(web/'player.css').read_text()+'\n'+(web/'source.css').read_text(),

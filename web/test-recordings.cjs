@@ -9,7 +9,7 @@ const {once} = require('node:events')
 const players = ['aallokko','luode','zam','overglint','double-tracker','deusva','fast','aallokko-detector']
 const stock = {
   'aallokko':['groove','stereo'], 'aallokko-detector':['groove','stereo'],
-  'luode':['stereo'], 'zam':['zam','zam-stereo']
+  'luode':['stereo']
 }
 let server
 async function serve(){
@@ -51,11 +51,12 @@ async function check(browser,base,name){
     await page.locator(editor?'.listen:enabled':'#play:enabled').waitFor()
     const options=await menu.locator('option:not([disabled])').evaluateAll(all=>
       all.map(o=>({name:o.textContent,value:o.value,group:o.parentElement.label})))
-    assert.equal(options.length,17)
-    assert.equal(new Set(options.map(o=>o.name)).size,17)
-    assert.equal(options.filter(o=>o.group==='Processed recordings').length,8)
+    assert.equal(options.length,8)
+    assert.equal(new Set(options.map(o=>o.name)).size,8)
+    assert.deepEqual(options.filter(o=>o.name.includes('Swansong')).map(o=>o.name),['Swansong · 9 s'])
+    assert.ok(options.every(o=>!o.value.startsWith('fx-')&&o.group!=='Processed recordings'))
     const keys=options.map((o,i)=>(stock[name]||[name])[i]||o.value).sort()
-    assert.equal(new Set(keys).size,17)
+    assert.deepEqual(keys,['deusva','double-tracker','fast','groove','overglint','stereo','stutter-bass','zam'])
     assert.equal(await menu.inputValue(),options[0].value)
     for(const option of options){
       current=option.name

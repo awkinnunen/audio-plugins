@@ -74,21 +74,15 @@ const track=$('#track'), listen=$('#listen'),scrub=$('#scrub'),mini=$('#mini')
 track.innerHTML=Object.entries(tracks).map(([k,label])=>'<option value="'+k+'">'+label+'</option>').join('')
 const requestedDemo=new URLSearchParams(location.search).get('demo')
 if(Object.hasOwn(tracks,requestedDemo))track.value=requestedDemo
+// Older comparison links now open the corresponding interactive panel.
+else if(!location.hash&&Object.hasOwn(interactive,requestedDemo))location.replace('#'+requestedDemo)
 // Use the nominal length when seeking before the first decode. Playback uses the buffer length.
-const comparisons={
-  'double-tracker':{input:'double-tracker-dry',seconds:4},
-  overglint:{input:'overglint-dry',seconds:9},
-  stutter:{input:'stutter-dry',seconds:10},
-  fast:{input:'fast-dry',seconds:12},
-  deusva:{input:'noise',seconds:11.5}
-}
-const comparison=()=>comparisons[track.value]||{input:'bass',seconds:5}
+const comparison=()=>track.value==='stutter'?{input:'stutter-dry',seconds:10}:{input:'bass',seconds:5}
 let context,analyser,levelData,voices=[],side='fx',playing=false,generation=0,position=0,duration=comparison().seconds,start=0,inView=true,last=0
 const buffers=new Map()
 async function read(id){
   if(!buffers.has(id)){
-    const version=(id==='fast'||id==='deusva')?5:4
-    const r=await fetch('audio/'+id+'.mp3?v='+version)
+    const r=await fetch('audio/'+id+'.mp3?v=4')
     if(!r.ok)throw Error('Missing clip')
     buffers.set(id,await context.decodeAudioData(await r.arrayBuffer()))
   }
@@ -103,7 +97,6 @@ function updateButtons(){
     b.setAttribute('aria-label',(active?'Pause ':'Play ')+tracks[b.dataset.demo]+' demo')
   })
   document.querySelectorAll('[data-side]').forEach(b=>{
-    if(b.dataset.side==='dry') b.textContent=track.value==='deusva'?'Noisy':'Dry'
     b.setAttribute('aria-pressed',String(b.dataset.side===side))
   })
   $('#mini span').textContent=tracks[track.value]

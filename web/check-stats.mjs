@@ -26,7 +26,7 @@ function open({url=home,referrer='',navigator={},frame=false,visibilityState='vi
     return Promise.reject(new Error('Blocked by browser'))
   }
   runInNewContext(script,{window,document,URL,URLSearchParams,navigator,location:new URL(url),
-                          fetch,plugins,modBuilds,tracks:{overglint:'Overglint'},platforms:{dwarf:'MOD Dwarf'},paths:()=>['dwarf']})
+                          fetch,plugins,modBuilds,tracks:{filtered:'Helm · Filtered'},platforms:{dwarf:'MOD Dwarf'},paths:()=>['dwarf']})
   function exercise(){
     for(const detail of ['private.wav','prism','deusva','deusva'])
       window.dispatchEvent(new CustomEvent('downloads-opened',{detail}))
@@ -64,16 +64,16 @@ assert.deepEqual(open({url:home+'?utm_source=reddit'}).requests,
                  [{...page,q:'?utm_campaign=catalog&utm_source=reddit'}])
 
 const {requests,window,document,exercise}=open({
-  url:home+'?demo=overglint&utm_campaign=Plugins&utm_source=MOD-forum&token=secret#secret',
+  url:home+'?demo=filtered&utm_campaign=Plugins&utm_source=MOD-forum&token=secret#secret',
   referrer:'https://forum.example/private?secret#secret',visibilityState:'hidden'
 })
 assert.equal(requests.length,0)
 document.visibilityState='visible'
 for(let i=0;i<2;i++)document.dispatchEvent(new Event('visibilitychange'))
-for(const detail of ['private.wav','overglint','overglint'])
+for(const detail of ['private.wav','overglint','filtered','filtered'])
   window.dispatchEvent(new CustomEvent('comparison-start',{detail}))
 const tags={q:'?utm_campaign=plugins&utm_source=mod-forum',r:'https://forum.example/'}
-assert.deepEqual(requests,[{...tags,...page},{...tags,p:'listen-overglint',t:'Listen · Overglint',e:'1'}])
+assert.deepEqual(requests,[{...tags,...page},{...tags,p:'listen-filtered',t:'Listen · Helm · Filtered',e:'1'}])
 exercise()
 exercise()
 assert.deepEqual(requests.slice(2),[
