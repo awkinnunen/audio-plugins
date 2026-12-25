@@ -6,7 +6,7 @@ const mine = git+'awkinnunen/'
 const native = mine+'audio-plugins/releases/'
 const tag = 'desktop-2026-12-21-wave'
 const zamFiles=mine+'ZaMultiCompX2-Extended/releases/download/v1.0.2-ui.1/ZaMultiCompX2-Extended-1.0.2-'
-const overTag='v1.2.1-mod.1'
+const overTag='v1.2.1-ui.3'
 const trackerTag='v0.2.1-mod.1'
 const deusvaTag='v1.1.0-ui.1'
 const overFiles=mine+'Overglint/releases/download/'+overTag+'/'
@@ -69,14 +69,14 @@ const plugins = [
   {
     id:'overglint', name:'Overglint', type:'Audio enhancer', repo:mine+'Overglint',
     art:[['overglint.png?v=wave1','Desktop'],['overglint-mod.png?v=wave1','MOD Dwarf']],
-    text:'Lift quiet details, add touch-sensitive saturation and bring out upper harmonics. Route Dyno before, alongside or after upward compression in four bands.',
+    text:'Lift quiet details, add touch-sensitive saturation and bring out upper harmonics. Route Dyno before, alongside or after upward compression in four bands. The Linux LV2 update fixes editor flicker in REAPER.',
     credit:link('https://aes.org/publications/elibrary-page/?id=1083','Inspired by Ray Dolby’s research'),
     cpu:{
       readings:[['Dyno and Exciter on','14.23–16.10%'],['Both off','4.78%']],
       note:'These figures predate the MOD meter update. With all four Dyno bands active, the stereo test used 14.23% in Pre, 14.41% in Parallel and 14.46% in Post. The same test used 4.78% with Dyno and Exciter off. A recorded bass part used 16.10% in Post.',
       source:mine+'Overglint/blob/'+overTag+'/docs/dyno.md#dwarf-performance'
     },
-    info:'MOD LV2 6.2 fixes pedalboard saving on Starless 19. Listen to the guitar attack and vocal consonants in Josh Woodward’s “Swansong”. Dyno follows Upward Comp on Presence and Air. Each band has two meters. The Exciter has its own mix. No added latency.',
+    info:'For the REAPER flicker fix, choose Linux LV2. Quit REAPER, replace the entire ~/.lv2/Overglint.lv2 folder with the extracted bundle and reopen your project. Your settings and sound stay the same. MOD LV2 6.2 includes the pedalboard saving fix for Starless 19.',
     pkg:'Overglint', version:'1.2.1', dwarf:over+'Dwarf-LV2.tar.gz',
     source:over+'LV2-source.zip', release:overTag, macRelease:'v1.2.1-ui.2', packages:overFiles, desktopSource:over+'source.zip'
   },{
