@@ -9,7 +9,7 @@ mkdir -p build dist
 python3 -B tools/ports.py
 python3 -B tools/panel.py
 bundle=AallokkoDynamicsShaper.lv2
-prefix=dist/Aallokko-Dynamics-Shaper-0.2.4
+prefix=dist/Aallokko-Dynamics-Shaper-0.3.0
 stage=$(mktemp -d "$PWD/build/stage.XXXXXXXX")
 for platform in native dwarf; do
     cc=("${CC:-gcc}")

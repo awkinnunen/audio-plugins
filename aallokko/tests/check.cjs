@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const filename=process.cwd()+'/dist/Aallokko-Dynamics-Shaper-0.2.4.html';
+const filename=process.cwd()+'/dist/Aallokko-Dynamics-Shaper-0.3.0.html';
 const ua=process.env.BROWSER_BIN||'/opt/brave.com/brave/brave';
 (async()=>{
  const browser=await chromium.launch({executablePath:ua,headless:true,args:['--mute-audio']});
@@ -30,13 +30,25 @@ const ua=process.env.BROWSER_BIN||'/opt/brave.com/brave/brave';
  const resize=async(width,height)=>{await p.setViewportSize({width,height});await p.waitForTimeout(100);};
  await p.goto('file://'+filename);
  await p.waitForTimeout(150);
- assert.equal(await q('.node').count(),3);assert.equal(await q('.dial').count(),9);
+ assert.equal(await q('.node').count(),3);assert.equal(await q('.dial').count(),11);
  await q('.demo:enabled').waitFor();
  assert.equal(await q('.demo').inputValue(),'Funky Groove');
  assert.equal(await q('.error').innerText(),'');
  await shot('build/Aallokko');
+ assert.equal(await q('.preset').inputValue(),'Drum Focus');
+ assert.equal(await value('trim'),'2.8');
+ assert.equal(await value('sustain'),'-5.8');
+ assert.equal(await value('sensitivity'),'50');assert.equal(await value('length'),'50');
+ await set('sensitivity',82);await set('length',33);
+ assert.equal(await q('.preset').inputValue(),'Custom');
+ await click('.reference');assert.equal(await q('.reference').getAttribute('aria-pressed'),'true');
+ await click('.reference');assert.equal(await value('sensitivity'),'82');assert.equal(await value('length'),'33');
+ await q('.preset').selectOption({label:'Drum Focus'});
+ assert.equal(await value('length'),'50');
+
  assert.equal(await q('.zm-top .peak').count(),0);
- assert.notEqual(await q('.plot .peak strong').textContent(),'−∞');
+ await q('.plot .peak strong').filter({hasText:/[0-9]/}).waitFor();
+ await q('.preset').selectOption({label:'Bass Punch'});
  const phones=(mode,index=0)=>q('[data-cue="'+mode+'"]').nth(index);
  const active=async(mode,index=0)=>{
     assert.equal(await q('.phones[aria-pressed=true]').count(),mode?1:0);
@@ -136,6 +148,11 @@ const ua=process.env.BROWSER_BIN||'/opt/brave.com/brave/brave';
  assert.equal(await q('.node').count(),4);assert.equal(+await value('punch'),7.4);
  await click('.minus');assert.equal(await q('.node').count(),3);
  await q('.preset').selectOption({label:'Drum Focus'});
+ assert.equal(await q('.node').count(),3);assert.equal(await value('makeup'),'3.3');
+ assert.equal(await value('length'),'50');assert.equal(await value('sensitivity'),'50');
+ await q('.band').last().click();assert.equal(await value('threshold'),'-45.1');
+ assert.equal(await value('ratio'),'3.7');assert.equal(await value('makeup'),'8.4');
+ await q('.preset').selectOption({label:'Transient Only'});
  assert.equal(await q('.node').count(),4);assert.equal(await value('ratio'),'1');
  assert.equal(await value('punch'),'4');assert.equal(await value('sustain'),'-3');
  await q('.preset').selectOption({index:1});

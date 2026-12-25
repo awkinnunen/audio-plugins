@@ -33,7 +33,7 @@ function config(){
     bands.forEach((b,i)=>a.set([edges[i+1],b.threshold,b.ratio,b.attack,b.release,b.knee,b.makeup,b.punch,b.sustain,+b.on,+b.solo,b.id],7+i*12));
     a[151]=audition;a[152]=bands[selected].id;
     bands.forEach((b,i)=>a.set([+b.expand,b.range],153+2*i));
-    if(tuning)bands.forEach((b,i)=>{
+    bands.forEach((b,i)=>{
         a[177+2*i]=b.reference?50:b.sensitivity;
         a[178+2*i]=b.reference?50:b.length;
     });
@@ -91,6 +91,7 @@ function preview(){
     paint();
 }
 function updateEngine(){
+    syncPreset();
     if(track)worklet.port.postMessage(config());
     else {clearTimeout(previewTimer);previewTimer=setTimeout(preview,40);}
 }
@@ -197,8 +198,21 @@ async function switchDemo(){
 demo.onchange=()=>request(switchDemo);
 request(switchDemo);
 
+const patches=@@presets@@,presetMenu=$('.preset');
+let chosen=0;
+function syncPreset(){
+    const p=patches[chosen];
+    const matches=trim===p.trim&&!mono&&detector===1&&link===1&&
+        bands.length===p.bands.length&&p.cuts.every((f,i)=>f===edges[i+1])&&
+        bands.every((b,i)=>b.on&&!b.solo&&!b.expand&&b.range===60&&
+            Object.keys(p.bands[i]).every(k=>b[k]===p.bands[i][k]));
+    const index=matches?chosen:patches.length;
+    if(presetMenu.selectedIndex!==index)presetMenu.selectedIndex=index;
+}
 function preset(k){
-    const patch=@@presets@@[k];
+    if(!patches[k])return;
+    chosen=k;
+    const patch=patches[k];
     edges=[20,...patch.cuts,20000];
     bands=patch.bands.map((opts,j)=>newBand(j+1,opts));
     selected=Math.floor(bands.length/2);
@@ -207,7 +221,7 @@ function preset(k){
 }
 $('.power').onclick=()=>{bypass=!bypass;resetMeters();change();};
 $('.peak').onclick=()=>{peak=-100;maxOut.fill(-100);until.fill(0);schedule();};
-$('.preset').onchange=e=>preset(e.target.selectedIndex);
+presetMenu.onchange=e=>preset(e.target.selectedIndex);
 
 const viewport=document.documentElement;
 function notifyParent(type,extra={}){

@@ -10,6 +10,7 @@ static void start(Engine *e,unsigned rate,float *cfg,int det){
     const float band[STRIDE]={20000,-24,1,10,80,0,0,0,0,1,0,1};
     memcpy(cfg+7,band,sizeof(band));
     cfg[AUDITION_SLOT]=1;
+    for(int i=TUNING_START;i<DATA;++i)cfg[i]=50;
 }
 static float tick(Engine *e,float in){
     float l=in,r=in*.5f;
@@ -23,6 +24,9 @@ static void held_note(unsigned rate,int det){
     start(&e,rate,cfg,det);setup(&e,cfg);
     Band *b=e.current.b;
     assert(b->shaper==0);
+    cfg[TUNING_START]=88;cfg[TUNING_START+1]=12;setup(&e,cfg);
+    assert(!b->shaper);
+    cfg[TUNING_START]=cfg[TUNING_START+1]=50;setup(&e,cfg);
     for(unsigned i=0;i<rate;i++)assert(tick(&e,.25f)==.25f);
     end_block(&e,rate);
     for(int j=0;j<1+(det==2);j++){

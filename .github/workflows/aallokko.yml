@@ -1,4 +1,4 @@
-name: Publish Aallokko Dynamics Shaper 0.2.4
+name: Publish Aallokko Dynamics Shaper 0.3.0
 on:
   push:
     branches: [main]
@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: github.event.head_commit.message == 'Publish Aallokko Dynamics Shaper 0.2.4 with GCC 11 Linux builds'
+    if: github.event.head_commit.message == 'Publish Aallokko Dynamics Shaper 0.3.0 with Drum Focus and detector controls'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -17,9 +17,9 @@ jobs:
         working-directory: aallokko
         run: |
           set -euo pipefail
-          echo '7b6db2a1c453f856bdeb87d13e04ccea01a0eeede40147a37e643f08157c4e4f  downloads/SHA256SUMS' | sha256sum --check
+          echo '703522f4c1f61642d82d125410d030108e0d7ff9bc3d7b42718661860c8c8fda  downloads/SHA256SUMS' | sha256sum --check
           (cd downloads && sha256sum --check SHA256SUMS)
-          name=Aallokko-Dynamics-Shaper-0.2.4
+          name=Aallokko-Dynamics-Shaper-0.3.0
           bundle=AallokkoDynamicsShaper.lv2
           unzip -q "downloads/$name-Source.zip" -d source
           unzip -q "downloads/$name-Linux-x86_64-LV2.zip" -d lv2-test
@@ -59,15 +59,15 @@ jobs:
         working-directory: aallokko/downloads
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: aallokko-v0.2.4
+          TAG: aallokko-v0.3.0
         run: |
           set -euo pipefail
           sha256sum --check SHA256SUMS
           mapfile -t packages < <(awk '{print $2}' SHA256SUMS)
           test "${#packages[@]}" -eq 11
-          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Aallokko Dynamics Shaper 0.2.4 · Multiband dynamics for MOD and Linux" \
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Aallokko Dynamics Shaper 0.3.0 · Multiband dynamics for MOD and Linux" \
             --notes-file ../docs/release.md "${packages[@]}" SHA256SUMS
-          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name == "aallokko-v0.2.4" and .draft) | .id')
+          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name == "aallokko-v0.3.0" and .draft) | .id')
           [[ "$release_id" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/releases/$release_id/assets" --jq '.[] | [.id,.name] | @tsv' > assets.tsv
           test "$(wc -l < assets.tsv)" -eq 12

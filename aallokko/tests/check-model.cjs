@@ -7,7 +7,7 @@ const data=new Float32Array(api.memory.buffer,api.init(),api.control_count()+256
 const frame=new Float32Array(api.memory.buffer,api.meters(),522);
 const block=new Float32Array(256);
 function configure(n,ratio,spectrum,transient=0){
-  data.set([n,1,1,0,0,spectrum,0]);
+  data.set([n,1,1,0,0,spectrum,0]);data.fill(50,177,201);
   for(let i=0;i<n;i++)data.set([20*1000**((i+1)/n),-24,ratio,10,80,2,0,transient,-transient,1,0,i+1],7+i*12);
   api.configure();
 }

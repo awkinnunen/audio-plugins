@@ -2,7 +2,7 @@
 from pathlib import Path
 import tempfile,shutil,subprocess,zipfile
 root=Path(__file__).resolve().parents[1]
-prefix=root/'dist/Aallokko-Dynamics-Shaper-0.2.4-Linux-x86_64'
+prefix=root/'dist/Aallokko-Dynamics-Shaper-0.3.0-Linux-x86_64'
 build=root/'build/desktop'
 dpf=Path((build/'dpf-dir').read_text())
 for fmt in ['LV2','VST3']:

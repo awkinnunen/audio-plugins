@@ -30,20 +30,21 @@ const spec={
 };
 // The optional browser panel expresses amounts as signed percentages. Keep
 // full-precision dB in each band so loading a preset never rounds its gain.
-const tuning=$('.tuning');
-if(tuning){
+const tuning=$('.tuning'),percentGain=root.hasAttribute('data-percent-gain');
+if(percentGain){
     spec.punch=['Punch',-100,100,0,'%',.1];
     spec.sustain=['Sustain',-100,100,0,'%',.1];
-    spec.sensitivity=['Sensitivity',0,100,50,'%',1];
-    spec.length=['Length',0,100,50,'%',1];
-    $('.reference').onclick=()=>{
-        const b=bands[selected];
-        b.reference=!b.reference;
-        change();
-    };
 }
+spec.sensitivity=['Sensitivity',0,100,50,'%',1];
+spec.length=['Length',0,100,50,'%',1];
+const compare=$('.reference');
+if(compare)compare.onclick=()=>{
+    const b=bands[selected];
+    b.reference=!b.reference;
+    change();
+};
 function syncReference(){
-    if(!tuning)return;
+    if(!compare)return;
     const active=!!bands[selected].reference;
     press($('.reference'),active);
     tuning.classList.toggle('comparing',active);
@@ -233,7 +234,7 @@ const timing=k=>k==='sensitivity'||k==='length';
 function get(k){
     const b=bands[selected];
     if(k==='ratio'&&b.expand)return 1/b.ratio;
-    return k==='trim'?trim:tuning&&amount(k)?+(b[k]/.24).toFixed(1):b[k];
+    return k==='trim'?trim:percentGain&&amount(k)?+(b[k]/.24).toFixed(1):b[k];
 }
 function set(k,val){
     const [,lo,hi,,,step]=spec[k];
@@ -245,7 +246,7 @@ function set(k,val){
     }else val=+clamp(Math.round(val/step)*step,lo,hi).toFixed(2);
     if(k==='ratio')syncCompressor();
     else if(k==='trim')trim=val;
-    else if(tuning&&amount(k)){
+    else if(percentGain&&amount(k)){
         if(get(k)!==val)bands[selected][k]=val*.24;
     }else{
         bands[selected][k]=val;
@@ -259,11 +260,11 @@ function syncDial(k){
     const {knob,input,txt}=dials[k];
     const [label,lo,hi,,unit,,log]=spec[k],v=get(k);
     const pos=(log?Math.log(v/lo)/Math.log(hi/lo):(v-lo)/(hi-lo))*272;
-    const zero=k==='ratio'||lo<0&&hi>0?136:0;
+    const zero=k==='ratio'||timing(k)||lo<0&&hi>0?136:0;
     knob.style.setProperty('--angle',(pos-136)+'deg');
     knob.style.setProperty('--start',Math.min(pos,zero)+'deg');
     knob.style.setProperty('--end',Math.max(pos,zero)+'deg');
-    const display=unit==='%'?(lo<0?signed(v,Number.isInteger(v)?0:1):v)+'%':
+    const display=unit==='%'?(lo<0?signed(v,Number.isInteger(v)?0:1):+v.toFixed(1))+'%':
         unit==='dB'?signed(v)+' dB':unit===':1'?ratioLabel(v):v+' ms';
     input.value=v;input.setAttribute('aria-valuetext',display);
     input.setAttribute('aria-label',(k==='trim'?'Master ':'Band '+(selected+1)+' ')+label);
@@ -288,7 +289,7 @@ for(const k of keys){
         input.step='any';
         input.title='Left · expand down to Gate. Centre · 1:1. Right · compress. Double-click to reset.';
     }
-    if(tuning&&amount(k))input.title=label+' · ±100% = ±24 dB · Double-click for 0%';
+    if(percentGain&&amount(k))input.title=label+' · ±100% = ±24 dB · Double-click for 0%';
     if(k==='sensitivity')input.title='Higher values detect smaller changes in level · Double-click for 50%';
     if(k==='length')input.title='Short click to longer attack · Relative to band frequency · Double-click for 50%';
     add('i',add('span',knob,'ring'));

@@ -22,5 +22,4 @@ build_model() {
 }
 build_model build/model.wasm
 python3 -B preview/pack.py
-build_model build/model-tuning.wasm -DAALLOKKO_TUNING
 python3 -B preview/pack.py --tuning

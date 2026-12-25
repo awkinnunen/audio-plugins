@@ -80,12 +80,20 @@ async function run(browser) {
     await page.screenshot({path:'build/connected.png',clip:{x:4,y:94,width:1148,height:590}});
     assert.deepEqual(errors,[]);
     assert.equal(await q('.node').count(),3);
-    assert.equal(await q('.dial').count(),9);
+    assert.equal(await q('.dial').count(),11);
     assert.equal(await page.locator('[mod-role=input-audio-port]').count(),4);
     assert.equal(await page.locator('[mod-role=output-audio-port]').count(),4);
     assert.equal(await q('.zm-top .peak').count(),0);
     assert.equal(await changes(),0);
     const idle=()=>box.evaluate(el=>el.classList.contains('shaper-idle'));
+    assert(!await idle());
+    assert.equal(await dial('sustain').inputValue(),'−5.8 dB');
+    assert.equal(await dial('trim').inputValue(),'+2.8 dB');
+    assert.equal(await dial('sensitivity').inputValue(),'50%');
+    await apply({b2_sensitivity:78,b2_length:32});await frame();
+    assert.equal(await dial('sensitivity').inputValue(),'78%');
+    assert.equal(await dial('length').inputValue(),'32%');
+    await apply({...schema.presets.default[1],b2_sensitivity:50,b2_length:50});await frame();
     assert(await idle());
     const compIdle=()=>box.evaluate(el=>el.classList.contains('compressor-idle'));
     assert(await compIdle());
@@ -115,11 +123,11 @@ async function run(browser) {
     await apply({monitor_mode:2,monitor_slot:2});
     assert(!await idle());
     await apply({monitor_mode:0});assert(await idle());
-    await apply({...schema.presets.bass[1],spectrum:3});
+    await apply({...schema.presets.drum[1],spectrum:3});
     assert(!await idle());
-    await page.waitForFunction(()=>frameRequests[0].length>=1);
-    assert.deepEqual(await page.evaluate(()=>[frameRequests[0][0],frameRequests[1].length]),
-                     [schema.uri+'#spectrumFrame',0]);
+    await page.waitForFunction(()=>frameRequests.every(q=>q.length>=1));
+    assert.deepEqual(await page.evaluate(()=>[frameRequests[0][0],frameRequests[1][0]]),
+                     [schema.uri+'#spectrumFrame',schema.uri+'#spectrumFrame']);
     assert.equal(await dial('punch').inputValue(),'+4.0 dB');
     const meters=path.join(root,'build/meters.json');
     if(fs.existsSync(meters)){
@@ -142,6 +150,7 @@ async function run(browser) {
         await shoot('thumbnail');
         await page.evaluate(()=>instances[0].icon.css('transform','scale(1)'));
     }
+    await apply({...schema.presets.bass[1],spectrum:3});await frame();
     const phones=(k,i=0)=>q('[data-cue="'+k+'"]').nth(i);
     const cueActive=async(k,i=0)=>{
         assert.equal(await value('monitor_mode'),k);
@@ -162,6 +171,11 @@ async function run(browser) {
     console.log('PASS MOD monitor controls, mapped feedback, selected slot, no echo, independent instances');
     await dial('punch').fill('6.5');await dial('punch').press('Enter');
     assert.equal(await value('b2_punch'),6.5);
+    await dial('sensitivity').fill('87');await dial('sensitivity').press('Enter');
+    await dial('length').fill('43');await dial('length').press('Enter');
+    assert.equal(await value('b2_sensitivity'),87);
+    assert.equal(await value('b2_length'),43);
+    await apply({b1_sensitivity:21,b1_length:69});await frame();
     await q('.scope').dblclick({position:{x:135,y:190}});
     assert.equal(await q('.node').count(),4);
     assert.equal(await value('b4_position'),2);
@@ -170,12 +184,16 @@ async function run(browser) {
     await phones(1,1).click();await cueActive(0);
     assert.equal(await value('b2_position'),3);
     assert.equal(await value('b4_punch'),-2);
+    assert.equal(await value('b4_sensitivity'),21);
+    assert.equal(await value('b4_length'),69);
     assert.equal(await value('b2_punch'),6.5);
     await q('.minus').click();
     assert.equal(await value('b2_position'),2);
     assert.equal(await value('b4_position'),0);
     await q('.band').nth(1).click();
     assert.equal(await dial('punch').inputValue(),'+6.5 dB');
+    assert.equal(await dial('sensitivity').inputValue(),'87%');
+    assert.equal(await dial('length').inputValue(),'43%');
     await q('.solo').click();assert.equal(await value('b2_solo'),1);
     await q('.enable').click();assert.equal(await value('b2_on'),0);
     await q('.mono').click();assert.equal(await value('mono'),1);

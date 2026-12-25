@@ -2,7 +2,7 @@
 // MOD sends a single start event, followed by independent input and meter updates.
 const params=@@params@@,cache=Object.create(null),settings=Object.create(null);
 for(const [k,s] of Object.entries(params))cache[k]=s[2];
-const names=[...keys.slice(0,-1),'on','solo','expand','range'];
+const names=[...keys.filter(k=>k!=='trim'),'on','solo','expand','range'];
 const viewport=add('dialog',root,'aallokko-view');
 let visible=false,queued=false,timer,initial=true;
 function toggleView(value){

@@ -9,11 +9,7 @@
 #include "util.h"
 #include "level.h"
 enum { MAXB=12, STRIDE=12, AUDITION_MODE=7+MAXB*STRIDE, AUDITION_SLOT, EXP_START,
-#ifdef AALLOKKO_TUNING
        TUNING_START=EXP_START+MAXB*2, DATA=TUNING_START+MAXB*2
-#else
-       DATA=EXP_START+MAXB*2
-#endif
 };
 #include "audition.h"
 #if !defined(AALLOKKO_SCALAR_SPLIT) && defined(__aarch64__)
@@ -45,9 +41,7 @@ typedef struct {
     double g,goal,pole,q,feedA,feedB;
     float threshold,ratio,attack,release,knee,floor,makeup,punch,sustain,wet,mix,listen,gain,make;
     float fastK,midK,riseK,fallK,shapeK,onsetK,decayK;
-#ifdef AALLOKKO_TUNING
-    float sense,senseTarget;
-#endif
+    float sense,senseTarget,attackRatio,tailRatio;
 #ifdef AALLOKKO_PAIRED_SPLIT
     Split f;
 #else
@@ -85,6 +79,10 @@ static inline float wet_gain(const Band *b,double dbGain){
 }
 static inline bool has_reduction(const Band *b,int det){
     return b->mem[0].reduction!=0||(det==2&&b->mem[1].reduction!=0);
+}
+static inline void update_sensitivity(Band *b){
+    b->attackRatio=1.f+.10f*b->sense;
+    b->tailRatio=1.f+.07f*b->sense;
 }
 // After the wet fade, keep the crossover, a warm level estimate, and
 // any detector still needed by the headphone crossfade. The next setup
@@ -168,17 +166,13 @@ static void setup(Engine *e,const float *io){
         b->makeup=a[5];b->punch=a[6];b->sustain=a[7];
         b->wet=a[8];b->listen=!solos||a[9]>.5f;
         const float speed=low<122?.42f:low<535?.75f:1.55f;
-        float length=1.f;
-#ifdef AALLOKKO_TUNING
-        // The browser experiment sends the two controls in frequency order.
-        // Length changes the reference envelope, keeping the fast attack
-        // and frequency-dependent time scaling intact. At 50/50 both
-        // multipliers are exactly one, also when comparing to the preset.
+        // The host maps stable slots to frequency order. At 50/50 both
+        // multipliers are exactly one, preserving the original detector.
         const float sens=(float)limit(io[TUNING_START+2*i],0,100);
-        b->senseTarget=exp2f((50.f-sens)*(sens<50?.06f:.04f));
-        if(topology)b->sense=b->senseTarget;
-        length=exp2f(((float)limit(io[TUNING_START+2*i+1],0,100)-50.f)/25.f);
-#endif
+        b->senseTarget=sens==50?1.f:exp2f((50.f-sens)*(sens<50?.06f:.04f));
+        if(topology){b->sense=b->senseTarget;update_sensitivity(b);}
+        const float window=(float)limit(io[TUNING_START+2*i+1],0,100);
+        const float length=window==50?1.f:exp2f((window-50.f)/25.f);
         b->fastK=coeff(3.78f/speed,e->rate);b->midK=coeff(25.f*length/speed,e->rate);
         b->riseK=coeff(14.87f/speed,e->rate);b->fallK=coeff(160.25f/speed,e->rate);
         b->shapeK=coeff(2.3f,e->rate);
@@ -290,9 +284,10 @@ static void smooth_controls(Bank *p){
         if(gainChanged&&u->ratio==0)u->makeGain=wet_gain(u,u->make);
         changed|=gainChanged;
         changed|=advance(&u->gain,u->listen,k);
-#ifdef AALLOKKO_TUNING
-        changed|=advance(&u->sense,u->senseTarget,k);
-#endif
+        if(u->sense!=u->senseTarget){
+            changed|=advance(&u->sense,u->senseTarget,k);
+            update_sensitivity(u);
+        }
         if(changed)p->active[remaining++]=(uint8_t)j;
     }
     p->count=remaining;p->moving=global||remaining;
@@ -334,11 +329,8 @@ static inline void transients(const Band *b,Detector *m,float level){
     m->body=zap(m->body+(m->quick-m->body)*b->midK);
     m->tail=zap(m->tail+(m->body-m->tail)*(m->body>m->tail?b->riseK:b->fallK));
     // A soft split follows the same pre-gain attack detector as Punch.
-    float attack=0,attackRatio=1.10f,tailRatio=1.07f;
-#ifdef AALLOKKO_TUNING
-    // Sensitivity adjusts relative envelope thresholds, not the audio level.
-    attackRatio=1.f+.10f*b->sense;tailRatio=1.f+.07f*b->sense;
-#endif
+    float attack=0;
+    const float attackRatio=b->attackRatio,tailRatio=b->tailRatio;
     if(m->quick>attackRatio*m->body)
         attack=(m->quick-m->body*attackRatio)/(m->quick+.00012f);
     const float cue=fminf(1,1.8f*attack);

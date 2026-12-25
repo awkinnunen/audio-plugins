@@ -38,7 +38,8 @@ native=['build/host',sys.argv[1]]
 test(native,'default',4)
 shaped,_=test(native,'groove',60)
 assert np.max(shaped[:,323::3])==0
-records,out=test(native,'bass',60)
+test(native,'bass',60)
+records,out=test(native,'drum',60)
 assert np.max(np.abs(out))<1
 # A measured frame at 0.96 s, using the same preset as the offline demo.
 subset=records[:360]
@@ -46,7 +47,7 @@ frames=subset[:,256:320]
 levels={p['symbol']:round(float(v),4) for p,v in zip(schema['outputs'],subset[-1,320:])}
 Path('build/meters.json').write_text(json.dumps(dict(levels=levels,frames=frames[frames[:,0]==1].tolist())))
 if len(sys.argv)>2:
-    converted,y=test(sys.argv[2:],'bass',2)
+    converted,y=test(sys.argv[2:],'drum',2)
     err=np.max(abs(out[:len(y)]-y))
     assert err<5e-5,err
     print('PASS ARM64 vs native, maximum difference %.3g'%err)

@@ -31,6 +31,9 @@ js=js.replace('@@view@@',view).replace('@@audio@@',read('host.js'))
 js=js.replace('@@uri@@',schema['uri']).replace('@@centers@@',dump(schema['centers'])).replace('@@params@@',dump(params))
 html=read('panel.html')
 html='<div class="mod-pedal aallokko{{{cns}}}" lang="en">\n'+html[html.index('  <div class="zm-stage">'):html.index('  <div class="transport">')]+read('ports.html')
+# A host's saved values must always agree with the controls. The momentary
+# detector comparison belongs to the standalone browser player.
+html='\n'.join(line for line in html.split('\n') if 'class="reference"' not in line)
 html=html.replace('@@logo@@',b64encode((src/'mark.svg').read_bytes()).decode('ascii'))
 html=html.replace('class="zm-face"','class="zm-face" mod-role="drag-handle"')
 html=html.replace('class="power"','class="power mod-footswitch" mod-role="bypass"').replace('title="Toggle bypass">','title="Toggle bypass"><span hidden mod-role="bypass-light"></span>')

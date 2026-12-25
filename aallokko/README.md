@@ -1,18 +1,18 @@
-# Aallokko Dynamics Shaper 0.2.4
+# Aallokko Dynamics Shaper 0.3.0
 
 A stereo multiband processor for MOD Dwarf, Duo, Duo X and Linux. Split the signal into 1–12 bands. Each band can compress peaks, expand quiet passages or gate a tail. Punch and Sustain let you shape the start and decay of a sound independently.
 
-[Try it in your browser](https://awkinnunen.github.io/audio-plugins/#aallokko) · [Download 0.2.4](https://github.com/awkinnunen/audio-plugins/releases/tag/aallokko-v0.2.4) · [Suomenkielinen ohje](README.fi.md)
+[Try it in your browser](https://awkinnunen.github.io/audio-plugins/#aallokko) · [Download 0.3.0](https://github.com/awkinnunen/audio-plugins/releases/tag/aallokko-v0.3.0) · [Suomenkielinen ohje](README.fi.md)
 
 ![Aallokko with three frequency bands and the selected band's controls](lv2/modgui/screenshot.png)
 
 ## Start with a drum loop
 
-1. Open the [player](https://awkinnunen.github.io/audio-plugins/aallokko.html?v=024), lower Monitor and press Play. Select **Drum Focus** and click the lowest band.
+1. Open the [player](https://awkinnunen.github.io/audio-plugins/aallokko.html?v=030), lower Monitor and press Play. **Drum Focus** is already selected. Click the lowest band.
 2. Raise **Punch** for more attack. Turn **Sustain** down to shorten the kick. Use the headphone buttons beside the two controls to hear each part. Press the active button again to return to the mix.
 3. Select **Δ** to hear the difference between the processed and original signal. Check Peak when boosting a band. The plug-in has no output limiter.
 
-**Load audio** decodes a file locally. The [detector experiment](https://awkinnunen.github.io/audio-plugins/aallokko-detector.html?v=024) adds Sensitivity, Length and a wider ±24 dB range expressed as percentages. Those controls are exclusive to the experiment. The standard demo and plug-ins use ±12 dB.
+**Load audio** decodes a file locally. The standard demo and plug-ins offer ±12 dB for Punch and Sustain. The [extended player](https://awkinnunen.github.io/audio-plugins/aallokko-detector.html?v=030) doubles that range to ±24 dB and displays it as a percentage. Both use the same detector.
 
 ## Set a band
 
@@ -29,7 +29,19 @@ In expander and gate modes, **Attack** opens and **Release** closes. Try **Range
 
 **GR** shows gain reduction before Makeup and transient gain. In Dual Mono it shows the larger reduction. Read the number for deep cuts. The bar reaches full scale at 20 dB on MOD and in the browser, and at 24 dB on Linux.
 
-![Expander with Range and the transfer curve](tests/results/0.2.4/expander.png)
+![Expander with Range and the transfer curve](tests/results/0.3.0/expander.png)
+
+## What changed in 0.3.0
+
+**Drum Focus** is the new default across the browser, MOD and Linux. It uses three bands, crossovers at 160 Hz and 1.4 kHz, Linked detection with the louder channel, and +2.8 dB of trim. Turn down monitoring before playback. For a flat start, select **Neutral**. The previous four-band Drum Focus is now **Transient Only**.
+
+| Band | Threshold | Ratio | Attack | Release | Knee | Makeup | Punch | Sustain |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Low | −22 dB | 2.5:1 | 18 ms | 120 ms | 2 dB | +2 dB | −7.3 dB | +3.6 dB |
+| Mid | −27 dB | 3:1 | 10 ms | 80 ms | 2 dB | +3.3 dB | +4 dB | −5.8 dB |
+| High | −45.1 dB | 3.7:1 | 4 ms | 62 ms | 1.5 dB | +8.4 dB | −2.1 dB | 0 dB |
+
+**Sensitivity** lets quieter attacks through as you turn it up. **Length** determines how much of the sound following the attack counts as a transient. Listen with the headphones beside Punch and Sustain. Each band has its own pair. Double-click either knob for 50%. With both at 50%, the detector matches the original. In the browser, use **50 / 50** to compare without losing your settings.
 
 ## What changed in 0.2.4
 
@@ -39,7 +51,7 @@ With two active compressors and an inactive third band set to 20:1, the Dwarf bu
 
 ## Install
 
-Get the files from the [release](https://github.com/awkinnunen/audio-plugins/releases/tag/aallokko-v0.2.4). Verify your download against SHA256SUMS.
+Get the files from the [release](https://github.com/awkinnunen/audio-plugins/releases/tag/aallokko-v0.3.0). Verify your download against SHA256SUMS.
 
 - **MOD** — Save the board and turn down monitoring. Open [Install on MOD](https://awkinnunen.github.io/audio-plugins/#aallokko) and choose Aallokko, or upload the matching Dwarf, Duo or Duo-X archive through the MOD SDK. For an update, first open a board that does not use Aallokko. Refresh the browser after installation.
 - **First Dwarf install from Linux** — Run the optional Python 3 `.pyz` with `--check` to check the embedded package, `--status` to inspect the connected unit, or `--install` for a new installation over USB. It will not replace an existing instance.
@@ -50,7 +62,7 @@ Aallokko has two inputs and two outputs. For mono instruments feed both inputs. 
 
 ## Build and compatibility
 
-The LV2 URI is `urn:plugarikehitys:aallokko-dynamics-shaper`. LV2 4.0 retains all 223 ports of 0.2.3 and all 177 control input indices. ZaMultiCompX2 Extended and Luode EQ remain separate plug-ins.
+The LV2 URI is `urn:plugarikehitys:aallokko-dynamics-shaper`. LV2 6.0 preserves the original 223 port indices and appends 24 optional controls for Sensitivity and Length. Unconnected controls default to 50%. Existing VST3 automation IDs are unchanged. ZaMultiCompX2 Extended and Luode EQ remain separate plug-ins.
 
 From this directory, set `CC_ARM` to your AArch64 GCC and `ZIG` to Zig 0.17.1. Use Python 3.9+, GNU tar, gzip, GCC and a Linux shell.
 

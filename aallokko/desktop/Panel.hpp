@@ -18,10 +18,17 @@ constexpr int colors[]={0xff9084,0x84e6ae,0x82b8ff,0xffd47d,0xbf9cff,0x62dfed,
 constexpr int ink=0xeaf0f6,muted=0xa7b7cc,mint=0x8ce8ce,dark=0x101821;
 constexpr double pi=3.141592653589793, left=68,right=857,top=82,bottom=294;
 constexpr int keys[]={P_B1_THRESHOLD,P_B1_RATIO,P_B1_ATTACK,P_B1_RELEASE,
-    P_B1_KNEE,P_B1_MAKEUP,P_B1_PUNCH,P_B1_SUSTAIN,P_TRIM};
-constexpr int knobX[]={212,289,366,443,520,597,699,777,879};
-constexpr const char* labels[]={"Threshold","Ratio","Attack","Release","Knee","Makeup","Punch","Sustain","Trim"};
+    P_B1_KNEE,P_B1_MAKEUP,P_B1_PUNCH,P_B1_SUSTAIN,P_B1_SENSITIVITY,P_B1_LENGTH,P_TRIM};
+constexpr int knobX[]={198,263,328,393,458,523,598,673,747,819,889};
+constexpr const char* labels[]={"Threshold","Ratio","Attack","Release","Knee","Makeup","Punch","Sustain","Sensitivity","Length","Trim"};
 inline int slot(int p,int id){return p+B_STRIDE*id;}
+constexpr int dialCount=sizeof(keys)/sizeof(*keys);
+constexpr int presetCount=sizeof(presets)/sizeof(*presets);
+inline int dialPort(int i,int id){
+    if(keys[i]==P_TRIM)return P_TRIM;
+    return keys[i]+(keys[i]>=P_B1_SENSITIVITY?2:B_STRIDE)*id;
+}
+inline double cueX(int i){return knobX[i]+26.;}
 inline int directionPort(int id){return P_B1_EXPAND+2*id;}
 inline int rangePort(int id){return P_B1_RANGE+2*id;}
 inline int ratioSlot(int p){
@@ -41,7 +48,7 @@ protected:
     double edges[13]={};
     bool dirty=true,resetHeld=false;
     double nextRequest=0,nextDraw=0,rate=48000,zoom=1,dx=0,dy=0;
-    int drag=-1,splitIndex=-1,lastKnob=-1,preset=-1;
+    int drag=-1,splitIndex=-1,lastKnob=-1,preset=0;
     double startY=0,lastTime=0,resetUntil=0,clickX=0;
     float bins[2*hdCount],peaks[hdCount];
     int mode=0;
@@ -142,6 +149,7 @@ protected:
         for(int p=P_B1_END;p<P_B1_POSITION;p++)set(slot(p,id),v[slot(p,order[index])]);
         set(directionPort(id),v[directionPort(order[index])]);
         set(rangePort(id),v[rangePort(order[index])]);
+        for(int i:{8,9})set(dialPort(i,id),v[dialPort(i,order[index])]);
         set(slot(P_B1_END,order[index]),std::clamp(freq,lo,hi));
         set(slot(P_B1_POSITION,order[index]),index+1);set(slot(P_B1_POSITION,id),index+2);
         sort();select(index+1);
@@ -179,10 +187,10 @@ protected:
         set(p,controls[param[p]].logarithmic?c.lo*std::pow(c.hi/c.lo,t):c.lo+(c.hi-c.lo)*t,one);
     }
     int knob(double a,double b)const{
-        if(b>=394&&b<422&&a>=287&&a<=454&&v[directionPort(selected)]&&v[slot(P_B1_RATIO,selected)]>1)
+        if(b>=394&&b<422&&a>=253&&a<=399&&v[directionPort(selected)]&&v[slot(P_B1_RATIO,selected)]>1)
             return rangePort(selected);
         if(b<422||b>519)return -1;
-        for(int i=0;i<9;i++)if(std::abs(a-knobX[i])<37)return i<8?slot(keys[i],selected):P_TRIM;
+        for(int i=0;i<dialCount;i++)if(std::abs(a-knobX[i])<32)return dialPort(i,selected);
         return -1;
     }
     double phoneX(int i)const{
@@ -197,7 +205,7 @@ protected:
         if(b<48){
             if(a>895)toggle(P_ENABLED);
             else if(a>=680&&a<884)set(P_SPECTRUM,int((a-680)/51));
-            else if(a>=367&&a<568)load((preset+1)%5);
+            else if(a>=367&&a<568)load((preset+1)%presetCount);
         }else if(a>=858&&b<105){
             set(P_RESET_PEAK,1);resetHeld=true;resetUntil=now+80;clearPlot();
         }else if(b>=81&&b<325&&a>=left-3&&a<=right+3){
@@ -228,13 +236,14 @@ protected:
             else if(key==rangePort(selected)){
                 if(twice){set(key,60);lastTime=0;return;}
                 drag=key;gesture(drag,true);
-                if(a>=337&&a<=407)set(drag,std::round(80*clip((a-337)/70)),false);
+                if(a>=298&&a<=352)set(drag,std::round(80*clip((a-298)/54)),false);
             }
-        }else if(b>=422&&b<448&&std::abs(a-723)<13)cue(2);
-        else if(b>=422&&b<448&&std::abs(a-803)<13)cue(3);
+        }else if(b>=422&&b<448&&std::abs(a-cueX(6))<13)cue(2);
+        else if(b>=422&&b<448&&std::abs(a-cueX(7))<13)cue(3);
         else if(key>=0){
             if(twice){
                 if(key==P_TRIM)set(key,0);
+                if(key>=P_B1_SENSITIVITY)set(key,50);
                 if(key==slot(P_B1_RATIO,selected))set(directionPort(selected),0);
                 for(int i=0;i<8;i++)if(key==slot(keys[i],selected)){
                     const float def[]={-24,1,10,80,0,0,0,0};set(key,def[i]);break;
@@ -258,7 +267,7 @@ protected:
         if(drag<0)return;
         if(std::abs(a-clickX)>4||std::abs(b-startY)>1)lastTime=0;
         if(drag==rangePort(selected)){
-            if(clickX>=337&&clickX<=407)set(drag,std::round(80*clip((a-337)/70)),false);
+            if(clickX>=298&&clickX<=352)set(drag,std::round(80*clip((a-298)/54)),false);
             else{adjust(drag,(startY-b)/(fine?1800.:180.),false);startY=b;}
         }else if(splitIndex>0){
             if(splitIndex>=n)return;
@@ -271,7 +280,7 @@ protected:
         int key=knob(a,b);
         if(key>=0)adjust(key,delta*(fine?.001:.01),true);
         else if(b>=331&&b<=379)select(active+(delta>0?-1:1));
-        else if(b<48&&a>=367&&a<568)load((preset+(delta>0?4:1)+5)%5);
+        else if(b<48&&a>=367&&a<568)load((preset+(delta>0?-1:1)+presetCount)%presetCount);
     }
 #include "Draw.inc"
 };

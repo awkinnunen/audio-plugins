@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 set -euo pipefail
 cd "$(dirname "$0")/.."
-prefix=Aallokko-Dynamics-Shaper-0.2.4
+prefix=Aallokko-Dynamics-Shaper-0.3.0
 python3 -B tools/source.py
 mkdir -p build
 work=$(mktemp -d "$PWD/build/rebuild.XXXXXXXX")

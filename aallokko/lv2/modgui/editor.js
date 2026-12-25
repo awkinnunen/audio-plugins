@@ -102,20 +102,21 @@ const spec={
 };
 // The optional browser panel expresses amounts as signed percentages. Keep
 // full-precision dB in each band so loading a preset never rounds its gain.
-const tuning=$('.tuning');
-if(tuning){
+const tuning=$('.tuning'),percentGain=root.hasAttribute('data-percent-gain');
+if(percentGain){
     spec.punch=['Punch',-100,100,0,'%',.1];
     spec.sustain=['Sustain',-100,100,0,'%',.1];
-    spec.sensitivity=['Sensitivity',0,100,50,'%',1];
-    spec.length=['Length',0,100,50,'%',1];
-    $('.reference').onclick=()=>{
-        const b=bands[selected];
-        b.reference=!b.reference;
-        change();
-    };
 }
+spec.sensitivity=['Sensitivity',0,100,50,'%',1];
+spec.length=['Length',0,100,50,'%',1];
+const compare=$('.reference');
+if(compare)compare.onclick=()=>{
+    const b=bands[selected];
+    b.reference=!b.reference;
+    change();
+};
 function syncReference(){
-    if(!tuning)return;
+    if(!compare)return;
     const active=!!bands[selected].reference;
     press($('.reference'),active);
     tuning.classList.toggle('comparing',active);
@@ -305,7 +306,7 @@ const timing=k=>k==='sensitivity'||k==='length';
 function get(k){
     const b=bands[selected];
     if(k==='ratio'&&b.expand)return 1/b.ratio;
-    return k==='trim'?trim:tuning&&amount(k)?+(b[k]/.24).toFixed(1):b[k];
+    return k==='trim'?trim:percentGain&&amount(k)?+(b[k]/.24).toFixed(1):b[k];
 }
 function set(k,val){
     const [,lo,hi,,,step]=spec[k];
@@ -317,7 +318,7 @@ function set(k,val){
     }else val=+clamp(Math.round(val/step)*step,lo,hi).toFixed(2);
     if(k==='ratio')syncCompressor();
     else if(k==='trim')trim=val;
-    else if(tuning&&amount(k)){
+    else if(percentGain&&amount(k)){
         if(get(k)!==val)bands[selected][k]=val*.24;
     }else{
         bands[selected][k]=val;
@@ -331,11 +332,11 @@ function syncDial(k){
     const {knob,input,txt}=dials[k];
     const [label,lo,hi,,unit,,log]=spec[k],v=get(k);
     const pos=(log?Math.log(v/lo)/Math.log(hi/lo):(v-lo)/(hi-lo))*272;
-    const zero=k==='ratio'||lo<0&&hi>0?136:0;
+    const zero=k==='ratio'||timing(k)||lo<0&&hi>0?136:0;
     knob.style.setProperty('--angle',(pos-136)+'deg');
     knob.style.setProperty('--start',Math.min(pos,zero)+'deg');
     knob.style.setProperty('--end',Math.max(pos,zero)+'deg');
-    const display=unit==='%'?(lo<0?signed(v,Number.isInteger(v)?0:1):v)+'%':
+    const display=unit==='%'?(lo<0?signed(v,Number.isInteger(v)?0:1):+v.toFixed(1))+'%':
         unit==='dB'?signed(v)+' dB':unit===':1'?ratioLabel(v):v+' ms';
     input.value=v;input.setAttribute('aria-valuetext',display);
     input.setAttribute('aria-label',(k==='trim'?'Master ':'Band '+(selected+1)+' ')+label);
@@ -360,7 +361,7 @@ for(const k of keys){
         input.step='any';
         input.title='Left · expand down to Gate. Centre · 1:1. Right · compress. Double-click to reset.';
     }
-    if(tuning&&amount(k))input.title=label+' · ±100% = ±24 dB · Double-click for 0%';
+    if(percentGain&&amount(k))input.title=label+' · ±100% = ±24 dB · Double-click for 0%';
     if(k==='sensitivity')input.title='Higher values detect smaller changes in level · Double-click for 50%';
     if(k==='length')input.title='Short click to longer attack · Relative to band frequency · Double-click for 50%';
     add('i',add('span',knob,'ring'));
@@ -416,9 +417,9 @@ for(const button of all('[data-mode]'))button.onclick=()=>{
 };
 // SPDX-License-Identifier: GPL-2.0-or-later
 // MOD sends a single start event, followed by independent input and meter updates.
-const params={"detector":[0,2,1,1,0],"link":[0,1,1,1,0],"mono":[0,1,0,1,0],"trim":[-12,12,0,0,0],"spectrum":[0,3,0,1,0],"enabled":[0,1,1,1,0],"reset_peak":[0,1,0,1,0],"b1_end":[20,14000,160,0,0],"b1_threshold":[-60,0,-20,0,0],"b1_ratio":[1,20,1,0,0],"b1_attack":[0.1,100,10,0,0],"b1_release":[1,500,80,0,0],"b1_knee":[0,8,0,0,0],"b1_makeup":[0,30,0,0,0],"b1_punch":[-12,12,0,0,0],"b1_sustain":[-12,12,0,0,0],"b1_on":[0,1,1,1,0],"b1_solo":[0,1,0,1,0],"b1_position":[0,12,1,1,0],"b2_end":[20,14000,1400,0,0],"b2_threshold":[-60,0,-18,0,0],"b2_ratio":[1,20,1,0,0],"b2_attack":[0.1,100,10,0,0],"b2_release":[1,500,80,0,0],"b2_knee":[0,8,0,0,0],"b2_makeup":[0,30,0,0,0],"b2_punch":[-12,12,0,0,0],"b2_sustain":[-12,12,0,0,0],"b2_on":[0,1,1,1,0],"b2_solo":[0,1,0,1,0],"b2_position":[0,12,2,1,0],"b3_end":[20,14000,8000,0,0],"b3_threshold":[-60,0,-16,0,0],"b3_ratio":[1,20,1,0,0],"b3_attack":[0.1,100,10,0,0],"b3_release":[1,500,80,0,0],"b3_knee":[0,8,0,0,0],"b3_makeup":[0,30,0,0,0],"b3_punch":[-12,12,0,0,0],"b3_sustain":[-12,12,0,0,0],"b3_on":[0,1,1,1,0],"b3_solo":[0,1,0,1,0],"b3_position":[0,12,3,1,0],"b4_end":[20,14000,4000,0,0],"b4_threshold":[-60,0,-24,0,0],"b4_ratio":[1,20,1,0,0],"b4_attack":[0.1,100,10,0,0],"b4_release":[1,500,80,0,0],"b4_knee":[0,8,0,0,0],"b4_makeup":[0,30,0,0,0],"b4_punch":[-12,12,0,0,0],"b4_sustain":[-12,12,0,0,0],"b4_on":[0,1,1,1,0],"b4_solo":[0,1,0,1,0],"b4_position":[0,12,0,1,0],"b5_end":[20,14000,6200,0,0],"b5_threshold":[-60,0,-24,0,0],"b5_ratio":[1,20,1,0,0],"b5_attack":[0.1,100,10,0,0],"b5_release":[1,500,80,0,0],"b5_knee":[0,8,0,0,0],"b5_makeup":[0,30,0,0,0],"b5_punch":[-12,12,0,0,0],"b5_sustain":[-12,12,0,0,0],"b5_on":[0,1,1,1,0],"b5_solo":[0,1,0,1,0],"b5_position":[0,12,0,1,0],"b6_end":[20,14000,8500,0,0],"b6_threshold":[-60,0,-24,0,0],"b6_ratio":[1,20,1,0,0],"b6_attack":[0.1,100,10,0,0],"b6_release":[1,500,80,0,0],"b6_knee":[0,8,0,0,0],"b6_makeup":[0,30,0,0,0],"b6_punch":[-12,12,0,0,0],"b6_sustain":[-12,12,0,0,0],"b6_on":[0,1,1,1,0],"b6_solo":[0,1,0,1,0],"b6_position":[0,12,0,1,0],"b7_end":[20,14000,9400,0,0],"b7_threshold":[-60,0,-24,0,0],"b7_ratio":[1,20,1,0,0],"b7_attack":[0.1,100,10,0,0],"b7_release":[1,500,80,0,0],"b7_knee":[0,8,0,0,0],"b7_makeup":[0,30,0,0,0],"b7_punch":[-12,12,0,0,0],"b7_sustain":[-12,12,0,0,0],"b7_on":[0,1,1,1,0],"b7_solo":[0,1,0,1,0],"b7_position":[0,12,0,1,0],"b8_end":[20,14000,10000,0,0],"b8_threshold":[-60,0,-24,0,0],"b8_ratio":[1,20,1,0,0],"b8_attack":[0.1,100,10,0,0],"b8_release":[1,500,80,0,0],"b8_knee":[0,8,0,0,0],"b8_makeup":[0,30,0,0,0],"b8_punch":[-12,12,0,0,0],"b8_sustain":[-12,12,0,0,0],"b8_on":[0,1,1,1,0],"b8_solo":[0,1,0,1,0],"b8_position":[0,12,0,1,0],"b9_end":[20,14000,11000,0,0],"b9_threshold":[-60,0,-24,0,0],"b9_ratio":[1,20,1,0,0],"b9_attack":[0.1,100,10,0,0],"b9_release":[1,500,80,0,0],"b9_knee":[0,8,0,0,0],"b9_makeup":[0,30,0,0,0],"b9_punch":[-12,12,0,0,0],"b9_sustain":[-12,12,0,0,0],"b9_on":[0,1,1,1,0],"b9_solo":[0,1,0,1,0],"b9_position":[0,12,0,1,0],"b10_end":[20,14000,12000,0,0],"b10_threshold":[-60,0,-24,0,0],"b10_ratio":[1,20,1,0,0],"b10_attack":[0.1,100,10,0,0],"b10_release":[1,500,80,0,0],"b10_knee":[0,8,0,0,0],"b10_makeup":[0,30,0,0,0],"b10_punch":[-12,12,0,0,0],"b10_sustain":[-12,12,0,0,0],"b10_on":[0,1,1,1,0],"b10_solo":[0,1,0,1,0],"b10_position":[0,12,0,1,0],"b11_end":[20,14000,13000,0,0],"b11_threshold":[-60,0,-24,0,0],"b11_ratio":[1,20,1,0,0],"b11_attack":[0.1,100,10,0,0],"b11_release":[1,500,80,0,0],"b11_knee":[0,8,0,0,0],"b11_makeup":[0,30,0,0,0],"b11_punch":[-12,12,0,0,0],"b11_sustain":[-12,12,0,0,0],"b11_on":[0,1,1,1,0],"b11_solo":[0,1,0,1,0],"b11_position":[0,12,0,1,0],"b12_end":[20,14000,14000,0,0],"b12_threshold":[-60,0,-24,0,0],"b12_ratio":[1,20,1,0,0],"b12_attack":[0.1,100,10,0,0],"b12_release":[1,500,80,0,0],"b12_knee":[0,8,0,0,0],"b12_makeup":[0,30,0,0,0],"b12_punch":[-12,12,0,0,0],"b12_sustain":[-12,12,0,0,0],"b12_on":[0,1,1,1,0],"b12_solo":[0,1,0,1,0],"b12_position":[0,12,0,1,0],"monitor_slot":[1,12,2,1,0],"monitor_mode":[0,6,0,1,0],"b1_expand":[0,1,0,1,0],"b1_range":[0,80,60,0,0],"b2_expand":[0,1,0,1,0],"b2_range":[0,80,60,0,0],"b3_expand":[0,1,0,1,0],"b3_range":[0,80,60,0,0],"b4_expand":[0,1,0,1,0],"b4_range":[0,80,60,0,0],"b5_expand":[0,1,0,1,0],"b5_range":[0,80,60,0,0],"b6_expand":[0,1,0,1,0],"b6_range":[0,80,60,0,0],"b7_expand":[0,1,0,1,0],"b7_range":[0,80,60,0,0],"b8_expand":[0,1,0,1,0],"b8_range":[0,80,60,0,0],"b9_expand":[0,1,0,1,0],"b9_range":[0,80,60,0,0],"b10_expand":[0,1,0,1,0],"b10_range":[0,80,60,0,0],"b11_expand":[0,1,0,1,0],"b11_range":[0,80,60,0,0],"b12_expand":[0,1,0,1,0],"b12_range":[0,80,60,0,0],"in_meter":[-100,72,-100,0,1],"out_meter":[-100,72,-100,0,1],"peak":[-100,72,-100,0,1],"gr1":[0,96,0,0,1],"shape1":[-24,24,0,0,1],"level1":[-100,72,-100,0,1],"gr2":[0,96,0,0,1],"shape2":[-24,24,0,0,1],"level2":[-100,72,-100,0,1],"gr3":[0,96,0,0,1],"shape3":[-24,24,0,0,1],"level3":[-100,72,-100,0,1],"gr4":[0,96,0,0,1],"shape4":[-24,24,0,0,1],"level4":[-100,72,-100,0,1],"gr5":[0,96,0,0,1],"shape5":[-24,24,0,0,1],"level5":[-100,72,-100,0,1],"gr6":[0,96,0,0,1],"shape6":[-24,24,0,0,1],"level6":[-100,72,-100,0,1],"gr7":[0,96,0,0,1],"shape7":[-24,24,0,0,1],"level7":[-100,72,-100,0,1],"gr8":[0,96,0,0,1],"shape8":[-24,24,0,0,1],"level8":[-100,72,-100,0,1],"gr9":[0,96,0,0,1],"shape9":[-24,24,0,0,1],"level9":[-100,72,-100,0,1],"gr10":[0,96,0,0,1],"shape10":[-24,24,0,0,1],"level10":[-100,72,-100,0,1],"gr11":[0,96,0,0,1],"shape11":[-24,24,0,0,1],"level11":[-100,72,-100,0,1],"gr12":[0,96,0,0,1],"shape12":[-24,24,0,0,1],"level12":[-100,72,-100,0,1]},cache=Object.create(null),settings=Object.create(null);
+const params={"detector":[0,2,1,1,0],"link":[0,1,1,1,0],"mono":[0,1,0,1,0],"trim":[-12,12,2.8,0,0],"spectrum":[0,3,3,1,0],"enabled":[0,1,1,1,0],"reset_peak":[0,1,0,1,0],"b1_end":[20,14000,160,0,0],"b1_threshold":[-60,0,-22,0,0],"b1_ratio":[1,20,2.5,0,0],"b1_attack":[0.1,100,18,0,0],"b1_release":[1,500,120,0,0],"b1_knee":[0,8,2,0,0],"b1_makeup":[0,30,2,0,0],"b1_punch":[-12,12,-7.3,0,0],"b1_sustain":[-12,12,3.6,0,0],"b1_on":[0,1,1,1,0],"b1_solo":[0,1,0,1,0],"b1_position":[0,12,1,1,0],"b2_end":[20,14000,1400,0,0],"b2_threshold":[-60,0,-27,0,0],"b2_ratio":[1,20,3,0,0],"b2_attack":[0.1,100,10,0,0],"b2_release":[1,500,80,0,0],"b2_knee":[0,8,2,0,0],"b2_makeup":[0,30,3.3,0,0],"b2_punch":[-12,12,4,0,0],"b2_sustain":[-12,12,-5.8,0,0],"b2_on":[0,1,1,1,0],"b2_solo":[0,1,0,1,0],"b2_position":[0,12,2,1,0],"b3_end":[20,14000,8000,0,0],"b3_threshold":[-60,0,-45.1,0,0],"b3_ratio":[1,20,3.7,0,0],"b3_attack":[0.1,100,4,0,0],"b3_release":[1,500,62,0,0],"b3_knee":[0,8,1.5,0,0],"b3_makeup":[0,30,8.4,0,0],"b3_punch":[-12,12,-2.1,0,0],"b3_sustain":[-12,12,0,0,0],"b3_on":[0,1,1,1,0],"b3_solo":[0,1,0,1,0],"b3_position":[0,12,3,1,0],"b4_end":[20,14000,4000,0,0],"b4_threshold":[-60,0,-24,0,0],"b4_ratio":[1,20,1,0,0],"b4_attack":[0.1,100,10,0,0],"b4_release":[1,500,80,0,0],"b4_knee":[0,8,0,0,0],"b4_makeup":[0,30,0,0,0],"b4_punch":[-12,12,0,0,0],"b4_sustain":[-12,12,0,0,0],"b4_on":[0,1,1,1,0],"b4_solo":[0,1,0,1,0],"b4_position":[0,12,0,1,0],"b5_end":[20,14000,6200,0,0],"b5_threshold":[-60,0,-24,0,0],"b5_ratio":[1,20,1,0,0],"b5_attack":[0.1,100,10,0,0],"b5_release":[1,500,80,0,0],"b5_knee":[0,8,0,0,0],"b5_makeup":[0,30,0,0,0],"b5_punch":[-12,12,0,0,0],"b5_sustain":[-12,12,0,0,0],"b5_on":[0,1,1,1,0],"b5_solo":[0,1,0,1,0],"b5_position":[0,12,0,1,0],"b6_end":[20,14000,8500,0,0],"b6_threshold":[-60,0,-24,0,0],"b6_ratio":[1,20,1,0,0],"b6_attack":[0.1,100,10,0,0],"b6_release":[1,500,80,0,0],"b6_knee":[0,8,0,0,0],"b6_makeup":[0,30,0,0,0],"b6_punch":[-12,12,0,0,0],"b6_sustain":[-12,12,0,0,0],"b6_on":[0,1,1,1,0],"b6_solo":[0,1,0,1,0],"b6_position":[0,12,0,1,0],"b7_end":[20,14000,9400,0,0],"b7_threshold":[-60,0,-24,0,0],"b7_ratio":[1,20,1,0,0],"b7_attack":[0.1,100,10,0,0],"b7_release":[1,500,80,0,0],"b7_knee":[0,8,0,0,0],"b7_makeup":[0,30,0,0,0],"b7_punch":[-12,12,0,0,0],"b7_sustain":[-12,12,0,0,0],"b7_on":[0,1,1,1,0],"b7_solo":[0,1,0,1,0],"b7_position":[0,12,0,1,0],"b8_end":[20,14000,10000,0,0],"b8_threshold":[-60,0,-24,0,0],"b8_ratio":[1,20,1,0,0],"b8_attack":[0.1,100,10,0,0],"b8_release":[1,500,80,0,0],"b8_knee":[0,8,0,0,0],"b8_makeup":[0,30,0,0,0],"b8_punch":[-12,12,0,0,0],"b8_sustain":[-12,12,0,0,0],"b8_on":[0,1,1,1,0],"b8_solo":[0,1,0,1,0],"b8_position":[0,12,0,1,0],"b9_end":[20,14000,11000,0,0],"b9_threshold":[-60,0,-24,0,0],"b9_ratio":[1,20,1,0,0],"b9_attack":[0.1,100,10,0,0],"b9_release":[1,500,80,0,0],"b9_knee":[0,8,0,0,0],"b9_makeup":[0,30,0,0,0],"b9_punch":[-12,12,0,0,0],"b9_sustain":[-12,12,0,0,0],"b9_on":[0,1,1,1,0],"b9_solo":[0,1,0,1,0],"b9_position":[0,12,0,1,0],"b10_end":[20,14000,12000,0,0],"b10_threshold":[-60,0,-24,0,0],"b10_ratio":[1,20,1,0,0],"b10_attack":[0.1,100,10,0,0],"b10_release":[1,500,80,0,0],"b10_knee":[0,8,0,0,0],"b10_makeup":[0,30,0,0,0],"b10_punch":[-12,12,0,0,0],"b10_sustain":[-12,12,0,0,0],"b10_on":[0,1,1,1,0],"b10_solo":[0,1,0,1,0],"b10_position":[0,12,0,1,0],"b11_end":[20,14000,13000,0,0],"b11_threshold":[-60,0,-24,0,0],"b11_ratio":[1,20,1,0,0],"b11_attack":[0.1,100,10,0,0],"b11_release":[1,500,80,0,0],"b11_knee":[0,8,0,0,0],"b11_makeup":[0,30,0,0,0],"b11_punch":[-12,12,0,0,0],"b11_sustain":[-12,12,0,0,0],"b11_on":[0,1,1,1,0],"b11_solo":[0,1,0,1,0],"b11_position":[0,12,0,1,0],"b12_end":[20,14000,14000,0,0],"b12_threshold":[-60,0,-24,0,0],"b12_ratio":[1,20,1,0,0],"b12_attack":[0.1,100,10,0,0],"b12_release":[1,500,80,0,0],"b12_knee":[0,8,0,0,0],"b12_makeup":[0,30,0,0,0],"b12_punch":[-12,12,0,0,0],"b12_sustain":[-12,12,0,0,0],"b12_on":[0,1,1,1,0],"b12_solo":[0,1,0,1,0],"b12_position":[0,12,0,1,0],"monitor_slot":[1,12,2,1,0],"monitor_mode":[0,6,0,1,0],"b1_expand":[0,1,0,1,0],"b1_range":[0,80,60,0,0],"b2_expand":[0,1,0,1,0],"b2_range":[0,80,60,0,0],"b3_expand":[0,1,0,1,0],"b3_range":[0,80,60,0,0],"b4_expand":[0,1,0,1,0],"b4_range":[0,80,60,0,0],"b5_expand":[0,1,0,1,0],"b5_range":[0,80,60,0,0],"b6_expand":[0,1,0,1,0],"b6_range":[0,80,60,0,0],"b7_expand":[0,1,0,1,0],"b7_range":[0,80,60,0,0],"b8_expand":[0,1,0,1,0],"b8_range":[0,80,60,0,0],"b9_expand":[0,1,0,1,0],"b9_range":[0,80,60,0,0],"b10_expand":[0,1,0,1,0],"b10_range":[0,80,60,0,0],"b11_expand":[0,1,0,1,0],"b11_range":[0,80,60,0,0],"b12_expand":[0,1,0,1,0],"b12_range":[0,80,60,0,0],"b1_sensitivity":[0,100,50,0,0],"b1_length":[0,100,50,0,0],"b2_sensitivity":[0,100,50,0,0],"b2_length":[0,100,50,0,0],"b3_sensitivity":[0,100,50,0,0],"b3_length":[0,100,50,0,0],"b4_sensitivity":[0,100,50,0,0],"b4_length":[0,100,50,0,0],"b5_sensitivity":[0,100,50,0,0],"b5_length":[0,100,50,0,0],"b6_sensitivity":[0,100,50,0,0],"b6_length":[0,100,50,0,0],"b7_sensitivity":[0,100,50,0,0],"b7_length":[0,100,50,0,0],"b8_sensitivity":[0,100,50,0,0],"b8_length":[0,100,50,0,0],"b9_sensitivity":[0,100,50,0,0],"b9_length":[0,100,50,0,0],"b10_sensitivity":[0,100,50,0,0],"b10_length":[0,100,50,0,0],"b11_sensitivity":[0,100,50,0,0],"b11_length":[0,100,50,0,0],"b12_sensitivity":[0,100,50,0,0],"b12_length":[0,100,50,0,0],"in_meter":[-100,72,-100,0,1],"out_meter":[-100,72,-100,0,1],"peak":[-100,72,-100,0,1],"gr1":[0,96,0,0,1],"shape1":[-24,24,0,0,1],"level1":[-100,72,-100,0,1],"gr2":[0,96,0,0,1],"shape2":[-24,24,0,0,1],"level2":[-100,72,-100,0,1],"gr3":[0,96,0,0,1],"shape3":[-24,24,0,0,1],"level3":[-100,72,-100,0,1],"gr4":[0,96,0,0,1],"shape4":[-24,24,0,0,1],"level4":[-100,72,-100,0,1],"gr5":[0,96,0,0,1],"shape5":[-24,24,0,0,1],"level5":[-100,72,-100,0,1],"gr6":[0,96,0,0,1],"shape6":[-24,24,0,0,1],"level6":[-100,72,-100,0,1],"gr7":[0,96,0,0,1],"shape7":[-24,24,0,0,1],"level7":[-100,72,-100,0,1],"gr8":[0,96,0,0,1],"shape8":[-24,24,0,0,1],"level8":[-100,72,-100,0,1],"gr9":[0,96,0,0,1],"shape9":[-24,24,0,0,1],"level9":[-100,72,-100,0,1],"gr10":[0,96,0,0,1],"shape10":[-24,24,0,0,1],"level10":[-100,72,-100,0,1],"gr11":[0,96,0,0,1],"shape11":[-24,24,0,0,1],"level11":[-100,72,-100,0,1],"gr12":[0,96,0,0,1],"shape12":[-24,24,0,0,1],"level12":[-100,72,-100,0,1]},cache=Object.create(null),settings=Object.create(null);
 for(const [k,s] of Object.entries(params))cache[k]=s[2];
-const names=[...keys.slice(0,-1),'on','solo','expand','range'];
+const names=[...keys.filter(k=>k!=='trim'),'on','solo','expand','range'];
 const viewport=add('dialog',root,'aallokko-view');
 let visible=false,queued=false,timer,initial=true;
 function toggleView(value){
@@ -625,7 +626,7 @@ function fit(){
     if(!available)return;
     const h=expanded?viewport.clientHeight:0;
     compact=available<680&&(!expanded||h>530);
-    const base=compact?[480,750]:[tuning?1120:956,568];
+    const base=compact?[480,750]:[956,568];
     scale=Math.min(expanded?1.1:1,available/base[0],expanded?h/base[1]:1);
     root.classList.toggle('compact',compact);root.classList.toggle('short',available<820);
     stage.style.height=(expanded?h:Math.ceil(base[1]*scale))+'px';

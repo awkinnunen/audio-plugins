@@ -8,6 +8,7 @@
 _Static_assert((int)B_STRIDE==(int)STRIDE,"slot layout");
 _Static_assert(P_B1_POSITION-P_B1_END==11,"slot order");
 _Static_assert(P_GR2-P_GR1==3,"meter stride");
+_Static_assert(P_B1_SENSITIVITY==223&&P_B12_LENGTH==246,"optional detector controls");
 _Static_assert(P_B1_EXPAND==199&&P_B12_RANGE==222,"optional expander controls");
 typedef struct {
     float *port[N_PORTS];
@@ -85,6 +86,9 @@ static void configure(Plugin *x,float *cfg){
         const int ext=P_B1_EXPAND+2*order[j];
         cfg[EXP_START+2*j]=choice(read_port(x,ext));
         cfg[EXP_START+2*j+1]=read_port(x,ext+1);
+        const int tune=P_B1_SENSITIVITY+2*order[j];
+        cfg[TUNING_START+2*j]=read_port(x,tune);
+        cfg[TUNING_START+2*j+1]=read_port(x,tune+1);
     }
 }
 static inline float input(const float *p,unsigned i){

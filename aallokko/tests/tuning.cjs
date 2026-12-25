@@ -7,8 +7,8 @@ const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
 const processor=Function(fs.readFileSync('preview/audio.js','utf8').split('@@live@@')[0]+';return makeProcessor;')();
 const load=suffix=>processor(new WebAssembly.Module(fs.readFileSync('build/model'+suffix+'.wasm')));
-const release=load(''),tuned=load('-tuning');
-assert.equal(release.api.control_count(),177);assert.equal(tuned.api.control_count(),201);
+const tuned=load('');
+assert.equal(tuned.api.control_count(),201);
 function config(n,mode=0,det=1){
     const c=new Float32Array(201);
     c.set([n,det,1,0,0,0,0]);
@@ -31,11 +31,15 @@ function render(p,c,source,blocks=80){
     return out;
 }
 const signal=t=>(Math.sin(.09*t)+.5*Math.cos(.51*t))*.4*Math.exp(-.001*(t%4800));
+if(process.env.MODEL_024){
+const release=processor(new WebAssembly.Module(fs.readFileSync(process.env.MODEL_024)));
+assert.equal(release.api.control_count(),177);
 for(const n of [1,3,12])for(const det of [0,1,2])for(let i=0;i<=6;i++){
     const c=config(n,i,det);
     assert.deepEqual(render(tuned,c,signal),render(release,c,signal));
 }
 console.log('PASS 50/50 matches unmodified audio sample for sample, 1, 3 and 12 bands, all detectors and monitors');
+}
 function trial(s,l,f,mode=2,punch=0,sustain=0){
     const c=config(1,mode);c[9]=1;c[13]=0;c[14]=punch;c[15]=sustain;c.set([s,l],177);
     return render(tuned,c,f,320);
@@ -84,11 +88,11 @@ console.log('PASS ±24 dB at each extreme, transient + sustain reconstruction er
         const field=k=>q('[data-key='+k+'] .value');
         async function set(k,v){const t=field(k);await t.fill(String(v));await t.press('Enter');}
         const params=()=>page.evaluate(()=>window.params);
-        await page.goto(pathToFileURL('dist/Aallokko-Dynamics-Shaper-0.2.4-Detector.html').href);
+        await page.goto(pathToFileURL('dist/Aallokko-Dynamics-Shaper-0.3.0-Detector.html').href);
         await q('.demo:enabled').waitFor();
         assert.equal(await q('.dial').count(),11);
         assert.equal(await field('punch').inputValue(),'+16.7%');
-        assert.equal(await field('sustain').inputValue(),'+8.3%');
+        assert.equal(await field('sustain').inputValue(),'−24.2%');
         assert.equal(await field('length').inputValue(),'50%');
         await q('.zm-stage').screenshot({path:'build/Detector.png'});
         await set('punch',0);await set('sustain',0);
@@ -121,7 +125,7 @@ console.log('PASS ±24 dB at each extreme, transient + sustain reconstruction er
         await q('[data-key=punch] input[type=range]').dblclick();
         assert.deepEqual((await params()).slice(181,183),[80,50]);
         assert.equal((await params())[38],0);
-        await q('.preset').selectOption({label:'Drum Focus'});
+        await q('.preset').selectOption({label:'Transient Only'});
         assert.deepEqual((await params()).slice(177,185),Array(8).fill(50));
         for(let i=4;i<12;i++)await click('.plus');
         await q('.node').last().click();await set('length',0);await set('sensitivity',99);
@@ -132,6 +136,7 @@ console.log('PASS ±24 dB at each extreme, transient + sustain reconstruction er
             for(const expanded of [false,true]){
                 if(expanded)await click('.expand');
                 await page.waitForTimeout(100);
+                if(!expanded)await q('.zm-stage').evaluate(el=>el.scrollIntoView({block:'center'}));
                 assert.deepEqual(await page.evaluate(()=>{
                     const bad=[];
                     for(const e of document.querySelectorAll('.dial [type=range],.value,.reference,.phones')){

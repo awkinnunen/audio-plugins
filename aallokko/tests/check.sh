@@ -14,7 +14,7 @@ export PYTHONPATH="${PYTHONPATH:-}:$PWD/../.audio-tools/py"
 export OPENBLAS_NUM_THREADS=1
 checker=${BUNDLE_CHECKER:-$HOME/.codex/skills/mod-dwarf/scripts/check_bundle.py}
 bin=AallokkoDynamicsShaper.lv2/aallokko.so
-prefix=dist/Aallokko-Dynamics-Shaper-0.2.4
+prefix=dist/Aallokko-Dynamics-Shaper-0.3.0
 ./build.sh
 mkdir -p build/unpacked build/unpacked-linux
 tar -xzf "$prefix-Dwarf.tar.gz" -C build/unpacked
@@ -42,7 +42,7 @@ if [[ ${RENDER:-0} == 1 ]]; then
     tar -xzf "$prefix-Dwarf.tar.gz" -C build/unpacked
     tar -xzf "$prefix-Linux-x86_64.tar.gz" -C build/unpacked-linux
 fi
-previous=dist/Aallokko-Dynamics-Shaper-0.2.3-Dwarf.tar.gz
+previous=dist/Aallokko-Dynamics-Shaper-0.2.4-Dwarf.tar.gz
 python3 -B "$checker" --sdk --json "$prefix-Dwarf.tar.gz" >build/bundle.json
 if [[ -f $previous ]];then
     python3 -B "$checker" --sdk --json --previous "$previous" "$prefix-Dwarf.tar.gz" >build/compatibility.json || test "$?" = 2
@@ -50,19 +50,24 @@ if [[ -f $previous ]];then
 import json
 from pathlib import Path
 report=json.loads(Path("build/compatibility.json").read_text())
-expected=set()
+expected={f"Uusi valinnainen portti b{i}_{k}" for i in range(1,13) for k in ("sensitivity","length")}
+# The only edits to existing ports are intentional factory default changes.
+schema=json.loads(Path("build/schema.json").read_text())
+d={v["symbol"]:v["default"] for v in schema["inputs"]}
+for k,v in schema['presets']['default'][1].items():
+    expected.add(f"{k} default ['{v}'] → ['{d[k]}']")
 assert set(report["review"])==expected,report["review"]
-assert report["lv2"]==[4,0] and report["previous"]["lv2"]==[3,0]
-assert len(report["ports"])==223
-print("PASS preserved all 223 ports")
+assert report["lv2"]==[6,0] and report["previous"]["lv2"]==[4,0]
+assert len(report["ports"])==247
+print("PASS 223 stable indices and 24 optional controls")
 CHECK
 fi
 diff -r build/{dwarf,unpacked}/AallokkoDynamicsShaper.lv2
 diff -r build/{native,unpacked-linux}/AallokkoDynamicsShaper.lv2
 LV2_PATH="$PWD/build/unpacked-linux" "${LV2INFO:-$tools/lilv/usr/bin/lv2info}" \
     urn:plugarikehitys:aallokko-dynamics-shaper >build/lv2info.txt
-test "$(grep -c 'Port [0-9].*:' build/lv2info.txt)" = 223
-echo "PASS bundle and LV2 discovery, 223 ports"
+test "$(grep -c 'Port [0-9].*:' build/lv2info.txt)" = 247
+echo "PASS bundle and LV2 discovery, 247 ports"
 build/host "$native"
 build/host "$native" bench | tee build/bench.txt
 "$qemu" -L "$sysroot" build/host-arm "$target"

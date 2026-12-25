@@ -1,4 +1,14 @@
-# Aallokko Dynamics Shaper 0.2.4 · testit 25.12.2026
+# Aallokko Dynamics Shaper 0.3.0 · testit 25.12.2026
+
+**Drum Focus** vastasi selaimen 0.2.4-asetuksia kaikilla kolmella kaistalla. Verrattaessa samoilla asetuksilla Linuxin LV2-versioiden lähtöjä koko Funky Groove -näytteellä suurin erotus oli 0. Mittauksessa oli 2 359 424 stereonäyteparia, näytetaajuus 48 kHz ja huippu −0,49 dBFS. Vertailussa tarkistettiin myös aiempien viiden esiasetuksen arvot. Nelikaistaisen esiasetuksen tunniste säilyi ja nimi vaihtui muotoon Transient Only.
+
+**Tunnistus.** Molemmat uudet säätimet vaikuttivat lähtöön toisistaan riippumatta. WebAssembly-vertailussa 50 % / 50 % vastasi 0.2.4:n tunnistusta näytetarkasti 1, 3 ja 12 kaistalla kaikissa stereotiloissa ja kuulokekuunteluissa. [Askeltestissä](tests/tuning.cjs) Length 0, 50 ja 100 % antoivat iskuosuuden puolittumisajoiksi 29,3, 93,0 ja 343,2 ms yhden kaistan testisignaalilla. Ajat riippuvat taajuuskaistasta ja materiaalista.
+
+**Yhteensopivuus.** LV2 6.0 sisältää 247 porttia, joista 201 on ohjaustuloja. 223 aiempaa indeksiä säilyi. 24 valinnaista tuloa saivat oletusarvon 50 %. [Isäntätesti](tests/host.c) tarkisti myös kytkemättömät tulot ja ensimmäisenä olevan paikan 12. Dwarf-, Duo X- ja Duo-paketit testattiin QEMUssa. Tämän version CPU-kuormaa ei mitattu fyysisellä laitteella.
+
+**Linux.** REAPER 7.86 avasi kummankin editorin ja palautti projektista kaistan 2 asetukset Sensitivity 83 % ja Length 31 %. Versiolla 0.2.4 tallennetut LV2- ja VST3-testiprojektit tuottivat samat 24-bittiset ääninäytteet myös 0.3.0:lla. [Natiivieditorin testi](tests/editor.cpp) tarkisti säätimet, jaon, palautuksen, kuuntelun ja presetit. Molempien selainversioiden testit kattoivat kahdeksan ikkunakokoa, MOD-paneelin testi myös ulkoisen ohjauksen ja rinnakkaiset instanssit.
+
+## Aallokko Dynamics Shaper 0.2.4 · testit 25.12.2026
 
 LV2 4.0 säilyttää version 0.2.3 kaikki 223 porttia ja 177 ohjaustuloa. [Tilatesti](tests/idle.c) tarkisti kaistan ohituksen, asetusten muutokset, keskeytyvät häivytykset, uudelleenkäynnistyksen sekä iskujen kuuntelun kaikissa kolmessa stereotilassa kompressorilla, ekspanderilla ja gatella. Näytetaajuudet olivat 44,1, 48 ja 96 kHz. Linuxissa ajettiin myös ASan- ja UBSan-testit. LV2-isäntätesti läpäistiin Dwarf-, Duo X- ja Duo-paketeilla QEMUssa. REAPER 7.86 avasi Linuxin LV2- ja VST3-versiot ja palautti asetuksen projektin avauksessa. MOD-editori sekä kummatkin selainversiot testattiin työasemalla.
 

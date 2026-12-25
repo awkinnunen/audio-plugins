@@ -153,7 +153,7 @@ void paint(cairo_t* cr){
         text(850+53*i,361,i?"−":"+",i?ink:mint,22,0,true);
     }
     box(30,386,896,136,0x1d2633,7);
-    for(int a:{164,650,832})line(a,395,a,514,0x3c4754);
+    for(int a:{164,557,711,854})line(a,395,a,514,0x3c4754);
     button(42,395,49,v[slot(P_B1_ON,selected)]?"ON":"OFF",v[slot(P_B1_ON,selected)],accent);
     button(98,395,54,"SOLO",v[slot(P_B1_SOLO,selected)],0xffcf77);
     box(42,429,110,80,0x101925,5);
@@ -176,28 +176,30 @@ void paint(cairo_t* cr){
         if(!i)cairo_move_to(cr,a,b);else cairo_line_to(cr,a,b);
     }
     color(idle?idleColor:accent);cairo_set_line_width(cr,1.5);cairo_stroke(cr);
-    text(178,411,gate?"GATE":expand?"EXPANDER":"COMPRESSOR",muted,10,-1,true);
+    text(172,411,gate?"GATE":expand?"EXPANDER":"COMPRESSOR",muted,10,-1,true);
     if(expand){
-        text(288,411,"Range",muted,10,-1);
-        box(337,405,70,4,dark,2);
-        box(337,405,70*range/80,4,accent,2);
-        circle(337+70*range/80,407,4,accent);
-        std::snprintf(s,sizeof(s),"%.0f dB",range);text(453,411,s,accent,10,1,true);
-    }else text(369,411,"← Gate · Exp · 1:1 · Comp →",muted,10);
-    text(465,411,"GR",muted,10,-1,true);
-    double gr=idle?0:v[P_GR1+3*selected];box(491,404,76,6,dark,2);
-    double g=76*clip(gr/24);box(567-g,404,g,6,accent,2);
-    std::snprintf(s,sizeof(s),"−%.1f dB",gr);text(635,411,off?"OFF":idle?"IDLE":s,idle?idleColor:accent,11,1,true);
-    text(664,411,"TRANSIENT",sleep?shade:muted,10,-1,true);
-    std::snprintf(s,sizeof(s),"%+.1f dB",v[P_SHAPE1+3*selected]);
-    text(820,411,off?"OFF":sleep?"IDLE":s,shade,11,1,true);
-    text(879,411,"OUTPUT",muted,10,0,true);
-    for(int i=0;i<9;i++){
-        const bool gray=(off&&i<6)||(idle&&(i==0||i==2||i==3||i==4))||(sleep&&(i==6||i==7));
-        int p=i==8?P_TRIM:slot(keys[i],selected),c=i==8?ink:gray?idleColor:accent;
+        text(257,411,"Range",muted,10,-1);
+        box(298,405,54,4,dark,2);
+        box(298,405,54*range/80,4,accent,2);
+        circle(298+54*range/80,407,4,accent);
+        std::snprintf(s,sizeof(s),"%.0f dB",range);text(397,411,s,accent,10,1,true);
+    }else text(328,411,"← Gate · Exp · 1:1 · Comp →",muted,10);
+    text(407,411,"GR",muted,10,-1,true);
+    double gr=idle?0:v[P_GR1+3*selected];box(429,404,58,6,dark,2);
+    double g=58*clip(gr/24);box(487-g,404,g,6,accent,2);
+    std::snprintf(s,sizeof(s),"−%.1f dB",gr);text(549,411,off?"OFF":idle?"IDLE":s,idle?idleColor:accent,11,1,true);
+    text(565,411,"TRANSIENT",sleep?shade:muted,10,-1,true);
+    const float shape=v[P_SHAPE1+3*selected];
+    std::snprintf(s,sizeof(s),std::abs(shape)<.05f?"0.0 dB":"%+.1f dB",shape);
+    text(702,411,off?"OFF":sleep?"IDLE":s,shade,11,1,true);
+    text(782,411,"DETECTION",sleep?shade:muted,10,0,true);
+    text(889,411,"OUTPUT",muted,10,0,true);
+    for(int i=0;i<dialCount;i++){
+        const bool gray=(off&&i<6)||(idle&&(i==0||i==2||i==3||i==4))||(sleep&&i>=6&&i<=9);
+        int p=dialPort(i,selected),c=p==P_TRIM?ink:gray?idleColor:accent;
         double a=knobX[i],b=468,from=pi*.75,end=pi*2.25,t=from+pos(p)*(end-from);
         text(a-(i==6||i==7?10:0),438,i==4&&gate?"Hyst.":labels[i],gray?idleColor:0xc0d0e0,10.8);
-        if(i==6||i==7)phones(i==6?723:803,434,mon==i-4,c);
+        if(i==6||i==7)phones(cueX(i),434,mon==i-4,c);
         circle(a,b,24,0x0d1521);
         cairo_set_line_width(cr,3);color(gray?0x50545c:0x435268);
         cairo_arc(cr,a,b,23,from,end);cairo_stroke(cr);
@@ -215,7 +217,7 @@ void paint(cairo_t* cr){
             else if(v[p]<1.005f)std::snprintf(s,sizeof(s),"%s",idle?"1:1":">1:1");
             else std::snprintf(s,sizeof(s),v[p]<1.05f?"%.2f:1":"%.1f:1",v[p]);
         }else{
-            const char* fmt=i==2?"%.1f ms":i==3?"%.0f ms":v[p]>.05?"%+.1f dB":"%.1f dB";
+            const char* fmt=i==8||i==9?"%.1f%%":i==2?"%.1f ms":i==3?"%.0f ms":v[p]>.05?"%+.1f dB":"%.1f dB";
             std::snprintf(s,sizeof(s),fmt,v[p]);
         }
         text(a,508,s,gray?idleColor:ink,11.5,0,true);

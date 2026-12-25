@@ -1,5 +1,5 @@
-# Aallokko Dynamics Shaper 0.2.4 for MOD Dwarf, Duo X and Duo
-AALLOKKO_VERSION = 0.2.4
+# Aallokko Dynamics Shaper 0.3.0 for MOD Dwarf, Duo X and Duo
+AALLOKKO_VERSION = 0.3.0
 AALLOKKO_SITE = https://github.com/awkinnunen/audio-plugins/releases/download/aallokko-v$(AALLOKKO_VERSION)
 AALLOKKO_SOURCE = Aallokko-Dynamics-Shaper-$(AALLOKKO_VERSION)-MOD-source.tar.gz
 AALLOKKO_LICENSE = GPL-2.0+

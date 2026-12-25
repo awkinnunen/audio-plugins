@@ -14,7 +14,7 @@ function fit(){
     if(!available)return;
     const h=expanded?viewport.clientHeight:0;
     compact=available<680&&(!expanded||h>530);
-    const base=compact?[480,750]:[tuning?1120:956,568];
+    const base=compact?[480,750]:[956,568];
     scale=Math.min(expanded?1.1:1,available/base[0],expanded?h/base[1]:1);
     root.classList.toggle('compact',compact);root.classList.toggle('short',available<820);
     stage.style.height=(expanded?h:Math.ceil(base[1]*scale))+'px';

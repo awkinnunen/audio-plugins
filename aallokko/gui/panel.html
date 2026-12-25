@@ -49,6 +49,12 @@
           <div class="bar"><span class="mini">Transient</span><b title="Instantaneous transient gain, left channel in Dual Mono" class="tg"></b></div>
           <div class="knobs"></div>
         </div>
+        <div class="tuning">
+          <div class="bar"><span class="mini">Detection</span>
+            <button type="button" class="reference" aria-pressed="false" aria-label="Compare selected band at 50% sensitivity and 50% length">50 / 50</button>
+          </div>
+          <div class="knobs"></div>
+        </div>
         <div class="master">
           <div class="bar"><span class="mini">Output</span></div><div class="knobs"></div>
         </div>
@@ -69,7 +75,7 @@
     <button class="file" title="Open local audio" aria-label="Open local audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V5h6l2 3h9v3M3 19l3-8h16l-3 8z"/></svg>Load audio</button>
     <input type="file" class="audiofile" accept="audio/*" hidden>
     <div class="space"></div>
-    <label>Preset<select class="preset"><option>Bass Punch</option><option>Five bands</option><option>Single band</option><option>Neutral · 3 bands</option><option>Drum Focus</option></select></label>
+    <label>Preset<select class="preset"><option>Bass Punch</option><option>Five bands</option><option>Single band</option><option>Neutral · 3 bands</option><option selected>Drum Focus</option><option>Transient Only</option><option disabled>Custom</option></select></label>
     <label class="monitor">Monitor<input aria-label="Monitor volume" type="range" min="0" max="1" step=".01" value=".4"></label>
   </div>
   <div class="error" role="alert"></div>

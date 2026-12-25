@@ -87,9 +87,21 @@
   & .slide::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;height:4px;width:var(--thumb);border-radius:4px;background:#72c6b8}
   & .slide::-moz-range-track{background:#080f17;height:4px;border-radius:4px}
   & .slide::-moz-range-thumb{height:4px;width:var(--thumb);border:0;border-radius:4px;background:#72c6b8}
-  & .edit{display:grid;grid-template-columns:135px 485px 182px 94px;padding:9px 0 7px;border-radius:9px;
+  & .edit{display:grid;grid-template-columns:126px 392px 156px 150px 72px;padding:9px 0 7px;border-radius:9px;
     background:linear-gradient(#1b2330,#141a22);box-shadow:inset 0 1px #35404f,0 1px #303946}
-  & .edit>div{padding:0 13px;min-width:0}
+  & .edit>div{padding:0 8px;min-width:0}
+  & .edit .comp,& .edit .master{padding-inline:6px}
+  & .edit .dial{min-width:0;flex:1}
+  & .edit .dial .value{width:62px;font-size:11.5px}
+  & .edit .dial-label{font-size:10.5px}
+  & .edit .mini{letter-spacing:.8px}
+  & .edit .gain-display{gap:5px}
+  & .edit .gain-display i{width:52px}
+  & .edit .gain-display b,& .edit .tg{min-width:51px}
+  & .edit .tuning .knobs{margin-inline:-6px}
+  & .bar .reference{flex:0 0 52px;font-variant-numeric:tabular-nums;font-size:10px;height:22px}
+  & .reference[aria-pressed=true]{color:#091d24;border-color:var(--tone);background:var(--tone)}
+  & .tuning.comparing .knobs{opacity:.55}
   & .edit>div+div{border-left:1px solid #354050}
   & .bar{height:25px;justify-content:space-between;gap:6px}
   & .bar button{height:25px;font-size:10.5px;font-weight:700;padding:0;flex:1;color:#b9c8da;background:#111925}
@@ -173,11 +185,14 @@
   &.compact .zm-top .word{font-size:19px}
   &.compact .zm-top .switch{order:6}
   &.compact .zm-top .scope-label{order:5}
-  &.compact .edit{grid-template-columns:132px 1fr 91px;grid-template-rows:120px 120px;row-gap:11px}
+  &.compact .edit{grid-template-columns:119px 170px 89px 76px;grid-template-rows:120px 120px;row-gap:11px}
   &.compact .edit .comp{grid-column:1/4;grid-row:2;border-top:1px solid var(--bdr);border-left:0;padding:5px 7px 0}
   &.compact .edit .bandstate{grid-area:1/1}
   &.compact .edit .trans{grid-area:1/2}
-  &.compact .edit .master{grid-area:1/3}
+  &.compact .edit .master{grid-area:2/4;border-top:1px solid var(--bdr);padding:5px 5px 0}
+  &.compact .edit .tuning{grid-area:1/3/2/5}
+  &.compact .edit .dial .value{width:61px;font-size:11px}
+  &.compact .edit .comp .dial-label{font-size:10px}
   &.compact .zm-end{flex-wrap:wrap;gap:0 11px;align-content:space-evenly}
   &.compact .zm-end .mono{order:1}
   &.compact .zm-end .total{margin-left:auto}

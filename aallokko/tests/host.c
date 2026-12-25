@@ -16,7 +16,7 @@ typedef struct {
     FrameRequest req;
     union {LV2_Atom_Sequence seq;uint64_t data[128];} buf;
 } Host;
-static void init(Host *x,double rate){
+static void factory(Host *x,double rate){
     memset(x,0,sizeof(*x));
     x->h=d->instantiate(d,rate,"",features);assert(x->h);
     for(int i=0;i<N_PORTS;i++)if(bounds[i].input){
@@ -29,6 +29,18 @@ static void init(Host *x,double rate){
     d->connect_port(x->h,P_DISPLAY_NOTIFY,&x->buf);
     d->connect_port(x->h,P_DISPLAY_REQUEST,&x->req);
     d->activate(x->h);
+}
+// Direct DSP tests start from Neutral. Keep the actual factory state in a
+// separate test so a preset change cannot hide an error in the host defaults.
+static void init(Host *x,double rate){
+    factory(x,rate);
+    x->p[P_TRIM]=x->p[P_SPECTRUM]=0;
+    for(int i=0;i<3;i++){
+        int k=i*B_STRIDE;
+        x->p[P_B1_THRESHOLD+k]=-20+i*2;x->p[P_B1_RATIO+k]=1;
+        x->p[P_B1_ATTACK+k]=10;x->p[P_B1_RELEASE+k]=80;x->p[P_B1_KNEE+k]=0;
+        x->p[P_B1_MAKEUP+k]=x->p[P_B1_PUNCH+k]=x->p[P_B1_SUSTAIN+k]=0;
+    }
 }
 static void finish(Host *x){d->deactivate(x->h);d->cleanup(x->h);}
 static void config(Host *x,int n){
@@ -78,6 +90,34 @@ static void flat(double rate){
 }
 static void constant(Host *x,float l,float r){
     for(int i=0;i<BS;i++){x->in[0][i]=l;x->in[1][i]=r;}
+}
+static void detection(void){
+    Host a,b;factory(&a,48000);factory(&b,48000);
+    assert(a.p[P_TRIM]==2.8f&&a.p[P_B1_PUNCH]==-7.3f&&a.p[P_B2_SUSTAIN]==-5.8f);
+    assert(a.p[P_B3_THRESHOLD]==-45.1f&&a.p[P_B3_RATIO]==3.7f&&a.p[P_B3_MAKEUP]==8.4f);
+    for(int p=P_B1_SENSITIVITY;p<=P_B12_LENGTH;p++){
+        assert(a.p[p]==50);d->connect_port(b.h,p,NULL);
+    }
+    for(int i=0;i<18;i++){
+        constant(&a,i%2?.016f:.21f,.01f);constant(&b,i%2?.016f:.21f,.01f);
+        process(&a,BS,0);process(&b,BS,0);
+        assert(!memcmp(a.out,b.out,sizeof(a.out)));
+    }
+    finish(&a);finish(&b);
+    // Slot 12 is first. Each control must independently change the detector.
+    for(int port=P_B12_SENSITIVITY;port<=P_B12_LENGTH;port++){
+        init(&a,48000);init(&b,48000);config(&a,0);config(&b,0);
+        a.p[P_B12_POSITION]=b.p[P_B12_POSITION]=1;
+        a.p[P_B12_PUNCH]=b.p[P_B12_PUNCH]=9;
+        b.p[port]=0;float diff=0;
+        for(int j=0;j<20;j++){
+            constant(&a,.21f,.1f);constant(&b,.21f,.1f);
+            process(&a,BS,0);process(&b,BS,0);
+            for(int i=0;i<BS;i++)diff=fmaxf(diff,fabsf(a.out[0][i]-b.out[0][i]));
+        }
+        assert(diff>.002f);finish(&a);finish(&b);
+    }
+    puts("PASS Drum Focus, null detection ports, slot 12 Sensitivity and Length");
 }
 static void dynamics(void){
     Host x;init(&x,48000);config(&x,1);constant(&x,.5f,.01f);
@@ -214,7 +254,7 @@ static void robustness(void){
         process(&x,BS,0);
     }
     d->activate(x.h);
-    config(&x,0);x.p[P_B1_RATIO]=1;x.p[P_B1_MAKEUP]=x.p[P_B1_PUNCH]=x.p[P_B1_SUSTAIN]=0;
+    config(&x,0);x.p[P_TRIM]=0;x.p[P_B1_RATIO]=1;x.p[P_B1_MAKEUP]=x.p[P_B1_PUNCH]=x.p[P_B1_SUSTAIN]=0;
     constant(&x,.15f,.44f);
     d->connect_port(x.h,P_OUT_L,x.in[0]);d->connect_port(x.h,P_OUT_R,x.in[1]);
     d->run(x.h,BS);assert(x.in[0][0]==.15f&&x.in[1][0]==.44f);
@@ -299,7 +339,7 @@ int main(int argc,char **argv){
         dlclose(so);return 0;
     }
     if(argc==3){track();dlclose(so);return 0;}
-    gate_and_expander(44100);gate_and_expander(48000);gate_and_expander(96000);
+    detection();gate_and_expander(44100);gate_and_expander(48000);gate_and_expander(96000);
     flat(44100);flat(48000);flat(88200);flat(96000);dynamics();spectra();monitors(44100);monitors(48000);monitors(96000);transitions();robustness();
     dlclose(so);return 0;
 }
