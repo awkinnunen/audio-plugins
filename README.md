@@ -2,13 +2,14 @@
 
 [Open the catalog](https://awkinnunen.github.io/audio-plugins/) to compare the sound demos, explore the panels and download the format for your system.
 
-[Install on MOD](https://awkinnunen.github.io/audio-plugins/#mod-install) with MOD Cloud Builder. The [nine install links, build recipes and corresponding sources](docs/mod-builder) cover Dwarf, Duo and Duo X. For the bass synth suite, install both JT and Helm.
+[Install on MOD](https://awkinnunen.github.io/audio-plugins/#mod-install) with MOD Cloud Builder. The [ten install links, build recipes and corresponding sources](docs/mod-builder) cover Dwarf, Duo and Duo X. For the bass synth suite, install both JT and Helm.
 
 **Double Tracker, Overglint and Deusva** · [Disclaimer and safety notice](desktop/Deusva-DISCLAIMER.txt). Turn down your monitoring volume before playing a demo.
 
 | Project | MOD Dwarf | Desktop |
 | --- | --- | --- |
 | [Double Tracker](https://github.com/awkinnunen/Double-Tracker) | [Install on MOD](https://builder.mod.audio/install/x_a82zcg) · Mono to stereo LV2 · [Interactive demo](https://awkinnunen.github.io/audio-plugins/#double-tracker) | [LV2, VST3 and AU](https://github.com/awkinnunen/Double-Tracker/releases/tag/v0.2.1-mod.1) |
+| [Aallokko Dynamics Shaper 0.2.4](aallokko) | [Install on MOD](https://builder.mod.audio/install/61nq3tyd) · [Interactive demo](https://awkinnunen.github.io/audio-plugins/#aallokko) · [Detector experiment](https://awkinnunen.github.io/audio-plugins/aallokko-detector.html?v=024) | [Linux LV2 and VST3](https://github.com/awkinnunen/audio-plugins/releases/tag/aallokko-v0.2.4) |
 | [Luode EQ 0.9.1](luode) | [Install on MOD](https://builder.mod.audio/install/c1yhj06a) · [Interactive demo](https://awkinnunen.github.io/audio-plugins/#luode) · [Dwarf CPU measurements](https://awkinnunen.github.io/audio-plugins/luode-cpu.html?v=091) | [Linux LV2 and VST3](https://github.com/awkinnunen/audio-plugins/releases/tag/luode-eq-v0.9.1) |
 | [Overglint](https://github.com/awkinnunen/Overglint) | [Install on MOD](https://builder.mod.audio/install/4rskn19p) · Stereo LV2 | [LV2, VST3, AU and JSFX](https://github.com/awkinnunen/Overglint/releases/tag/v1.2.1-mod.1) |
 | [Deusva](https://github.com/awkinnunen/Deusva) | Mono LV2 | [LV2, VST3 and AU](https://github.com/awkinnunen/Deusva/releases/tag/v1.1.0-ui.1) |

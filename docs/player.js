@@ -168,7 +168,7 @@ window.addEventListener('message',event=>{
   const frame=demoFrames.find(item=>item.contentWindow===event.source)
   if(!frame||event.data?.id!==frame.parentElement.id)return
   if(event.origin!==location.origin)return
-  if(event.data.type==='demo-expand'&&event.data.id==='luode'&&typeof event.data.open==='boolean'){
+  if(event.data.type==='demo-expand'&&['luode','aallokko'].includes(event.data.id)&&typeof event.data.open==='boolean'){
     // Keep the frame alive for playback and reserve its original place in the catalog.
     const card=frame.parentElement
     if(event.data.open)card.style.minHeight=card.offsetHeight+'px'

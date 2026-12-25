@@ -18,6 +18,9 @@ const link = (url,text) => '<a href="'+url+'">'+text+' '+svg('external')+'</a>'
 const trackerFiles=mine+'Double-Tracker/releases/download/'+trackerTag+'/'
 const luodeTag = 'luode-eq-v0.9.1'
 const luodeFiles = native+'download/'+luodeTag+'/'
+const aallokkoTag = 'aallokko-v0.2.4'
+const aallokkoFiles = native+'download/'+aallokkoTag+'/'
+const aallokkoBase = aallokkoFiles+'Aallokko-Dynamics-Shaper-0.2.4-'
 const plugins = [
   {
     id:'double-tracker', name:'Double Tracker', type:'Bass & guitar doubler', repo:mine+'Double-Tracker',
@@ -29,6 +32,21 @@ const plugins = [
     info:'MOD LV2 2.2 fixes pedalboard saving on Starless 19. Version 0.2.1 displays Mix as original:double. Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
     demos:['double-tracker'], pkg:'DoubleTracker', version:'0.2.1', dwarf:trackerFiles+'DoubleTracker-0.2.1-dwarf.tar.gz',
     source:trackerFiles+'DoubleTracker-0.2.1-source.zip', release:trackerTag, macRelease:'v0.2.1-ui.2', packages:trackerFiles
+  },
+  {
+    id:'aallokko',name:'Aallokko Dynamics Shaper',type:'Multiband dynamics',repo:mine+'audio-plugins',
+    project:mine+'audio-plugins/tree/main/aallokko',
+    art:[['aallokko-linux.png?v=024','Linux'],['aallokko-expander.png?v=024','Expander'],['aallokko-gate.png?v=024','Gate']],
+    text:'Bring out the attack of a kick without making the low end ring. Split the signal into up to 12 bands and shape Punch and Sustain independently. Turn Ratio right to compress, left to expand or fully left to gate.',
+    credit:link('aallokko-detector.html?v=024','Try the experimental Sensitivity and Length controls'),
+    info:'Version 0.2.4 skips dynamics processing once a band fades to OFF. On Linux, extract one LV2 bundle to ~/.lv2/ or the VST3 bundle to ~/.vst3/ and rescan your host. Choose the Linux ZIPs for native editors. On MOD, save your board before installing and refresh the browser afterwards.',
+    test:'Band OFF',machine:'ARM emulation',
+    measurement:'With two active compressors and one bypassed band set to 20:1, the Dwarf build executed 13.4% fewer ARM instructions than 0.2.3 on a four-tone input. The output samples matched.',
+    benchmark:mine+'audio-plugins/tree/main/aallokko#what-changed-in-024',
+    version:'0.2.4',dwarf:aallokkoBase+'Dwarf.tar.gz', packages:aallokkoFiles, release:aallokkoTag,
+    source:aallokkoBase+'Source.zip',formats:['dwarf','linux'],
+    modDesktop:aallokkoBase+'Linux-x86_64.tar.gz',
+    desktopFiles:{LV2:'Aallokko-Dynamics-Shaper-0.2.4-Linux-x86_64-LV2.zip',VST3:'Aallokko-Dynamics-Shaper-0.2.4-Linux-x86_64-VST3.zip'}
   },
   {
     id:'luode', name:'Luode EQ', type:'Stereo dynamic EQ', repo:mine+'audio-plugins',
@@ -141,6 +159,7 @@ function actions(p) {
   </div>`
 }
 const interactive={
+  aallokko:['Try Drum Focus','Choose Drum Focus under Preset, press Play and select the lowest band. Raise Punch and turn Sustain down. Use the headphones to hear each part and Δ to hear only what changed.',568],
   luode:['Try the bass riff','Select Tilt · Balance and press Play. Switch between Cut and Boost to hear the balance change around 145 Hz. Select ⛶ beside the power switch for a larger view.',593],
   'double-tracker':['Try Bright Pick','Adjust Timing, then hold Mono Check. At 55:45, Mix gives you 55% original and 45% double.',690],
   overglint:['Try Swansong','Move Dyno from Post to Pre and listen to the guitar attack. Follow the green and amber meters to see which bands change.',845],
@@ -165,7 +184,7 @@ function card(p) {
   const stats=performanceDetails(p)
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v='+(p.id==='luode'?'17':'10')
+    const path=p.id+'.html?v='+(p.id==='aallokko'?'024':p.id==='luode'?'17':'10')
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         ${intro}${stats}
@@ -191,6 +210,7 @@ function card(p) {
       actions(p)+'</div></article>'
 }
 const modBuilds=[
+  {id:'aallokko',name:'Aallokko Dynamics Shaper',href:'https://builder.mod.audio/install/61nq3tyd'},
   {id:'luode',name:'Luode EQ',href:'https://builder.mod.audio/install/c1yhj06a'},
   {id:'double-tracker',name:'Double Tracker',href:'https://builder.mod.audio/install/x_a82zcg'},
   {id:'overglint',name:'Overglint',href:'https://builder.mod.audio/install/4rskn19p'},
@@ -283,6 +303,13 @@ function files(p) {
     const pack=p.pkg&&p.id!=='overglint'&&p.id!=='double-tracker'
     if(p.desktopTag)html+='<div class="sources">'+link(p.repo+'/releases/download/'+p.release+'/SHA256SUMS','MOD checksums')+link(builds+'SHA256SUMS','Desktop checksums')+'</div>'
     if(pack)html+='<p class="fine">Linux editors require glibc 2.38 and GLIBCXX_3.4.32 or newer. Windows uses the '+link('https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170','Visual C++ x64 runtime')+'. Mac builds are ad hoc signed and unnotarized.</p>'
+    if(p.id==='aallokko'){
+      html+='<div class="row"><div><strong>MOD Duo</strong><small>ARMv7 · tested in emulation</small></div>'+getfile(aallokkoBase+'Duo.tar.gz','LV2')+'</div>'
+      html+='<div class="row"><div><strong>MOD Duo X</strong><small>ARM64 · tested in emulation</small></div>'+getfile(aallokkoBase+'Duo-X.tar.gz','LV2')+'</div>'
+      html+='<div class="row"><div><strong>First Dwarf install</strong><small>Linux · Python 3 · Use MOD Builder for updates</small></div>'+getfile(aallokkoBase+'Dwarf.pyz','PYZ')+'</div>'
+      html+='<div class="row"><div><strong>Offline players</strong><small>Open in a browser</small></div>'+getfile(aallokkoBase+'Demo.html','Demo')+getfile(aallokkoBase+'Detector.html','Detector')+'</div>'
+      html+='<div class="sources">'+link(aallokkoBase+'MOD-source.tar.gz','MOD source')+link('mod-builder/aallokko.mk','Build recipe')+'</div>'
+    }
     if(p.id==='luode'){
       html+='<div class="row"><div><strong>MOD Duo</strong><small>ARMv7 · tested in emulation</small></div>'+getfile(builds+'Luode-EQ-0.9.1-Duo.tar.gz','LV2')+'</div>'
       html+='<div class="row"><div><strong>MOD Duo X</strong><small>ARM64 · tested in emulation</small></div>'+getfile(builds+'Luode-EQ-0.9.1-Duo-X.tar.gz','LV2')+'</div>'

@@ -1,5 +1,7 @@
 # Browser demos
 
+[Aallokko Dynamics Shaper](https://awkinnunen.github.io/audio-plugins/#aallokko) has its own **Load audio** control. Its [detector experiment](https://awkinnunen.github.io/audio-plugins/aallokko-detector.html?v=024) lets you compare different Sensitivity and Length settings with the original detector. Both players are built by [the Aallokko preview script](../aallokko/preview/build.sh).
+
 [Overglint](https://awkinnunen.github.io/audio-plugins/#overglint) · [ZaMultiCompX2 Extended](https://awkinnunen.github.io/audio-plugins/#zam) · [Deusva](https://awkinnunen.github.io/audio-plugins/#deusva) · [Double Tracker](https://awkinnunen.github.io/audio-plugins/#double-tracker) · [Shimmizita Fast](https://awkinnunen.github.io/audio-plugins/#fast)
 
 Choose a recording above any of the five panels. **Upload** makes one local file available in all five menus on the catalog page. Choose its name in another menu to compare effects. A new file replaces the previous one. Click **×** to remove it everywhere. Closing or reloading the page discards the selection. The recording and file name stay in memory in your browser. The standalone HTML files can also open local audio. The shared MP3 library is available when served over HTTP or HTTPS.

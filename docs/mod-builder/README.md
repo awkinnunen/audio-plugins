@@ -8,11 +8,12 @@ For **Helm Bass Synth Suite**, install both JT and Helm. JT tracks one bass note
 
 ## Community builds
 
-The builds below date from 22–24 December 2026. For Octo Xros, use the mono build in the table. Each recipe contains the complete build instructions and any changes to the linked source. The LV2 column gives the plug-in metadata version used by MOD.
+The builds below date from 22–25 December 2026. For Octo Xros, use the mono build in the table. Each recipe contains the complete build instructions and any changes to the linked source. The LV2 column gives the plug-in metadata version used by MOD.
 
 | Open in MOD Cloud Builder | LV2 | Source archive | Build recipe |
 | --- | --- | --- | --- |
 | [Double Tracker](https://builder.mod.audio/install/x_a82zcg) | 2.2 | [0.2.1 MOD save fix](https://github.com/awkinnunen/Double-Tracker/archive/c55485a5cea24d3a94af517c0d8eda89bea675f5.tar.gz) | [double-tracker.mk](double-tracker.mk) |
+| [Aallokko Dynamics Shaper](https://builder.mod.audio/install/61nq3tyd) | 4.0 | [0.2.4](https://github.com/awkinnunen/audio-plugins/releases/download/aallokko-v0.2.4/Aallokko-Dynamics-Shaper-0.2.4-MOD-source.tar.gz) | [aallokko.mk](aallokko.mk) |
 | [Luode EQ](https://builder.mod.audio/install/c1yhj06a) | 16.2 | [0.9.1](https://github.com/awkinnunen/audio-plugins/releases/download/luode-eq-v0.9.1/Luode-EQ-0.9.1-MOD-source.tar.gz) | [luode-eq.mk](luode-eq.mk) |
 | [Overglint](https://builder.mod.audio/install/4rskn19p) | 6.2 | [1.2.1 MOD save fix](https://github.com/awkinnunen/Overglint/archive/18ef439477c0e2e283157a5a29aa342557cb1ad0.tar.gz) | [overglint.mk](overglint.mk) |
 | [Deusva](https://builder.mod.audio/install/ntzrrdi2) | 2.4 | [v1.1.0-ui.1](https://github.com/awkinnunen/Deusva/archive/5f9cfafbf4aee329d0ed42243f3669539a8f9c57.tar.gz) | [deusva.mk](deusva.mk) |
@@ -27,10 +28,11 @@ The builds below date from 22–24 December 2026. For Octo Xros, use the mono bu
 To rebuild one plug-in, download its raw `.mk` file with the filename shown above and use the [Buildroot package option in MOD Cloud Builder](https://builder.mod.audio/buildroot). The recipe fetches its own source. A new build needs a new share link. The updates preserve existing LV2 identifiers and port indices. Deusva retains the original `Usva.lv2` bundle name.
 
 - Overglint 6.2, Double Tracker 2.2 and Luode EQ 16.2 expose live display frames as read-only properties. This avoids a pedalboard save error in Starless 19. Update each affected plug-in on your board. Existing port indices are unchanged.
+- Aallokko Dynamics Shaper 0.2.4 keeps the same 223 LV2 ports as 0.2.3. Once a band fades to OFF, the plug-in skips its dynamics processing and keeps headphone monitoring available. Select a band and turn Ratio fully left for Gate. [Controls and checks](../../aallokko)
 - Luode EQ 0.9.1 adds a larger editor. Select **⛶** next to the power switch and press **Esc** to return. All 324 port indices are unchanged. The Dwarf DSP binary matches 0.9.0, the version used for the [CPU measurements](https://awkinnunen.github.io/audio-plugins/luode-cpu.html?v=091). Duo and Duo X were tested under emulation.
 - Double Tracker and Overglint append two optional Atom ports for meter data. Hidden panels stop requesting display updates. Audio processing and the detectors it needs stay active.
 - Double Tracker, JT and Helm include MOD metadata updates and a complete Default preset. Helm also corrects the host tempo port annotation, initializes the trigger state and releases shared constants on unload. The patches are embedded in the three recipes. The [Dwarf suite installer](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/tag/v1.0.0-mod.1) contains the same JT and Helm Dwarf packages. The two recipes in the table use the original wave logo source with those patches.
-- Deusva, Luode EQ, Overglint, Shimmizita Fast and ZaMultiCompX2 Extended keep the LV2 versions and resources from the corresponding GitHub downloads. The MOD toolchains produce separate binaries for each target. ZaMultiCompX2 Extended uses the release archive with the pinned DISTRHO Plugin Framework.
+- Aallokko, Deusva, Luode EQ, Overglint, Shimmizita Fast and ZaMultiCompX2 Extended keep the LV2 versions and resources from the corresponding GitHub downloads. The MOD toolchains produce separate binaries for each target. ZaMultiCompX2 Extended uses the release archive with the pinned DISTRHO Plugin Framework.
 - Octo Xros uses its NEON implementation on Dwarf and Duo X and its Eigen implementation on Duo. The stereo edition is for desktop hosts.
 - All 27 packages were fetched back from the share links and checked for the target architecture and matching resources. Audio tests ran on the Dwarf binaries under ARM64 emulation, including 48 Helm sounds and three JT-to-Helm snapshots. These builds have yet to be tested on physical devices.
 
