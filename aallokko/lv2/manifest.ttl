@@ -1,0 +1,19 @@
+@prefix lv2: <http://lv2plug.in/ns/lv2core#> .
+@prefix atom: <http://lv2plug.in/ns/ext/atom#> .
+@prefix patch: <http://lv2plug.in/ns/ext/patch#> .
+@prefix urid: <http://lv2plug.in/ns/ext/urid#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix doap: <http://usefulinc.com/ns/doap#> .
+@prefix mod: <http://moddevices.com/ns/mod#> .
+@prefix modgui: <http://moddevices.com/ns/modgui#> .
+@prefix units: <http://lv2plug.in/ns/extensions/units#> .
+@prefix pp: <http://lv2plug.in/ns/ext/port-props#> .
+@prefix pg: <http://lv2plug.in/ns/ext/port-groups#> .
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
+<urn:plugarikehitys:aallokko-dynamics-shaper> a lv2:Plugin ; lv2:binary <aallokko.so> ; rdfs:seeAlso <aallokko.ttl>, <modgui.ttl> .
+<urn:plugarikehitys:aallokko-dynamics-shaper#default> a pset:Preset ; lv2:appliesTo <urn:plugarikehitys:aallokko-dynamics-shaper> ; rdfs:label "Neutral" ; rdfs:seeAlso <presets.ttl> .
+<urn:plugarikehitys:aallokko-dynamics-shaper#bass> a pset:Preset ; lv2:appliesTo <urn:plugarikehitys:aallokko-dynamics-shaper> ; rdfs:label "Bass Punch" ; rdfs:seeAlso <presets.ttl> .
+<urn:plugarikehitys:aallokko-dynamics-shaper#five> a pset:Preset ; lv2:appliesTo <urn:plugarikehitys:aallokko-dynamics-shaper> ; rdfs:label "Five bands" ; rdfs:seeAlso <presets.ttl> .
+<urn:plugarikehitys:aallokko-dynamics-shaper#single> a pset:Preset ; lv2:appliesTo <urn:plugarikehitys:aallokko-dynamics-shaper> ; rdfs:label "Single band" ; rdfs:seeAlso <presets.ttl> .
+<urn:plugarikehitys:aallokko-dynamics-shaper#groove> a pset:Preset ; lv2:appliesTo <urn:plugarikehitys:aallokko-dynamics-shaper> ; rdfs:label "Drum Focus" ; rdfs:seeAlso <presets.ttl> .

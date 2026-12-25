@@ -1,0 +1,59 @@
+--- a/src/engine.h
++++ b/src/engine.h
+@@ -15,7 +15,7 @@
+ #endif
+ };
+ #include "audition.h"
+-typedef struct { double a,b; } Split;
++typedef struct { double a[2],b[2]; } Split;
+ typedef struct { double reduction; float quick,body,tail,shape,onset; } Detector;
+ typedef struct {
+     int id;
+@@ -25,7 +25,7 @@
+ #ifdef AALLOKKO_TUNING
+     float sense,senseTarget;
+ #endif
+-    Split f[2];
++    Split f;
+     Detector mem[2];
+ } Band;
+ typedef struct {
+@@ -120,14 +120,21 @@
+ }
+ // The two Extended SVF outputs sum to the original input. Use the residual
+ // as the next band's input so a neutral bank reconstructs at every split.
+-static inline float split(Split *s,const Band *c,double x){
+-    const double a=s->a,b=s->b;
+-    const double u=(c->pole*a-c->g*b+c->feedA*x)*c->q;
+-    const double v=(c->g*a+b+c->feedB*x)*c->q;
+-    s->a=2*u-a;s->b=2*v-b;
+-    if(fabs(s->a)<1.e-25)s->a=0;
+-    if(fabs(s->b)<1.e-25)s->b=0;
+-    return (float)v;
++// Keep the two channels adjacent so the compiler can pair them.
++static inline void split_pair(Band *c,float *left,float *right){
++    const double input[2]={*left,*right};
++    double out[2],aa[2],bb[2];
++    for(int i=0;i<2;i++){
++        const double a=c->f.a[i],b=c->f.b[i],x=input[i];
++        const double u=(c->pole*a-c->g*b+c->feedA*x)*c->q;
++        const double v=(c->g*a+b+c->feedB*x)*c->q;
++        aa[i]=2*u-a;bb[i]=2*v-b;out[i]=v;
++    }
++    for(int i=0;i<2;i++){
++        c->f.a[i]=fabs(aa[i])<1.e-25?0:aa[i];
++        c->f.b[i]=fabs(bb[i])<1.e-25?0:bb[i];
++    }
++    *left=out[0];*right=out[1];
+ }
+ // Stop on a fixed point, never snap a moving filter or envelope to target.
+ static inline bool advance(float *x,float target,float k){
+@@ -193,7 +200,7 @@
+         Band *u=p->b+j;
+         float x=l,y=r;
+         if(j+1<p->n){
+-            x=split(u->f,u,l);y=split(u->f+1,u,r);l-=x;r-=y;
++            split_pair(u,&x,&y);l-=x;r-=y;
+         }
+         const float L=fabsf(x),R=fabsf(y),peak=fmaxf(L,R);
+         Detector *m=u->mem,*right=m+(p->det==2);

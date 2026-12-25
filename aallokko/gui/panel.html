@@ -1,0 +1,77 @@
+<!-- Adapted for Aallokko Dynamics Shaper, 2026-12-25. GPL-2.0-or-later. -->
+<div id="aallokko-demo" lang="en">
+  <style>@@style@@</style>
+  <div class="zm-stage">
+    <article class="zm-face" aria-label="Aallokko Dynamics Shaper">
+      <header class="zm-top">
+        <img alt="" class="mark" width="33" height="33" src="data:image/svg+xml;base64,@@logo@@">
+        <div class="word">Aallokko <em>Dynamics Shaper</em></div>
+        <div class="space"></div>
+        <span class="mini scope-label">Spectrum</span>
+        <div class="switch" aria-label="Spectrum" role="group">
+          <button data-mode="0">Off</button><button data-mode="1">In</button>
+          <button data-mode="2">Out</button><button data-mode="3" aria-pressed="true">In+Out</button>
+        </div>
+        <button class="expand" aria-label="Expand editor" title="Expand editor" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><path d="M9 4H4V9M15 4H20V9M4 15V20H9M20 15V20H15"/><path d="M4 9H9V4M15 4V9H20M4 15H9V20M15 20V15H20"/></svg>
+        </button>
+        <button class="power" aria-pressed="true" aria-label="Processing enabled" title="Toggle bypass">
+          <svg viewBox="0 0 24 24"><path d="M12 2V11M6 5.9a8.6 8.6 0 1 0 12 0"/></svg>
+        </button>
+      </header>
+      <section class="plot" aria-label="Spectrum and crossovers">
+        <canvas class="scope" aria-label="Input and output spectra, 20 Hz to 20 kHz. Drag band markers vertically to set thresholds. Drag crossover lines horizontally. Double-click empty space to split a band."></canvas>
+        <div class="markers"></div>
+        <button class="peak" title="Output peak (dBFS) · Click to reset" aria-label="Reset output peak hold"><span class="mini">Peak</span><strong>−∞</strong></button>
+      </section>
+      <div class="bands">
+        <div class="scroll"><div class="rail" role="group" aria-label="Select band"></div>
+          <input type="range" class="slide" step="1" min="0" max="0" value="0" hidden aria-label="Scroll bands">
+        </div>
+        <button class="plus" title="Split the widest band" aria-label="Add band">+</button>
+        <button class="minus" title="Merge the selected band into its neighbour" aria-label="Remove selected band">−</button>
+      </div>
+      <section class="edit" aria-label="Selected band">
+        <div class="bandstate">
+          <div class="bar"><button class="enable" title="Toggle band processing">ON</button><button class="solo" title="Solo one or more bands in the main mix">SOLO</button></div>
+          <canvas class="transfer" width="230" height="164" aria-label="Selected band transfer curve" title="Transfer curve and band input peak"></canvas>
+        </div>
+        <div class="comp">
+          <div class="bar">
+            <span class="mini section-mode">Compressor</span>
+            <span class="ratio-hint" title="Turn Ratio left through 1:1 to expand, fully left to gate">← Gate · Exp · 1:1 · Comp →</span>
+            <label class="depth" hidden title="Maximum attenuation below threshold"><span>Range</span><input aria-label="Range in dB" type="range" min="0" max="80" step="1" value="60"><b>60 dB</b></label>
+            <span class="gain-display" title="Gain reduction"><span>GR</span><i><u></u></i><b>0.0 dB</b></span>
+          </div>
+          <div class="knobs"></div>
+        </div>
+        <div class="trans">
+          <div class="bar"><span class="mini">Transient</span><b title="Instantaneous transient gain, left channel in Dual Mono" class="tg"></b></div>
+          <div class="knobs"></div>
+        </div>
+        <div class="master">
+          <div class="bar"><span class="mini">Output</span></div><div class="knobs"></div>
+        </div>
+      </section>
+      <footer class="zm-end">
+        <label>Detector<select class="det"><option>Classic</option><option selected>Linked</option><option>Dual Mono</option></select></label>
+        <label class="src">Link source<select class="link"><option>L/R average</option><option selected>Louder channel</option></select></label>
+        <button class="mono" aria-pressed="false" title="Sum the lowest band to mono">Bass Mono</button>
+        <button class="play-big">▶  Play</button>
+        <span class="space"></span><span class="total" aria-live="polite"></span><span class="space"></span>
+        <div class="all-cues" role="group" aria-label="Monitor all bands"><span class="mini">All</span></div>
+      </footer>
+    </article>
+  </div>
+  <div class="transport">
+    <button class="listen" aria-label="Play audio"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5L13 8L4 13.5Z"/></svg><span>Play</span></button>
+    <div class="sound"><select class="demo" aria-label="Audio source"><option>Funky Groove</option><option>Stereo bass</option><option hidden disabled>File</option></select><div class="timeline"><i></i></div></div>
+    <button class="file" title="Open local audio" aria-label="Open local audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V5h6l2 3h9v3M3 19l3-8h16l-3 8z"/></svg>Load audio</button>
+    <input type="file" class="audiofile" accept="audio/*" hidden>
+    <div class="space"></div>
+    <label>Preset<select class="preset"><option>Bass Punch</option><option>Five bands</option><option>Single band</option><option>Neutral · 3 bands</option><option>Drum Focus</option></select></label>
+    <label class="monitor">Monitor<input aria-label="Monitor volume" type="range" min="0" max="1" step=".01" value=".4"></label>
+  </div>
+  <div class="error" role="alert"></div>
+  <script>@@code@@</script>
+</div>

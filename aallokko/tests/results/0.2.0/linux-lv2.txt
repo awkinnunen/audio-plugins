@@ -1,0 +1,5 @@
+LV2 3 bands FFT=0 monitor=0 enabled=1 CPU 0.658%, 128 frames p99 21.8 us max 24.8 us
+LV2 3 bands FFT=3 monitor=0 enabled=1 CPU 0.764%, 128 frames p99 28.3 us max 45.2 us
+LV2 12 bands FFT=3 monitor=0 enabled=1 CPU 2.454%, 128 frames p99 80.5 us max 101.0 us
+LV2 12 bands FFT=3 monitor=4 enabled=1 CPU 2.480%, 128 frames p99 76.0 us max 101.5 us
+LV2 12 bands FFT=3 monitor=0 enabled=0 CPU 0.035%, 128 frames p99 1.0 us max 10.8 us

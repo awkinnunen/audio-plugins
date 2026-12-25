@@ -1,0 +1,7 @@
+PASS flat reconstruction 1–12, peak absolute error 1.7881393432617188e-7
+PASS all detector modes, spectrum modes do not change output, both FFTs active
+PASS worklet vs synchronous DSP and FFT, all monitors, 3 bounded buffers, no audio loss while display stalled
+PASS 50/50 matches unmodified audio sample for sample, 1, 3 and 12 bands, all detectors and monitors
+PASS Length 0/50/100, step to half-amplitude (ms) [ 29.29, 93.04, 343.19 ] Sensitivity with +25% step [ '0.00000', '0.01369', '0.02808' ]
+PASS ±24 dB at each extreme, transient + sustain reconstruction error 9.5367431640625e-7
+PASS detector preview, real worklet config, gain to percent, reference, split, reset, slot 12 and 8 screen sizes

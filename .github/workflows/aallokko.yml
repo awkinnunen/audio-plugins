@@ -1,0 +1,81 @@
+name: Publish Aallokko Dynamics Shaper 0.2.4
+on:
+  push:
+    branches: [main]
+    paths: ['aallokko/**', '.github/workflows/aallokko.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.head_commit.message == 'Publish Aallokko Dynamics Shaper 0.2.4'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify the tested packages and exercise the Linux signal path
+        working-directory: aallokko
+        run: |
+          set -euo pipefail
+          echo '86b3fe90697459f0d8beecd6ca2bed451404d8c7d418e00ec253c7f255dba514  downloads/SHA256SUMS' | sha256sum --check
+          (cd downloads && sha256sum --check SHA256SUMS)
+          name=Aallokko-Dynamics-Shaper-0.2.4
+          bundle=AallokkoDynamicsShaper.lv2
+          unzip -q "downloads/$name-Source.zip" -d source
+          unzip -q "downloads/$name-Linux-x86_64-LV2.zip" -d lv2-test
+          unzip -q "downloads/$name-Linux-x86_64-VST3.zip" -d vst3-test
+          test -f source/Aallokko-Dynamics-Shaper/dpf/dgl/src/pugl-upstream/include/pugl/pugl.h
+          for dir in include src gui desktop preview tools tests lv2; do
+            diff -qr "$dir" "source/Aallokko-Dynamics-Shaper/$dir"
+          done
+          test -f vst3-test/AallokkoDynamicsShaper.vst3/Contents/x86_64-linux/AallokkoDynamicsShaper.so
+          cmp "lv2-test/$bundle/aallokko.ttl" lv2/aallokko.ttl
+          tar -xOzf "downloads/$name-MOD-source.tar.gz" Aallokko-Dynamics-Shaper/lv2/aallokko.ttl | cmp - lv2/aallokko.ttl
+          mkdir -p build
+          python3 -B tools/ports.py
+          git diff --exit-code -- lv2 include
+          for target in Dwarf Duo-X Duo; do
+            tar -xOzf "downloads/$name-$target.tar.gz" "$bundle/aallokko.ttl" | cmp - lv2/aallokko.ttl
+            tar -tzf "downloads/$name-$target.tar.gz" | grep -Fx "$bundle/aallokko.so"
+          done
+          cc -std=c11 -O2 -Iinclude -Isrc tests/host.c -ldl -lm -o test-host
+          ./test-host "lv2-test/$bundle/aallokko.so"
+          cc -std=c11 -O2 -Iinclude -Isrc tests/idle.c -lm -o test-idle
+          ./test-idle
+          for demo in Demo Detector; do
+            grep -q "aallokko-demo" "downloads/$name-$demo.html"
+          done
+          python3 -B "downloads/$name-Dwarf.pyz" --check
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check the release assets before making the tag public
+        working-directory: aallokko/downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: aallokko-v0.2.4
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS
+          mapfile -t packages < <(awk '{print $2}' SHA256SUMS)
+          test "${#packages[@]}" -eq 11
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Aallokko Dynamics Shaper 0.2.4 · Multiband dynamics for MOD and Linux" \
+            --notes-file ../docs/release.md "${packages[@]}" SHA256SUMS
+          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name == "aallokko-v0.2.4" and .draft) | .id')
+          [[ "$release_id" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/releases/$release_id/assets" --jq '.[] | [.id,.name] | @tsv' > assets.tsv
+          test "$(wc -l < assets.tsv)" -eq 12
+          mkdir verified
+          while read -r asset_id name; do
+            [[ "$name" =~ ^[a-zA-Z0-9._-]+$ && "$asset_id" =~ ^[0-9]+$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/releases/assets/$asset_id" -H "Accept: application/octet-stream" > "verified/$name"
+            cmp "$name" "verified/$name"
+          done < assets.tsv
+          (cd verified && sha256sum --check SHA256SUMS)
+          gh release edit "$TAG" --draft=false --latest=false

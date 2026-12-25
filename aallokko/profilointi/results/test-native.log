@@ -1,0 +1,11 @@
+PASS 44100 Hz 1..12 bands, variable blocks, neutral max error 1.49e-07
+PASS 48000 Hz 1..12 bands, variable blocks, neutral max error 1.19e-07
+PASS 88200 Hz 1..12 bands, variable blocks, neutral max error 1.19e-07
+PASS 96000 Hz 1..12 bands, variable blocks, neutral max error 1.49e-07
+PASS stereo link, Dual Mono, bypass, Bass Mono, attack, tail, reset, slot 12 and solo
+PASS 28 stereo FFT frames, antiphase 1 kHz, request expiry, identical audio
+PASS 44100 Hz slot 12 first: band, all, delta errors 5.55e-08 7.59e-08 0
+PASS 48000 Hz slot 12 first: band, all, delta errors 5.52e-08 6.71e-08 0
+PASS 96000 Hz slot 12 first: band, all, delta errors 5.26e-08 7.45e-08 0
+PASS rapid monitor switching, max step 0.00130206, null delta, dry bypass, optional ports
+PASS malformed controls, null ports, in-place audio and rapid changes

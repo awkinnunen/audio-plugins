@@ -1,0 +1,104 @@
+--- a/src/engine.h
++++ b/src/engine.h
+@@ -31,5 +31,5 @@
+ typedef struct { double reduction; float quick,body,tail,shape,onset; } Detector;
+ typedef struct {
+-    int id,shaper; // -1 active, 0 idle, positive = remaining release frames
++    int id;
+     double g,goal,pole,q,feedA,feedB;
+     float threshold,ratio,attack,release,knee,floor,makeup,punch,sustain,wet,mix,listen,gain,make;
+@@ -133,22 +133,6 @@
+         if(topology){
+             b->mix=b->wet;split_coefficients(b,b->goal);b->gain=b->listen;b->make=b->makeup;
+-            for(int j=0;!start&&j<e->previous.n;j++)if(e->previous.b[j].id==b->id){
++            for(int j=0;!start&&j<e->previous.n;j++)if(e->previous.b[j].id==b->id)
+                 memcpy(b->mem,e->previous.b[j].mem,sizeof(b->mem));
+-                b->shaper=e->previous.b[j].shaper;
+-                break;
+-            }
+-        }
+-        const bool listen=e->cue.target[HITS]!=0||e->cue.target[SLOT_HITS+b->id-1]!=0;
+-        if(b->punch!=0||b->sustain!=0||listen){
+-            // Restart at the local mean level so a held note is not a new hit.
+-            if(!b->shaper)for(int j=0;j<2;j++){
+-                Detector *m=b->mem+j;
+-                m->quick=m->tail=m->body;
+-                m->shape=m->onset=0;
+-            }
+-            b->shaper=-1;
+-        }else if(b->shaper<0){
+-            // Let the 12 ms cue fade and the 2.3 ms gain smoother finish.
+-            b->shaper=(int)(.050*e->rate);
+         }
+         low=high;
+@@ -239,9 +223,11 @@
+ // The uncompressed band drives both envelope differences. Use longer time
+ // constants for low bands and gently ignore the noise floor.
+-static inline void transients(const Band *b,Detector *m,float level){
++static inline float dynamics(Band *b,Detector *m,float level,float target){
++    m->reduction=smooth_db(m->reduction,target,target>m->reduction?b->attack:b->release);
+     m->quick=zap(m->quick+(level-m->quick)*b->fastK);
+     m->body=zap(m->body+(m->quick-m->body)*b->midK);
+     m->tail=zap(m->tail+(m->body-m->tail)*(m->body>m->tail?b->riseK:b->fallK));
+     // A soft split follows the same pre-gain attack detector as Punch.
++    // Keep it warm even with both knobs at zero. No threshold gate.
+     float attack=0,attackRatio=1.10f,tailRatio=1.07f;
+ #ifdef AALLOKKO_TUNING
+@@ -257,11 +243,4 @@
+         change+=b->sustain*(m->tail-m->body*tailRatio)/(m->tail+.00012f);
+     m->shape=follow(m->shape,change,b->shapeK);
+-}
+-// One inexpensive mean per detector is sufficient for a warm restart.
+-static inline void idle_level(const Band *b,Detector *m,float level){
+-    m->body=zap(m->body+(level-m->body)*b->riseK);
+-}
+-static inline float dynamics(const Band *b,Detector *m,float target){
+-    m->reduction=smooth_db(m->reduction,target,target>m->reduction?b->attack:b->release);
+     const float d=(b->make-m->reduction+m->shape)*b->mix;
+     return d==0.f?1.f:sample_gain(d);
+@@ -284,14 +263,10 @@
+         Detector *m=u->mem,*right=m+(p->det==2);
+         if(p->det==2){
+-            if(u->shaper){transients(u,m,L);transients(u,m+1,R);}
+-            else{idle_level(u,m,L);idle_level(u,m+1,R);}
+-            x*=dynamics(u,m,reduction(u,L));
+-            y*=dynamics(u,m+1,reduction(u,R));
++            x*=dynamics(u,m,L,reduction(u,L));
++            y*=dynamics(u,m+1,R,reduction(u,R));
+         }else{
+             float amplitude=p->source?peak:(L+R)*.5f;
+             float target=p->det==0&&!p->source?(reduction(u,L)+reduction(u,R))*.5f:reduction(u,amplitude);
+-            if(u->shaper)transients(u,m,amplitude);
+-            else idle_level(u,m,amplitude);
+-            float g=dynamics(u,m,target);
++            float g=dynamics(u,m,amplitude,target);
+             x*=g;y*=g;
+         }
+@@ -331,19 +306,4 @@
+     }
+ }
+-// Controls change only at block boundaries. Retire a detector after the
+-// last block of its release, leaving the hot path free of countdowns.
+-static inline void end_block(Engine *e,unsigned frames){
+-    for(int i=0;i<e->current.n;i++){
+-        Band *b=e->current.b+i;
+-        if(b->shaper<=0)continue;
+-        if((unsigned)b->shaper>frames)b->shaper-=(int)frames;
+-        // Rapid changes can restart the fade from partially mixed cues.
+-        // Retire only when no remaining route still taps this detector.
+-        else if(!e->cue.remaining||(!e->cue.weight[HITS]&&!e->cue.weight[SLOT_HITS+b->id-1])){
+-            b->shaper=0;
+-            for(int j=0;j<2;j++)b->mem[j].shape=b->mem[j].onset=0;
+-        }
+-    }
+-}
+ static inline void clear_meters(Engine *e){
+     memset(e->gr,0,sizeof(e->gr));
+--- a/src/plugin.c
++++ b/src/plugin.c
+@@ -135,5 +135,4 @@
+             if(or)or[i]=b;
+         }
+-        end_block(e,n);
+     }
+     if(!enabled&&e->wet==0&&e->current.n){

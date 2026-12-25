@@ -1,0 +1,61 @@
+@prefix lv2: <http://lv2plug.in/ns/lv2core#> .
+@prefix atom: <http://lv2plug.in/ns/ext/atom#> .
+@prefix patch: <http://lv2plug.in/ns/ext/patch#> .
+@prefix urid: <http://lv2plug.in/ns/ext/urid#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix doap: <http://usefulinc.com/ns/doap#> .
+@prefix mod: <http://moddevices.com/ns/mod#> .
+@prefix modgui: <http://moddevices.com/ns/modgui#> .
+@prefix units: <http://lv2plug.in/ns/extensions/units#> .
+@prefix pp: <http://lv2plug.in/ns/ext/port-props#> .
+@prefix pg: <http://lv2plug.in/ns/ext/port-groups#> .
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
+
+<urn:plugarikehitys:aallokko-dynamics-shaper> modgui:gui [
+    modgui:resourcesDirectory <modgui> ;
+    modgui:iconTemplate <modgui/icon.html> ;
+    modgui:stylesheet <modgui/style.css> ;
+    modgui:javascript <modgui/editor.js> ;
+    modgui:screenshot <modgui/screenshot.png> ;
+    modgui:thumbnail <modgui/thumbnail.png> ;
+    modgui:brand "Plugarikehitys" ; modgui:label "Aallokko" ;
+    modgui:monitoredOutputs [ lv2:symbol "in_meter" ],
+        [ lv2:symbol "out_meter" ],
+        [ lv2:symbol "peak" ],
+        [ lv2:symbol "gr1" ],
+        [ lv2:symbol "shape1" ],
+        [ lv2:symbol "level1" ],
+        [ lv2:symbol "gr2" ],
+        [ lv2:symbol "shape2" ],
+        [ lv2:symbol "level2" ],
+        [ lv2:symbol "gr3" ],
+        [ lv2:symbol "shape3" ],
+        [ lv2:symbol "level3" ],
+        [ lv2:symbol "gr4" ],
+        [ lv2:symbol "shape4" ],
+        [ lv2:symbol "level4" ],
+        [ lv2:symbol "gr5" ],
+        [ lv2:symbol "shape5" ],
+        [ lv2:symbol "level5" ],
+        [ lv2:symbol "gr6" ],
+        [ lv2:symbol "shape6" ],
+        [ lv2:symbol "level6" ],
+        [ lv2:symbol "gr7" ],
+        [ lv2:symbol "shape7" ],
+        [ lv2:symbol "level7" ],
+        [ lv2:symbol "gr8" ],
+        [ lv2:symbol "shape8" ],
+        [ lv2:symbol "level8" ],
+        [ lv2:symbol "gr9" ],
+        [ lv2:symbol "shape9" ],
+        [ lv2:symbol "level9" ],
+        [ lv2:symbol "gr10" ],
+        [ lv2:symbol "shape10" ],
+        [ lv2:symbol "level10" ],
+        [ lv2:symbol "gr11" ],
+        [ lv2:symbol "shape11" ],
+        [ lv2:symbol "level11" ],
+        [ lv2:symbol "gr12" ],
+        [ lv2:symbol "shape12" ],
+        [ lv2:symbol "level12" ] ] .

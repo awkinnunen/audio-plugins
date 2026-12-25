@@ -1,0 +1,152 @@
+--- a/src/engine.h
++++ b/src/engine.h
+@@ -19,7 +19,7 @@
+ typedef struct { double reduction; float quick,body,tail,shape,onset; } Detector;
+ typedef struct {
+     int id;
+-    double g,goal;
++    double g,goal,pole,q,feedA,feedB;
+     float threshold,ratio,attack,release,knee,floor,makeup,punch,sustain,wet,mix,listen,gain,make;
+     float fastK,midK,riseK,fallK,shapeK,onsetK,decayK;
+ #ifdef AALLOKKO_TUNING
+@@ -31,6 +31,7 @@
+ typedef struct {
+     Band b[MAXB];
+     int n,det,source;
++    bool moving;
+     float volume,trim,mono,bass,smooth;
+ } Bank;
+ typedef struct {
+@@ -48,6 +49,13 @@
+     e->step=1.f/(float)(unsigned)(rate*.008);
+ }
+ static inline float coeff(float ms,double rate){return 1.f-expf(-1000.f/((float)rate*ms));}
++// Only automation changes these coefficients. Preserve the reference
++// operations and double precision, including during a crossover sweep.
++static inline void split_coefficients(Band *u,double g){
++    const double t=g*g;
++    u->g=g;u->pole=1+1.5*g;u->q=1/(u->pole+t);
++    u->feedA=g+.75*t;u->feedB=.75*g+t;
++}
+ // Config has seven global values and twelve sorted groups. The final field
+ // in each group identifies its physical slot independently of display order.
+ static void setup(Engine *e,const float *io){
+@@ -63,10 +71,15 @@
+         solos|=a[9]>.5f;found|=a[10]==slot;
+     }
+     audition_set(&e->cue,(int)io[AUDITION_MODE],found?slot:0,start);
++    // A linked detector has a single state. Materialise its second copy
++    // only on entry into Dual Mono (also when topology changes).
++    if(p->det!=2&&(int)io[1]==2)
++        for(int i=0;i<p->n;i++)p->b[i].mem[1]=p->b[i].mem[0];
+     if(!start&&(topology||detectorChanged)){
+         e->previous=*p;e->fade=e->fadeFrames;
+     }
+     if(topology)memset(p,0,sizeof(*p));
++    p->moving=!topology;
+     p->n=n;p->det=(int)io[1];p->source=(int)io[2];
+     p->bass=io[3];p->trim=lin(io[4]);p->smooth=coeff(6,e->rate);
+     if(topology){p->volume=p->trim;p->mono=p->bass;}
+@@ -98,7 +111,7 @@
+         b->shapeK=coeff(2.3f,e->rate);
+         b->onsetK=coeff(.42f/speed,e->rate);b->decayK=coeff(8.f*length/speed,e->rate);
+         if(topology){
+-            b->mix=b->wet;b->g=b->goal;b->gain=b->listen;b->make=b->makeup;
++            b->mix=b->wet;split_coefficients(b,b->goal);b->gain=b->listen;b->make=b->makeup;
+             for(int j=0;!start&&j<e->previous.n;j++)if(e->previous.b[j].id==b->id)
+                 memcpy(b->mem,e->previous.b[j].mem,sizeof(b->mem));
+         }
+@@ -107,14 +120,39 @@
+ }
+ // The two Extended SVF outputs sum to the original input. Use the residual
+ // as the next band's input so a neutral bank reconstructs at every split.
+-static inline float split(Split *s,double g,double x){
+-    const double a=s->a,b=s->b,t=g*g,q=1/(1+1.5*g+t);
+-    const double u=((1+1.5*g)*a-g*b+(g+.75*t)*x)*q;
+-    const double v=(g*a+b+(.75*g+t)*x)*q;
++static inline float split(Split *s,const Band *c,double x){
++    const double a=s->a,b=s->b;
++    const double u=(c->pole*a-c->g*b+c->feedA*x)*c->q;
++    const double v=(c->g*a+b+c->feedB*x)*c->q;
+     s->a=2*u-a;s->b=2*v-b;
+     if(fabs(s->a)<1.e-25)s->a=0;
+     if(fabs(s->b)<1.e-25)s->b=0;
+     return (float)v;
++}
++// Stop on a fixed point, never snap a moving filter or envelope to target.
++static inline bool advance(float *x,float target,float k){
++    const float old=*x;
++    *x=follow(old,target,k);
++    return old!=*x;
++}
++static void smooth_controls(Bank *p){
++    const float k=p->smooth;
++    bool changed=advance(&p->mono,p->bass,k);
++    changed|=advance(&p->volume,p->trim,k);
++    for(int j=0;j<p->n;j++){
++        Band *u=p->b+j;
++        if(j+1<p->n){
++            double next=u->g+(u->goal-u->g)*k;
++            if(next!=u->g){split_coefficients(u,next);changed=true;}
++        }
++        changed|=advance(&u->mix,u->wet,k);
++        changed|=advance(&u->gain,u->listen,k);
++        changed|=advance(&u->make,u->makeup,k);
++#ifdef AALLOKKO_TUNING
++        changed|=advance(&u->sense,u->senseTarget,k);
++#endif
++    }
++    p->moving=changed;
+ }
+ static inline float reduction(const Band *b,float amplitude) {
+     if(amplitude<=b->floor||b->ratio==0)return 0;
+@@ -150,23 +188,15 @@
+ }
+ static inline void process(Bank *p,float *a,float *b,Engine *meters,const float *route){
+     float l=*a,r=*b,outL=0,outR=0;
+-    p->mono=follow(p->mono,p->bass,p->smooth);
+-    p->volume=follow(p->volume,p->trim,p->smooth);
++    if(p->moving)smooth_controls(p);
+     for(int j=0;j<p->n;j++){
+         Band *u=p->b+j;
+         float x=l,y=r;
+         if(j+1<p->n){
+-            u->g+=(u->goal-u->g)*p->smooth;
+-            x=split(u->f,u->g,l);y=split(u->f+1,u->g,r);l-=x;r-=y;
+-        }
+-        u->mix=follow(u->mix,u->wet,p->smooth);
+-        u->gain=follow(u->gain,u->listen,p->smooth);
+-        u->make=follow(u->make,u->makeup,p->smooth);
+-#ifdef AALLOKKO_TUNING
+-        u->sense=follow(u->sense,u->senseTarget,p->smooth);
+-#endif
++            x=split(u->f,u,l);y=split(u->f+1,u,r);l-=x;r-=y;
++        }
+         const float L=fabsf(x),R=fabsf(y),peak=fmaxf(L,R);
+-        Detector *m=u->mem;
++        Detector *m=u->mem,*right=m+(p->det==2);
+         if(p->det==2){
+             x*=dynamics(u,m,L,reduction(u,L));
+             y*=dynamics(u,m+1,R,reduction(u,R));
+@@ -174,19 +204,18 @@
+             float amplitude=p->source?peak:(L+R)*.5f;
+             float target=p->det==0&&!p->source?(reduction(u,L)+reduction(u,R))*.5f:reduction(u,amplitude);
+             float g=dynamics(u,m,amplitude,target);
+-            m[1]=*m;
+             x*=g;y*=g;
+         }
+         if(route){
+             const int k=u->id-1;
+             const float full=route[SUM]*u->gain+route[SLOT_BUS+k];
+             const float transient=route[HITS]*u->gain+route[SLOT_HITS+k];
+-            x*=full+transient*m[0].onset;y*=full+transient*m[1].onset;
++            x*=full+transient*m[0].onset;y*=full+transient*right->onset;
+         }else{x*=u->gain;y*=u->gain;}
+         if(!j){float d=.5f*(y-x)*p->mono;x+=d;y-=d;}
+         outL+=x;outR+=y;
+         if(meters){
+-            meters->gr[j]=fmaxf(meters->gr[j],fmaxf(m[0].reduction,m[1].reduction)*u->mix);
++            meters->gr[j]=fmaxf(meters->gr[j],fmaxf(m[0].reduction,right->reduction)*u->mix);
+             meters->shape[j]=m[0].shape*u->mix;
+             meters->level[j]=fmaxf(meters->level[j],peak);
+         }

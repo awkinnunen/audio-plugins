@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+#pragma once
+#define DISTRHO_PLUGIN_BRAND "awkinnunen"
+#define DISTRHO_PLUGIN_NAME "Aallokko Dynamics Shaper"
+#define DISTRHO_PLUGIN_URI "urn:plugarikehitys:aallokko-dynamics-shaper"
+#define DISTRHO_PLUGIN_BRAND_ID Awkn
+#define DISTRHO_PLUGIN_UNIQUE_ID Alds
+#define DISTRHO_PLUGIN_NUM_INPUTS 2
+#define DISTRHO_PLUGIN_NUM_OUTPUTS 2
+#define DISTRHO_PLUGIN_HAS_UI 1
+#define DISTRHO_PLUGIN_WANT_DIRECT_ACCESS 1
+#define DISTRHO_UI_USE_CAIRO 1
+#define DISTRHO_UI_DEFAULT_WIDTH 956
+#define DISTRHO_UI_DEFAULT_HEIGHT 568
+#define DISTRHO_UI_USER_RESIZABLE 1
+#define DISTRHO_PLUGIN_IS_RT_SAFE 1
+#define DISTRHO_PLUGIN_VST3_CATEGORIES "Fx|Dynamics|Stereo"

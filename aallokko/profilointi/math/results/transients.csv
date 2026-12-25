@@ -1,0 +1,5 @@
+case,release_per_frame,diagnostic_no_envelopes_per_frame,reduction_pct,raw_identical
+zero3,666.86,475.29,28.73,True
+comp3,854.58,661.23,22.62,True
+zero12,2267.14,1506.55,33.55,True
+comp12,2945.15,2173.6,26.2,True
