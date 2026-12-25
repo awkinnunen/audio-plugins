@@ -41,8 +41,14 @@ const plugins = [
     info:'Version 0.3.1 starts with the updated Drum Focus preset and +1.5 dB of trim. Choose Neutral for unity gain. On Linux, extract one LV2 bundle to ~/.lv2/ or the VST3 bundle to ~/.vst3/ and rescan your host. Choose the Linux ZIPs for native editors. On MOD, save your board before installing and refresh the browser afterwards.',
     cpu:{
       measuredVersion:'v0.2.1',
-      readings:[['3 bands · compression only','5.88%'],['3 bands · Bass Punch','7.46%'],['12 bands · Linked','25.72%'],['12 bands · Linked + In/Out','31.06%']],
-      note:'Each figure is the median of six runs. Bass Punch and both 12-band settings use compression and transient shaping. Only the last row includes the input and output spectra.',
+      readings:[
+        ['3 bands · Compression only','5.88%'],
+        ['3 bands · Compression + transient shaping','7.46%'],
+        ['12 bands · Compression only','17.32%'],
+        ['12 bands · Compression + transient shaping (Linked)','25.72%'],
+        ['12 bands · Compression + transient shaping (Linked) + In/Out spectrum analyzer','31.06%']
+      ],
+      note:'Each figure is the median of six runs. In the last two rows, every band used a 3:1 ratio, a −36 dB threshold, +4 dB Punch and −3 dB Sustain.',
       source:mine+'audio-plugins/blob/main/aallokko/TESTIT.md#fyysinen-mod-dwarf-ja-linuxin-työpöytäversiot'
     },
     version:'0.3.1',dwarf:aallokkoBase+'Dwarf.tar.gz', packages:aallokkoFiles, release:aallokkoTag,
