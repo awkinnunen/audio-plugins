@@ -90,11 +90,6 @@ h2{font-size:clamp(29px,2.4vw,36px);line-height:1.18;letter-spacing:-.05em}
 .shots{display:flex;align-items:center;justify-content:center;position:absolute;inset:11% 9%;gap:3%;filter:drop-shadow(0 11px 12px #0009);transition:transform .32s ease}
 .stage:hover .shots{transform:scale(1.055)}
 .shots img{object-fit:contain;min-width:0;max-width:100%;height:100%;border-radius:5px}
-#helm .stage{grid-template:minmax(0,1fr) auto / 100%;padding-bottom:clamp(12px,1.6vw,22px)}
-#helm .shots{position:relative;inset:auto;width:86%;height:84%;gap:3%}
-#helm .caption{grid-area:2/1;position:relative;padding:0 14px;font-size:14px;line-height:1.35;color:#d4d1f6;text-wrap:balance}
-#helm img:first-child{width:66%}
-#helm img+img{width:31%}
 .expand{position:absolute;top:13px;right:13px;display:grid;place-items:center;width:30px;height:30px;background:#090c12b0;border:1px solid #ffffff24;border-radius:8px;color:#cdd4db;font-size:13px}
 .stage:hover .expand{color:var(--mint)}
 .copy{padding:23px 24px 24px;display:flex;flex:1;flex-direction:column;align-items:flex-start}
@@ -276,14 +271,37 @@ dialog h2{font-size:27px;margin:0 36px 18px 0}
 .tracker .demos button[data-zoom] svg{width:14px;height:14px}
 #zam h3{font-size:clamp(24px,2.4vw,36px)}
 @media(min-width:891px){
-  #helm.horizontal,#prism.horizontal{grid-template-columns:38% 62%}
+  #prism.horizontal{grid-template-columns:38% 62%}
 }
 @media(max-width:890px){
-  #helm.horizontal,#prism.horizontal{grid-template-columns:100%}
-  #helm.horizontal .stage{height:min(58vw,350px);min-height:0;border-bottom:1px solid var(--line);border-right:0}
+  #prism.horizontal{grid-template-columns:100%}
 }
-@media(max-width:420px){#helm .caption{font-size:13px}}
 
 @media(min-width:891px) and (max-width:1100px){
   .tracker .copy{padding:21px}
+}
+/* Give both pedals the full width of the catalog on desktop. */
+#helm.tracker{grid-template-columns:minmax(0,1fr)}
+#helm.tracker .copy{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:12px 5%;padding-block:26px}
+#helm.tracker .type,#helm.tracker h3,#helm.tracker .copy>p:first-of-type,#helm.tracker details{grid-column:1}
+#helm.tracker .try{grid-column:2;grid-row:1/4;margin:0}
+#helm.tracker .demos{grid-column:2;margin:0;padding:0;align-self:center}
+#helm.tracker .comparisons{grid-column:2;grid-row:5}
+#helm.tracker details{grid-row:4;margin:0}
+#helm.tracker .actions{grid-column:1;grid-row:5;align-items:center;margin:0}
+#helm.tracker .downloads{display:flex;flex-wrap:wrap}
+#helm.tracker .demos a{color:var(--mint);font-weight:600}
+#helm.tracker .project-links{flex:0 1 auto}
+#helm.tracker iframe{border-top:1px solid var(--line)}
+@media(max-width:890px){
+  #helm.tracker .copy{display:flex;gap:12px;padding:20px}
+  #helm.tracker .actions{gap:10px}
+  #helm.tracker .try{margin:0}
+}
+@media(max-width:540px){
+  #helm.tracker .actions,#helm.tracker .downloads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px}
+  #helm.tracker .downloads{display:contents}
+  #helm.tracker .downloads a,#helm.tracker .download{min-height:42px}
+  #helm.tracker .project-links a{width:100%;justify-content:center}
+  #helm.tracker .demos{align-self:flex-start}
 }

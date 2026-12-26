@@ -12,7 +12,7 @@ const deusvaTag='v1.1.0-ui.1'
 const overFiles=mine+'Overglint/releases/download/'+overTag+'/'
 const over=overFiles+'Overglint-1.2.1-'
 const deusvaFiles=mine+'Deusva/releases/download/'+deusvaTag+'/'
-const helm = mine+'Helm-Bass-Synth-Suite/releases/download/v1.0.0-mod.1/'
+const helm = mine+'Helm-Bass-Synth-Suite/releases/download/v1.1.0/'
 const upstream = git+'danimourinho/bass-prism'
 const link = (url,text) => '<a href="'+url+'">'+text+' '+svg('external')+'</a>'
 const trackerFiles=mine+'Double-Tracker/releases/download/'+trackerTag+'/'
@@ -111,12 +111,11 @@ const plugins = [
     source:zamFiles+'source.tar.gz', release:'v1.0.2-ui.1'
   },{
     id:'helm', name:'Helm Bass Synth Suite', type:'Bass-to-CV tracker + synth', repo:mine+'Helm-Bass-Synth-Suite',
-    art:[['helm.jpg?v=wave1','Helm Synth for bass'],['jt.png?v=wave1','JT Bass MIDI CV']],
-    caption:'Helm Synth for bass with high-quality tracking',
-    text:'Helm Synth for bass is an eight-voice polyphonic MIDI synthesizer based on Matt Tytel’s Helm. Play it from a MIDI keyboard or use JT Bass MIDI CV to play it with a bass guitar. JT combines ADF and YIN pitch detection to follow single notes, slides and bends.',
-    info:'For bass control, connect JT’s four CV outputs to Helm. Select JT Live in Helm and turn on Crossfade in JT. You’ll hear the pluck through Helm’s filter, then the synth fades in as soon as JT locks onto the pitch. The Suite ZIP includes both plug-ins, 48 presets, the installer and source.',
-    demos:['filtered','arp','stutter'], version:'1.0.0', dwarf:helm+'Helm-Bass-Synth-Suite.zip',
-    source:helm+'Source.zip', release:'v1.0.0-mod.1'
+    art:[['helm.jpg?v=110','Helm Bass'],['jt.png?v=110','JT Bass MIDI CV']],
+    text:'Play a synth with your bass guitar. JT Bass MIDI CV tracks each pluck, slide and bend. Helm Bass lets the string attack through its filter, then fades in the synth as the pitch settles. You can also play up to eight voices from a MIDI keyboard.',
+    info:'For bass, connect JT’s audio and four CV outputs to Helm. Choose JT Live in Helm and turn on Crossfade in JT. The suite includes both plug-ins, 48 factory sounds and a Default preset. Install the example board for three ready-to-play snapshots.',
+    demos:['filtered','arp','stutter'], version:'1.1.0', dwarf:helm+'Helm-Bass-Synth-Suite.zip',
+    source:helm+'Source.zip', release:'v1.1.0'
   },{
     id:'fast', name:'Shimmizita Fast', type:'Stereo shimmer reverb', repo:mine+'Shimmizita-Fast',
     section:'optimized', art:[['fast.png?v=wave1','MOD Dwarf'],['shimmer-desktop.png?v=wave1','Desktop'],['gx.png','Original Guitarix Gxshimmizita']],
@@ -168,6 +167,7 @@ function actions(p) {
   </div>`
 }
 const interactive={
+  helm:['Try Morph','Press Play, then open Morph to blend one cycle of the string with oscillator 1. Compare Original and Synth, or open a clean bass track. Audio stays on your device. Use the i button to explore controls without changing the sound.',770],
   aallokko:['Try Drum Focus','Press Play and listen to the mid band with the headphones beside Punch. Drag the solid line to set Threshold or the dashed line to cut or boost the band. The small Trim knob sets the overall level.',568],
   luode:['Try the bass riff','Select Tilt · Balance and press Play. Switch between Cut and Boost to hear the balance change around 145 Hz. Select ⛶ beside the power switch for a larger view.',593],
   'double-tracker':['Try Tight Pick','Toggle HF Fix to hear the pick attack change. Choose New take for a different double, or switch to Bright Pick for bass.',785],
@@ -187,13 +187,16 @@ function performanceDetails(p) {
     <p>Measured for one plug-in at 48 kHz with 256-frame blocks. ${note}${source?' '+link(source,'Test details'):''}</p>
   </details>`
 }
+function trackingHelp(p) {
+  return '<details><summary>'+svg('down')+'<strong>How JT tracks a note</strong></summary><p>JT listens for fresh attacks even when you repeat the same note. It checks pitch estimates against the ringing string to reduce unintended octave changes as a note fades. Try Repluck for fast runs. '+link(p.repo+'#bass-tracking-improvements','Tracking and wiring')+'</p></details>'
+}
 function card(p) {
   const intro=`<div class="type">${p.type}</div><h3>${p.name}</h3><p>${p.text}</p>`+
     (p.credit?'<p class="origin">'+p.credit+'</p>':'')
   const stats=performanceDetails(p)
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v='+(p.id==='double-tracker'?'030':p.id==='aallokko'?'032':p.id==='luode'?'19':'12')
+    const path=p.id+'.html?v='+(p.id==='helm'?'110':p.id==='double-tracker'?'030':p.id==='aallokko'?'032':p.id==='luode'?'19':'12')
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         ${intro}${stats}
@@ -201,20 +204,20 @@ function card(p) {
         <div class="demos">
         <a href="${path}">Open full size ${svg('external')}</a>
         ${p.art?'<button class="demo" data-zoom="'+p.id+'">'+svg('expand')+'Panels</button>':''}</div>
+        ${p.id==='helm'?'<div class="demos comparisons">'+p.demos.map(k=>play(p,k)).join('')+'</div>'+trackingHelp(p):''}
         ${actions(p)}
       </div>
-      <iframe title="${p.name} interactive demo" loading="${p.id==='double-tracker'?'eager':'lazy'}" src="${path}" height="${height}"></iframe>
+      <iframe ${p.id==='helm'?'allowfullscreen ':''}title="${p.name} interactive demo" loading="${p.id==='double-tracker'?'eager':'lazy'}" src="${path}" height="${height}"></iframe>
     </article>`
   }
-  const horizontal = ['prism','helm'].includes(p.id)
-  const shots = p.art.slice(0,p.id==='helm'?2:1)
+  const horizontal = p.id==='prism'
+  const shots = p.art.slice(0,1)
       .map(([src,title])=>'<img alt="'+title+' panel" loading="'+(p.section?'lazy':'eager')+'" src="img/'+src+'">').join('')
   return '<article id="'+p.id+'" class="card'+(horizontal?' horizontal':'')+'">'+
       '<button class="stage" data-zoom="'+p.id+'" aria-label="Enlarge '+p.name+' screenshots"'+(p.caption?' aria-describedby="'+p.id+'-caption"':'')+'>'+
       '<span class="shots">'+shots+'</span><span class="expand">'+svg('expand')+'</span>'+
       (p.caption?'<span id="'+p.id+'-caption" class="caption">'+p.caption+'</span>':'')+'</button>'+
       '<div class="copy">'+intro+stats+
-      (p.id==='helm'?'<details><summary>'+svg('down')+'<strong>How JT tracks a note</strong></summary><p>You hear the string through Helm’s filter while JT finds the pitch. On a clean pluck, three consistent readings from the absolute difference function (ADF) can lock a low note early. For a hard attack, JT cross-checks YIN estimates over 6 and 15 ms. Pitch CV follows slides and bends as the synth fades in. '+link(p.repo+'#bass-tracking-improvements','Tracking and wiring')+'</p></details>':'')+
       '<div class="demos">'+p.demos.map(k=>play(p,k)).join('')+'</div>'+
       actions(p)+'</div></article>'
 }
@@ -226,8 +229,8 @@ const modBuilds=[
   {id:'deusva',name:'Deusva',lv2:'2.6',href:'https://builder.mod.audio/install/thu4ux5x'},
   {id:'fast',name:'Shimmizita Fast',href:'https://builder.mod.audio/install/mvt0m8c_'},
   {id:'zam',name:'ZaMultiCompX2 Extended',href:'https://builder.mod.audio/install/pcbtsimk'},
-  {id:'jt',name:'JT Bass MIDI CV',lv2:'2.0',href:'https://builder.mod.audio/install/odzfk5co'},
-  {id:'helm',name:'Helm Synth for bass',lv2:'2.0',href:'https://builder.mod.audio/install/j6zgr_74'},
+  {id:'jt',name:'JT Bass MIDI CV',lv2:'2.2',href:'https://builder.mod.audio/install/s1lycy5v'},
+  {id:'helm',name:'Helm Bass',lv2:'2.2',href:'https://builder.mod.audio/install/fp9etc49'},
 ]
 function modButtons(p){
   const pair=p.id==='helm'
@@ -313,6 +316,11 @@ function files(p) {
     const pack=p.pkg&&p.id!=='overglint'&&p.id!=='double-tracker'
     if(p.desktopTag)html+='<div class="sources">'+link(p.repo+'/releases/download/'+p.release+'/SHA256SUMS','MOD checksums')+link(builds+'SHA256SUMS','Desktop checksums')+'</div>'
     if(pack)html+='<p class="fine">Linux editors require glibc 2.38 and GLIBCXX_3.4.32 or newer. Windows uses the '+link('https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170','Visual C++ x64 runtime')+'. Mac builds are ad hoc signed and unnotarized.</p>'
+    if(p.id==='helm'){
+      html+='<div class="row"><div><strong>Web player</strong><small>Open offline in a browser</small></div>'+getfile(helm+'Helm-Bass-Web.html','HTML')+getfile(helm+'Helm-Bass-Web-Source.zip','Source')+'</div>'
+      html+='<div class="row"><div><strong>Example pedalboard</strong><small>MOD Dwarf · three snapshots</small></div>'+getfile(helm+'Helm-Bass-Synth-Suite.modpedalboard','Board')+'</div>'
+      html+='<div class="sources">'+link(helm+'SHA256SUMS','Checksums')+link(p.repo+'#morph','Morph guide')+'</div>'
+    }
     if(p.id==='aallokko'){
       html+='<div class="row"><div><strong>MOD Duo</strong><small>ARMv7 · tested in emulation</small></div>'+getfile(aallokkoBase+'Duo.tar.gz','LV2')+'</div>'
       html+='<div class="row"><div><strong>MOD Duo X</strong><small>ARM64 · tested in emulation</small></div>'+getfile(aallokkoBase+'Duo-X.tar.gz','LV2')+'</div>'

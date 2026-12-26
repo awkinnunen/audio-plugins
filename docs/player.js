@@ -144,14 +144,42 @@ function tick(id,now){
 const demoFrames=[...document.querySelectorAll('.tracker iframe')]
 // Lazy players above a mixing tip’s destination can grow during the jump.
 // Follow the link only until the visitor takes over scrolling.
-let linkedDemo
+let linkedDemo=location.hash==='#helm'?document.getElementById('helm'):null
 for(const a of document.querySelectorAll('#mixing a')){
   a.addEventListener('click',()=>{linkedDemo=document.getElementById(a.hash.slice(1))})
 }
 for(const type of ['wheel','pointerdown','touchstart','keydown','resize']){
   window.addEventListener(type,()=>{linkedDemo=null},{passive:true})
 }
+// Helm ships as the same standalone offline player in the release and the catalog.
+// Fit it to the card and coordinate transport without passing audio between players.
+const helmFrame = $('#helm iframe')
+function helmPlaying(){
+  return helmFrame?.contentDocument?.querySelector('#play[aria-label="Pause"]')
+}
+function bindHelm(){
+  const view=helmFrame.contentDocument
+  const panel=view?.querySelector('#console'), play=view?.querySelector('#play')
+  if(!panel||!play)return
+  const fit=()=>{
+    if(view.fullscreenElement)return
+    const h=Math.ceil(panel.getBoundingClientRect().height)+1
+    if(h>180 && h!==Number(helmFrame.height))helmFrame.height=String(h)
+  }
+  new ResizeObserver(fit).observe(panel)
+  view.addEventListener('fullscreenchange',fit)
+  new MutationObserver(()=>{
+    if(helmPlaying()){
+      if(playing)stop()
+      stopDemos(helmFrame)
+    }
+  }).observe(play,{attributes:true,attributeFilter:['aria-label']})
+  fit()
+}
+helmFrame?.addEventListener('load',bindHelm)
+if(helmFrame?.contentDocument?.readyState==='complete')bindHelm()
 function stopDemoFrame(frame){
+  if(frame===helmFrame){helmPlaying()?.click();return}
   frame.contentWindow?.postMessage({type:'demo-stop'},'*')
 }
 function stopDemos(except){
