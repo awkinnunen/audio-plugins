@@ -19,15 +19,15 @@ The builds below date from 22–26 December 2026. For Octo Xros, use the mono bu
 | [Deusva](https://builder.mod.audio/install/thu4ux5x) | 2.6 | [v1.1.0-ui.1](https://github.com/awkinnunen/Deusva/archive/5f9cfafbf4aee329d0ed42243f3669539a8f9c57.tar.gz) | [deusva.mk](deusva.mk) |
 | [Octo Xros (mono)](https://builder.mod.audio/install/1yf08nyk) | 0.6 | [octo-v1.0.0-ui.2 with dependencies](https://github.com/awkinnunen/PunkXros_LSTM/releases/download/octo-v1.0.0-ui.2/OctoXros-source.tar.gz) | [octo-xros.mk](octo-xros.mk) |
 | [Shimmizita Fast](https://builder.mod.audio/install/z5qbr3sl) | 2.2 | [dwarf-fast-2026-12-26](https://github.com/awkinnunen/Shimmizita-Fast/archive/cfab447c367d2dacd8ae9d3ba5aa0ea09f3b7823.tar.gz) | [shimmizita-fast.mk](shimmizita-fast.mk) |
-| [JT Bass MIDI CV](https://builder.mod.audio/install/s1lycy5v) | 2.2 | [v1.1.0](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/archive/refs/tags/v1.1.0.tar.gz) | [jt-bass-cv.mk](jt-bass-cv.mk) |
-| [Helm Bass](https://builder.mod.audio/install/fp9etc49) | 2.2 | [v1.1.0](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/archive/refs/tags/v1.1.0.tar.gz) | [helm-bass.mk](helm-bass.mk) |
+| [JT Bass MIDI CV](https://builder.mod.audio/install/w83mfbjr) | 2.4 | [v1.2.0](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/archive/refs/tags/v1.2.0.tar.gz) | [jt-bass-cv.mk](jt-bass-cv.mk) |
+| [Helm Bass](https://builder.mod.audio/install/3zdiy8lx) | 4.0 | [v1.2.0](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/archive/refs/tags/v1.2.0.tar.gz) | [helm-bass.mk](helm-bass.mk) |
 | [ZaMultiCompX2 Extended](https://builder.mod.audio/install/pcbtsimk) | 2.2 | [v1.0.2-ui.1 with DPF](https://github.com/awkinnunen/ZaMultiCompX2-Extended/releases/download/v1.0.2-ui.1/ZaMultiCompX2-Extended-1.0.2-source.tar.gz) | [zamulticompx2-extended.mk](zamulticompx2-extended.mk) |
 
 ## Rebuilding and compatibility
 
 To rebuild one plug-in, download its raw `.mk` file with the filename shown above and use the [Buildroot package option in MOD Cloud Builder](https://builder.mod.audio/buildroot). The recipe fetches its own source. A new build needs a new share link. The updates preserve existing LV2 identifiers and port indices. Deusva retains the original `Usva.lv2` bundle name.
 
-[Helm Bass Synth Suite 1.1.0](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/tag/v1.1.0) brings Morph, improved pluck detection and English tooltips to both panels. Connect the audio path and all four CV cables for JT Live. Turn on Crossfade in JT for independent fades, or leave it off for Morph. [Try the web player](https://awkinnunen.github.io/audio-plugins/helm.html).
+[Helm Bass Synth Suite 1.2.0](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/tag/v1.2.0) adds live oscillator, filter and envelope graphs, plus a waveform and stereo meters beside Output. Connect the audio path and all four CV cables for JT Live. Turn on Crossfade in JT for independent fades, or leave it off for Morph. [Try the web player](https://awkinnunen.github.io/audio-plugins/helm.html).
 
 Double Tracker 0.3.0 (LV2 2.6) gives each new instance an independent seed. Bass Mono defaults to 200 Hz. HF Fix now fades the high-frequency double. Older settings can sound different. The recipe pins the tested plug-in source for Dwarf, Duo X and Duo. The release tag also updates the macOS build runner.
 
@@ -38,7 +38,7 @@ The 21 packages from that metadata update were downloaded and checked on 25 Dece
 - Overglint, Double Tracker and Luode EQ retain the Starless 19 fix for saving pedalboards. Their live display frames are read-only.
 - Aallokko Dynamics Shaper 0.3.2 opens with Drum Focus and Guard enabled. The shield flashes when a peak reaches the 0 dBFS limit. The two optional Guard ports follow all 247 existing ports. The Dwarf, Duo X and Duo packages passed signal and limiter tests in QEMU.
 - In Luode EQ 0.9.1, select **⛶** next to the power switch for a larger editor. Press **Esc** to return. The [Dwarf CPU measurements](https://awkinnunen.github.io/audio-plugins/luode-cpu.html?v=091) use the same DSP binary.
-- JT and Helm each use LV2 version 2.2 and keep their separate identifiers. JT tracks one note at a time. Helm can play up to eight voices via MIDI.
+- JT 2.4 and Helm 4.0 keep their existing LV2 identifiers and control indices. JT tracks one note at a time. Helm can play up to eight voices via MIDI.
 - Octo Xros uses its NEON implementation on Dwarf and Duo X and its Eigen implementation on Duo. The stereo edition is for desktop hosts.
 - Shimmizita Fast 2.2 keeps the pedal in place while you adjust a knob. Drag the logo or title to move it. Reload the MOD interface after updating.
 - ZaMultiCompX2 Extended uses the release archive with the pinned DISTRHO Plugin Framework.

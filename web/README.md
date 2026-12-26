@@ -1,6 +1,6 @@
 # Browser demos
 
-[Helm Bass Web](https://awkinnunen.github.io/audio-plugins/helm.html) uses the [standalone release and source](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/tag/v1.1.0). The catalog embeds the unmodified public HTML. Open a file within Helm to try a recording locally. The player runs its own JT-to-Helm processing chain and keeps its audio separate from the shared track selector.
+[Helm Bass Web](https://awkinnunen.github.io/audio-plugins/helm.html) uses the [standalone release and source](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/releases/tag/v1.2.0). The catalog embeds the unmodified public HTML. Open a file within Helm to try a recording locally. The player runs its own JT-to-Helm processing chain and keeps its audio separate from the shared track selector.
 
 [Aallokko Dynamics Shaper](https://awkinnunen.github.io/audio-plugins/#aallokko) starts with Drum Focus. Each band has Sensitivity and Length controls. Guard starts on and limits sample peaks to 0 dBFS. Peak shows the level before limiting. Out and the output spectrum follow Guard. The [extended player](https://awkinnunen.github.io/audio-plugins/aallokko-detector.html?v=032) offers ±24 dB of Punch and Sustain with a percentage scale. Both players are built by [the Aallokko preview script](../aallokko/preview/build.sh).
 
