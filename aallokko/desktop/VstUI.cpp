@@ -1,16 +1,32 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "DistrhoUI.hpp"
 #include "Panel.hpp"
+#include "VstMakeup.hpp"
 
 START_NAMESPACE_DISTRHO
 unsigned aallokkoPoll(void*,float*,bool,float*);
 class NativeUI final : public UI, private aallokko::Panel {
     void* meterSource=nullptr;
     double nextPoll=0;
-    void writeControl(unsigned p,float value) override { setParameterValue(aallokko::param[p],value); }
-    void gesture(unsigned p,bool begin) override { editParameter(aallokko::param[p],begin); }
+    aallokko::VstMakeup makeup;
+    void writeControl(unsigned p,float value) override {
+        const int slot=makeup.index(p);
+        if(slot>=0){
+            if(makeup.cut[slot]!=(value<0)){
+                makeup.cut[slot]=value<0;
+                editParameter(makeup.firstCut+slot,true);
+                setParameterValue(makeup.firstCut+slot,makeup.cut[slot]?1.f:0.f);
+                editParameter(makeup.firstCut+slot,false);
+            }
+            value=std::abs(value);
+        }
+        setParameterValue(makeup.id(p),value);
+    }
+    void gesture(unsigned p,bool begin) override { editParameter(makeup.id(p),begin); }
     void parameterChanged(uint32_t i,float value) override {
-        if(i<N_INPUTS) receive(aallokko::bounds[i].port,value);
+        if(i>=makeup.count||!std::isfinite(value))return;
+        const auto p=makeup.decode(i,value,v);
+        receive(p,value);
     }
     void sampleRateChanged(double r) override { rate=r;dirty=true; }
     void onCairoDisplay(const DGL_NAMESPACE::CairoGraphicsContext& ctx) override {

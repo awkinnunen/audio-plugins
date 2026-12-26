@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aallokko Dynamics Shaper · 0.3.1</title>
+<title>Aallokko Dynamics Shaper · 0.3.2</title>
 <style>
 :root{color-scheme:dark;background:#0d1219;color:#b9c9dc;font:13px/1.5 system-ui,sans-serif}
 body{margin:0;padding:clamp(10px,4vh,46px) 12px 20px}
@@ -29,12 +29,14 @@ footer.help .guide strong{color:#97e8cf;font-size:13px;font-weight:650}
 <main>
 @@panel@@
 <footer class="help">
-<div><span>Vedä jakorajaa sivulle ja numeroitua kynnystä pystysuunnassa. Kaksoisnapsautus jakaa kaistan.</span><span>Aallokko 0.3.1 · Selainversio</span></div>
+<div><span>Yhtenäinen viiva säätää kynnystä ja katkoviiva kaistan vahvistusta. Kaksoisnapsautus tyhjään kohtaan jakaa kaistan.</span><span>Aallokko 0.3.2 · Selainversio</span></div>
 <details><summary>Käyttö ja tekijätiedot</summary>
+<p><b>Guard 0 dBFS.</b> Guard on aluksi päällä. Napsauta kilpeä ohittaaksesi turvalimitterin tai palauttaaksesi sen. Peak näyttää Trimin jälkeisen huipun ennen limitteriä. Out ja lähtöspektri näyttävät signaalin limitterin jälkeen, ennen Monitor-säädintä. Guard välähtää punaisena, kun se vaimentaa huippua. Molemmat kanavat saavat saman vaimennuksen ilman lisäviivettä. Palautumisaika on 100 ms. Raja koskee yksittäisiä näytteitä.</p>
 <p><b>Kuuntelu.</b> Play toistaa code_boxin 49 sekunnin Funky Groove -kappaletta. Lähdevalikosta voit vaihtaa viiden sekunnin bassonäytteeseen. Load audio avaa oman tiedostosi paikallisesti. Pysäytettynä näet lähteen ensimmäisen sekunnin mittauskuvan nykyisillä asetuksilla. Monitor säätää kuunteluvoimakkuutta. Vain selainversion kuuntelussa korkeimpia huippuja pehmennetään Monitor-säädön jälkeen. Voit pysäyttää välilyönnillä, kun kohdistus on paneelin ulkopuolella.</p>
 <p><b>Kuulokepainikkeet.</b> Kaistan oikean yläkulman kuulokkeet toistavat käsitellyn kaistan. Punchin ja Sustainin vieressä kuulet valitun kaistan iskut tai jälkisoinnin. Alareunan All-ryhmän Transients ja Sustain koskevat koko miksausta. Δ toistaa käsitellyn lähdön ja alkuperäisen tulon erotuksen. Palaa normaaliin ääneen napsauttamalla aktiivista kuvaketta uudelleen. Kuuntelu vaihtaa stereolähdön sisältöä ja seuraa kaistavalintaa. Ohitus palauttaa alkuperäisen signaalin.</p>
 <p><b>Kaistat.</b> Napsauta kaistaa, sen numeroa tai valintapalkin painiketta. Plus jakaa logaritmisesti leveimmän alueen, miinus liittää valitun alueen vasempaan naapuriin tai ensimmäisen kaistan oikeaan naapuriin. Uusi kaista perii jaetun kaistan säädöt. Kaksoisnapsauta numeroa tai kaistapainiketta ohittaaksesi kaistan käsittelyn. Solo jättää vain valitut kaistat kuultaviksi. Bass Mono summaa alimman kaistan monoksi.</p>
-<p><b>Säädöt.</b> Vedä nuppia ylös tai alas, vieritä hiiren rullaa tai syötä arvo lukemaan. Shift hienosäätää ja kaksoisnapsautus palauttaa oletusarvon. Attack määrää kompression reagointiajan. Punch muuttaa alkuiskun ja Sustain jälkisoinnin voimakkuutta. Värilliset vaakaviivat näyttävät kynnykset, GR ja kaistojen lukemat kompressorin vaimennuksen. Pienessä kuvaajassa näkyy valitun kaistan siirtokäyrä ennen lisävahvistusta.</p>
+<p><b>Kaistan taso.</b> Vedä yhtenäistä Threshold-viivaa ylhäältä alas välillä 0…−60 dBFS. Alempi katkoviiva säätää kaistan Makeup-arvoa välillä −30…+30 dB. Vedä nollaviivasta alas vaimentaaksesi ja ylös vahvistaaksesi. Kaksoisnapsauta lukemaa palauttaaksesi 0 dB. Alarivin Trim säätää kaikkien kaistojen yhteistä lähtötasoa.</p>
+<p><b>Säädöt.</b> Vedä nuppia ylös tai alas, vieritä hiiren rullaa tai syötä arvo lukemaan. Shift hienosäätää ja kaksoisnapsautus palauttaa oletusarvon. Attack määrää kompression reagointiajan. Punch muuttaa alkuiskun ja Sustain jälkisoinnin voimakkuutta. Kaistapainikkeen GR-palkki kasvaa oikealta vasemmalle vaimennuksen lisääntyessä. Transient-mittarissa vaimennus näkyy keskeltä vasemmalle ja vahvistus oikealle. Pienessä kuvaajassa näkyy kaistan siirtokäyrä ennen Makeup-säätöä.</p>
 <p><b>Ratio.</b> Käännä keskeltä oikealle kompressiota varten. Käännä vasemmalle tai kirjoita 1:2, jos haluat vaimentaa hiljaisia kohtia. Vasen ääriasento on Gate. Range rajaa vaimennuksen. Attack avaa portin, Release sulkee sen. Hyst. laskee sulkeutumiskynnystä, jonka alla portti odottaa 25 ms ennen sulkeutumista.</p>
 <p><b>Harmaa IDLE.</b> Ratio 1:1 pysäyttää kompression ja ekspansion. Makeup, Punch ja Sustain toimivat edelleen. Voit asettaa harmaat säätimet etukäteen. Transienttitunnistin lepää erikseen, kun Punch ja Sustain ovat nollassa. Se herää, kun muutat jompaakumpaa tasoa tai kuuntelet iskuja tai jälkisointia.</p>
 <p><b>Näyttö.</b> In ja Out esittävät tuloa ja lähtöä. Ohut vaalea viiva näyttää lähdön taajuuskohtaiset huiput. Napsauta Peak nollataksesi huiput. ⛶ suurentaa editorin. Esc palauttaa näkymän. Asetukset säilyvät kaistaa vaihdettaessa ja nollautuvat sivun latauksessa.</p>

@@ -1,20 +1,18 @@
-# Aallokko Dynamics Shaper 0.3.1
+# Aallokko Dynamics Shaper 0.3.2
 
 Shape attacks and tails across 1–12 stereo bands. Turn Ratio right to compress, center it at 1:1 for independent transient shaping, or turn left for downward expansion and a gate. Use the headphone buttons to hear a band, attacks, tails or the difference signal.
 
-[Try Aallokko and install on MOD](https://awkinnunen.github.io/audio-plugins/#aallokko) · [Controls and build instructions](https://github.com/awkinnunen/audio-plugins/tree/aallokko-v0.3.1/aallokko)
+[Try Aallokko and install on MOD](https://awkinnunen.github.io/audio-plugins/#aallokko) · [Controls and build instructions](https://github.com/awkinnunen/audio-plugins/tree/aallokko-v0.3.2/aallokko)
 
-**Drum Focus** now has a different attack shape in each band. It softens the initial low hit and brings out the mid and high attacks. The crossovers stay at 160 Hz and 1.4 kHz. With Trim at +1.5 dB, the Funky Groove example peaked at −1.08 dBFS in the Linux LV2 test at 48 kHz.
+## New in 0.3.2
 
-| Band | Punch | Sustain | Sensitivity | Length |
-| --- | ---: | ---: | ---: | ---: |
-| Low | −8.6 dB | +3.4 dB | 60% | 35% |
-| Mid | +7.1 dB | −7.7 dB | 71% | 79% |
-| High | +5.6 dB | −3.7 dB | 38% | 76% |
+**Guard** catches stereo sample peaks at 0 dBFS without lookahead. It starts on and flashes red when limiting. Click the shield to bypass it. Peak shows the level before Guard. Out and the output spectrum show what leaves the limiter. Allow extra headroom for intersample peaks.
 
-Try the headphones beside Punch. Press **50 / 50** in the browser to compare the selected band with the original detector.
+**Threshold and Makeup** now have separate handles in each band. Drag the solid line down to lower Threshold. Move the dashed line up or down for up to 30 dB of boost or cut. Double-click it to return to 0 dB. The smaller Trim knob on the bottom row controls the whole mix. Gain reduction reads from right to left and the transient meter shows boosts and cuts.
 
-LV2 6.2 keeps all 247 port indices from 0.3.0. The other five presets retain their settings. Unconnected detector inputs still use 50%. Check levels on sessions that depend on unspecified defaults.
+**Drum Focus** retains its three bands, 160 Hz and 1.4 kHz crossovers, and +1.5 dB Trim. With Guard on it used **7.65%** of one Dwarf core with the spectrum off and **12.02%** with both traces. These are medians of six runs at 48 kHz with 256-sample blocks, measured outside JACK.
+
+**Updating** preserves the LV2 URI, all 247 existing port indices and their defaults. LV2 8.0 adds two optional Guard ports. VST3 preserves the original 201 control IDs. Check levels in older sessions that previously ran above 0 dBFS. Turn off Guard if you need that headroom.
 
 ## Choose a download
 
@@ -25,6 +23,6 @@ LV2 6.2 keeps all 247 port indices from 0.3.0. The other five presets retain the
 
 ## Tests
 
-Linux LV2 and VST3 ran in REAPER 7.86 and recalled Sensitivity at 83% and Length at 31%. Test projects saved in 0.3.0 rendered identical 24-bit samples in 0.3.1. ARM packages passed LV2 signal tests for Dwarf, Duo and Duo X in QEMU. The OFF tests cover 44.1, 48 and 96 kHz, all three stereo modes, rapid switching and headphone monitoring. The MOD editor and both browser players were exercised on Linux. No physical-device listening test was performed for 0.3.1.
+The Dwarf installer bundle was tested on a physical MOD Dwarf. A +6.02 dBFS input in the unity-gain test produced a 0 dBFS output at 44.1, 48 and 96 kHz. All three MOD bundles passed the same tests under QEMU. REAPER 7.86 on Linux reproduced the 0.3.1 LV2 and VST3 test projects sample for sample. The standard and extended browser players passed playback and meter tests.
 
 The DSP and user interface are distributed under GPL-2.0-or-later.

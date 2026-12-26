@@ -11,6 +11,7 @@
 @prefix pp: <http://lv2plug.in/ns/ext/port-props#> .
 @prefix pg: <http://lv2plug.in/ns/ext/port-groups#> .
 @prefix pset: <http://lv2plug.in/ns/ext/presets#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
 <urn:plugarikehitys:aallokko-dynamics-shaper#master> a pg:InputGroup ; lv2:index 0 ; lv2:name "Master" ; lv2:symbol "master" .
 <urn:plugarikehitys:aallokko-dynamics-shaper#b1> a pg:InputGroup ; lv2:index 1 ; lv2:name "Slot 1" ; lv2:symbol "b1" .
 <urn:plugarikehitys:aallokko-dynamics-shaper#b2> a pg:InputGroup ; lv2:index 2 ; lv2:name "Slot 2" ; lv2:symbol "b2" .
@@ -29,14 +30,20 @@
     rdfs:label "Spectrum frame" ; rdfs:range atom:Vector ;
     rdfs:comment "A targeted Get enables spectrum frames. Each vector contains version, mode and two sets of 31 dB values." .
 
-<urn:plugarikehitys:aallokko-dynamics-shaper> a lv2:Plugin, lv2:CompressorPlugin ;
+<urn:plugarikehitys:aallokko-dynamics-shaper> a lv2:Plugin, lv2:CompressorPlugin, doap:Project ;
     doap:name "Aallokko Dynamics Shaper" ;
+    doap:homepage <https://awkinnunen.github.io/audio-plugins/#aallokko> ;
+    doap:maintainer [
+        a foaf:Person ;
+        foaf:name "awkinnunen" ;
+        foaf:homepage <https://awkinnunen.github.io/audio-plugins/#aallokko>
+    ] ;
     doap:license <https://spdx.org/licenses/GPL-2.0-or-later.html> ;
-    mod:brand "Plugarikehitys" ; mod:label "Aallokko" ;
-    lv2:minorVersion 6 ; lv2:microVersion 2 ;
+    mod:brand "awkinnunen" ; mod:label "Aallokko" ;
+    lv2:minorVersion 8 ; lv2:microVersion 0 ;
     lv2:optionalFeature lv2:hardRTCapable, urid:map ;
     patch:readable <urn:plugarikehitys:aallokko-dynamics-shaper#spectrumFrame> ;
-    rdfs:comment "Stereo multiband compressor, downward expander, gate and transient shaper. Turn Ratio left of 1:1 to expand, fully left to gate. Range limits attenuation. In generic hosts enable Expand and set Ratio to 20 for Gate. Punch, Sustain and Makeup work independently of compression. Sensitivity picks up smaller attacks as you turn it up. Length adjusts the transient window. Both default to 50%." ;
+    rdfs:comment "Aallokko is a stereo multiband compressor and transient designer. You can adjust compression, Punch and Sustain independently in up to twelve bands. Turning up Punch in the mids brings out the crack of a snare while leaving the low end alone." ;
     lv2:port
     [ a lv2:InputPort, lv2:AudioPort ; lv2:index 0 ; lv2:symbol "in_l" ; lv2:name "Left in" ],
     [ a lv2:InputPort, lv2:AudioPort ; lv2:index 1 ; lv2:symbol "in_r" ; lv2:name "Right in" ],
@@ -55,7 +62,7 @@
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 14 ; lv2:symbol "b1_attack" ; lv2:name "1 · Attack" ; lv2:minimum 0.1 ; lv2:maximum 100 ; lv2:default 18 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b1> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 15 ; lv2:symbol "b1_release" ; lv2:name "1 · Release" ; lv2:minimum 1 ; lv2:maximum 500 ; lv2:default 120 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b1> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 16 ; lv2:symbol "b1_knee" ; lv2:name "1 · Knee" ; lv2:minimum 0 ; lv2:maximum 8 ; lv2:default 2 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b1> ; units:unit units:db ],
-    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 17 ; lv2:symbol "b1_makeup" ; lv2:name "1 · Makeup" ; lv2:minimum 0 ; lv2:maximum 30 ; lv2:default 2 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b1> ; units:unit units:db ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 17 ; lv2:symbol "b1_makeup" ; lv2:name "1 · Makeup" ; lv2:minimum -30 ; lv2:maximum 30 ; lv2:default 2 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b1> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 18 ; lv2:symbol "b1_punch" ; lv2:name "1 · Punch" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default -8.6 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b1> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 19 ; lv2:symbol "b1_sustain" ; lv2:name "1 · Sustain" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 3.4 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b1> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 20 ; lv2:symbol "b1_on" ; lv2:name "1 · Enabled" ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b1> ; lv2:portProperty lv2:integer, lv2:toggled ],
@@ -67,7 +74,7 @@
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 26 ; lv2:symbol "b2_attack" ; lv2:name "2 · Attack" ; lv2:minimum 0.1 ; lv2:maximum 100 ; lv2:default 10 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b2> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 27 ; lv2:symbol "b2_release" ; lv2:name "2 · Release" ; lv2:minimum 1 ; lv2:maximum 500 ; lv2:default 80 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b2> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 28 ; lv2:symbol "b2_knee" ; lv2:name "2 · Knee" ; lv2:minimum 0 ; lv2:maximum 8 ; lv2:default 2 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b2> ; units:unit units:db ],
-    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 29 ; lv2:symbol "b2_makeup" ; lv2:name "2 · Makeup" ; lv2:minimum 0 ; lv2:maximum 30 ; lv2:default 3.3 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b2> ; units:unit units:db ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 29 ; lv2:symbol "b2_makeup" ; lv2:name "2 · Makeup" ; lv2:minimum -30 ; lv2:maximum 30 ; lv2:default 3.3 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b2> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 30 ; lv2:symbol "b2_punch" ; lv2:name "2 · Punch" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 7.1 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b2> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 31 ; lv2:symbol "b2_sustain" ; lv2:name "2 · Sustain" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default -7.7 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b2> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 32 ; lv2:symbol "b2_on" ; lv2:name "2 · Enabled" ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b2> ; lv2:portProperty lv2:integer, lv2:toggled ],
@@ -79,7 +86,7 @@
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 38 ; lv2:symbol "b3_attack" ; lv2:name "3 · Attack" ; lv2:minimum 0.1 ; lv2:maximum 100 ; lv2:default 4 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b3> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 39 ; lv2:symbol "b3_release" ; lv2:name "3 · Release" ; lv2:minimum 1 ; lv2:maximum 500 ; lv2:default 62 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b3> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 40 ; lv2:symbol "b3_knee" ; lv2:name "3 · Knee" ; lv2:minimum 0 ; lv2:maximum 8 ; lv2:default 1.5 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b3> ; units:unit units:db ],
-    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 41 ; lv2:symbol "b3_makeup" ; lv2:name "3 · Makeup" ; lv2:minimum 0 ; lv2:maximum 30 ; lv2:default 8.4 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b3> ; units:unit units:db ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 41 ; lv2:symbol "b3_makeup" ; lv2:name "3 · Makeup" ; lv2:minimum -30 ; lv2:maximum 30 ; lv2:default 8.4 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b3> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 42 ; lv2:symbol "b3_punch" ; lv2:name "3 · Punch" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 5.6 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b3> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 43 ; lv2:symbol "b3_sustain" ; lv2:name "3 · Sustain" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default -3.7 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b3> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 44 ; lv2:symbol "b3_on" ; lv2:name "3 · Enabled" ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b3> ; lv2:portProperty lv2:integer, lv2:toggled ],
@@ -91,7 +98,7 @@
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 50 ; lv2:symbol "b4_attack" ; lv2:name "4 · Attack" ; lv2:minimum 0.1 ; lv2:maximum 100 ; lv2:default 10 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b4> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 51 ; lv2:symbol "b4_release" ; lv2:name "4 · Release" ; lv2:minimum 1 ; lv2:maximum 500 ; lv2:default 80 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b4> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 52 ; lv2:symbol "b4_knee" ; lv2:name "4 · Knee" ; lv2:minimum 0 ; lv2:maximum 8 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b4> ; units:unit units:db ],
-    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 53 ; lv2:symbol "b4_makeup" ; lv2:name "4 · Makeup" ; lv2:minimum 0 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b4> ; units:unit units:db ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 53 ; lv2:symbol "b4_makeup" ; lv2:name "4 · Makeup" ; lv2:minimum -30 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b4> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 54 ; lv2:symbol "b4_punch" ; lv2:name "4 · Punch" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b4> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 55 ; lv2:symbol "b4_sustain" ; lv2:name "4 · Sustain" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b4> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 56 ; lv2:symbol "b4_on" ; lv2:name "4 · Enabled" ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b4> ; lv2:portProperty lv2:integer, lv2:toggled ],
@@ -103,7 +110,7 @@
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 62 ; lv2:symbol "b5_attack" ; lv2:name "5 · Attack" ; lv2:minimum 0.1 ; lv2:maximum 100 ; lv2:default 10 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b5> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 63 ; lv2:symbol "b5_release" ; lv2:name "5 · Release" ; lv2:minimum 1 ; lv2:maximum 500 ; lv2:default 80 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b5> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 64 ; lv2:symbol "b5_knee" ; lv2:name "5 · Knee" ; lv2:minimum 0 ; lv2:maximum 8 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b5> ; units:unit units:db ],
-    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 65 ; lv2:symbol "b5_makeup" ; lv2:name "5 · Makeup" ; lv2:minimum 0 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b5> ; units:unit units:db ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 65 ; lv2:symbol "b5_makeup" ; lv2:name "5 · Makeup" ; lv2:minimum -30 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b5> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 66 ; lv2:symbol "b5_punch" ; lv2:name "5 · Punch" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b5> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 67 ; lv2:symbol "b5_sustain" ; lv2:name "5 · Sustain" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b5> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 68 ; lv2:symbol "b5_on" ; lv2:name "5 · Enabled" ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b5> ; lv2:portProperty lv2:integer, lv2:toggled ],
@@ -115,7 +122,7 @@
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 74 ; lv2:symbol "b6_attack" ; lv2:name "6 · Attack" ; lv2:minimum 0.1 ; lv2:maximum 100 ; lv2:default 10 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b6> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 75 ; lv2:symbol "b6_release" ; lv2:name "6 · Release" ; lv2:minimum 1 ; lv2:maximum 500 ; lv2:default 80 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b6> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 76 ; lv2:symbol "b6_knee" ; lv2:name "6 · Knee" ; lv2:minimum 0 ; lv2:maximum 8 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b6> ; units:unit units:db ],
-    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 77 ; lv2:symbol "b6_makeup" ; lv2:name "6 · Makeup" ; lv2:minimum 0 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b6> ; units:unit units:db ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 77 ; lv2:symbol "b6_makeup" ; lv2:name "6 · Makeup" ; lv2:minimum -30 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b6> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 78 ; lv2:symbol "b6_punch" ; lv2:name "6 · Punch" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b6> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 79 ; lv2:symbol "b6_sustain" ; lv2:name "6 · Sustain" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b6> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 80 ; lv2:symbol "b6_on" ; lv2:name "6 · Enabled" ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b6> ; lv2:portProperty lv2:integer, lv2:toggled ],
@@ -127,7 +134,7 @@
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 86 ; lv2:symbol "b7_attack" ; lv2:name "7 · Attack" ; lv2:minimum 0.1 ; lv2:maximum 100 ; lv2:default 10 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b7> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 87 ; lv2:symbol "b7_release" ; lv2:name "7 · Release" ; lv2:minimum 1 ; lv2:maximum 500 ; lv2:default 80 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b7> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 88 ; lv2:symbol "b7_knee" ; lv2:name "7 · Knee" ; lv2:minimum 0 ; lv2:maximum 8 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b7> ; units:unit units:db ],
-    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 89 ; lv2:symbol "b7_makeup" ; lv2:name "7 · Makeup" ; lv2:minimum 0 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b7> ; units:unit units:db ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 89 ; lv2:symbol "b7_makeup" ; lv2:name "7 · Makeup" ; lv2:minimum -30 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b7> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 90 ; lv2:symbol "b7_punch" ; lv2:name "7 · Punch" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b7> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 91 ; lv2:symbol "b7_sustain" ; lv2:name "7 · Sustain" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b7> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 92 ; lv2:symbol "b7_on" ; lv2:name "7 · Enabled" ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b7> ; lv2:portProperty lv2:integer, lv2:toggled ],
@@ -139,7 +146,7 @@
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 98 ; lv2:symbol "b8_attack" ; lv2:name "8 · Attack" ; lv2:minimum 0.1 ; lv2:maximum 100 ; lv2:default 10 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b8> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 99 ; lv2:symbol "b8_release" ; lv2:name "8 · Release" ; lv2:minimum 1 ; lv2:maximum 500 ; lv2:default 80 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b8> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 100 ; lv2:symbol "b8_knee" ; lv2:name "8 · Knee" ; lv2:minimum 0 ; lv2:maximum 8 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b8> ; units:unit units:db ],
-    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 101 ; lv2:symbol "b8_makeup" ; lv2:name "8 · Makeup" ; lv2:minimum 0 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b8> ; units:unit units:db ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 101 ; lv2:symbol "b8_makeup" ; lv2:name "8 · Makeup" ; lv2:minimum -30 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b8> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 102 ; lv2:symbol "b8_punch" ; lv2:name "8 · Punch" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b8> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 103 ; lv2:symbol "b8_sustain" ; lv2:name "8 · Sustain" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b8> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 104 ; lv2:symbol "b8_on" ; lv2:name "8 · Enabled" ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b8> ; lv2:portProperty lv2:integer, lv2:toggled ],
@@ -151,7 +158,7 @@
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 110 ; lv2:symbol "b9_attack" ; lv2:name "9 · Attack" ; lv2:minimum 0.1 ; lv2:maximum 100 ; lv2:default 10 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b9> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 111 ; lv2:symbol "b9_release" ; lv2:name "9 · Release" ; lv2:minimum 1 ; lv2:maximum 500 ; lv2:default 80 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b9> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 112 ; lv2:symbol "b9_knee" ; lv2:name "9 · Knee" ; lv2:minimum 0 ; lv2:maximum 8 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b9> ; units:unit units:db ],
-    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 113 ; lv2:symbol "b9_makeup" ; lv2:name "9 · Makeup" ; lv2:minimum 0 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b9> ; units:unit units:db ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 113 ; lv2:symbol "b9_makeup" ; lv2:name "9 · Makeup" ; lv2:minimum -30 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b9> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 114 ; lv2:symbol "b9_punch" ; lv2:name "9 · Punch" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b9> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 115 ; lv2:symbol "b9_sustain" ; lv2:name "9 · Sustain" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b9> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 116 ; lv2:symbol "b9_on" ; lv2:name "9 · Enabled" ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b9> ; lv2:portProperty lv2:integer, lv2:toggled ],
@@ -163,7 +170,7 @@
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 122 ; lv2:symbol "b10_attack" ; lv2:name "10 · Attack" ; lv2:minimum 0.1 ; lv2:maximum 100 ; lv2:default 10 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b10> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 123 ; lv2:symbol "b10_release" ; lv2:name "10 · Release" ; lv2:minimum 1 ; lv2:maximum 500 ; lv2:default 80 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b10> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 124 ; lv2:symbol "b10_knee" ; lv2:name "10 · Knee" ; lv2:minimum 0 ; lv2:maximum 8 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b10> ; units:unit units:db ],
-    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 125 ; lv2:symbol "b10_makeup" ; lv2:name "10 · Makeup" ; lv2:minimum 0 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b10> ; units:unit units:db ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 125 ; lv2:symbol "b10_makeup" ; lv2:name "10 · Makeup" ; lv2:minimum -30 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b10> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 126 ; lv2:symbol "b10_punch" ; lv2:name "10 · Punch" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b10> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 127 ; lv2:symbol "b10_sustain" ; lv2:name "10 · Sustain" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b10> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 128 ; lv2:symbol "b10_on" ; lv2:name "10 · Enabled" ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b10> ; lv2:portProperty lv2:integer, lv2:toggled ],
@@ -175,7 +182,7 @@
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 134 ; lv2:symbol "b11_attack" ; lv2:name "11 · Attack" ; lv2:minimum 0.1 ; lv2:maximum 100 ; lv2:default 10 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b11> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 135 ; lv2:symbol "b11_release" ; lv2:name "11 · Release" ; lv2:minimum 1 ; lv2:maximum 500 ; lv2:default 80 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b11> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 136 ; lv2:symbol "b11_knee" ; lv2:name "11 · Knee" ; lv2:minimum 0 ; lv2:maximum 8 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b11> ; units:unit units:db ],
-    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 137 ; lv2:symbol "b11_makeup" ; lv2:name "11 · Makeup" ; lv2:minimum 0 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b11> ; units:unit units:db ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 137 ; lv2:symbol "b11_makeup" ; lv2:name "11 · Makeup" ; lv2:minimum -30 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b11> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 138 ; lv2:symbol "b11_punch" ; lv2:name "11 · Punch" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b11> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 139 ; lv2:symbol "b11_sustain" ; lv2:name "11 · Sustain" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b11> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 140 ; lv2:symbol "b11_on" ; lv2:name "11 · Enabled" ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b11> ; lv2:portProperty lv2:integer, lv2:toggled ],
@@ -187,7 +194,7 @@
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 146 ; lv2:symbol "b12_attack" ; lv2:name "12 · Attack" ; lv2:minimum 0.1 ; lv2:maximum 100 ; lv2:default 10 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b12> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 147 ; lv2:symbol "b12_release" ; lv2:name "12 · Release" ; lv2:minimum 1 ; lv2:maximum 500 ; lv2:default 80 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b12> ; units:unit units:ms ; lv2:portProperty pp:logarithmic ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 148 ; lv2:symbol "b12_knee" ; lv2:name "12 · Knee" ; lv2:minimum 0 ; lv2:maximum 8 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b12> ; units:unit units:db ],
-    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 149 ; lv2:symbol "b12_makeup" ; lv2:name "12 · Makeup" ; lv2:minimum 0 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b12> ; units:unit units:db ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 149 ; lv2:symbol "b12_makeup" ; lv2:name "12 · Makeup" ; lv2:minimum -30 ; lv2:maximum 30 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b12> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 150 ; lv2:symbol "b12_punch" ; lv2:name "12 · Punch" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b12> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 151 ; lv2:symbol "b12_sustain" ; lv2:name "12 · Sustain" ; lv2:minimum -12 ; lv2:maximum 12 ; lv2:default 0 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b12> ; units:unit units:db ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 152 ; lv2:symbol "b12_on" ; lv2:name "12 · Enabled" ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b12> ; lv2:portProperty lv2:integer, lv2:toggled ],
@@ -292,4 +299,6 @@
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 243 ; lv2:symbol "b11_sensitivity" ; lv2:name "11 · Sensitivity" ; lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 50 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b11> ; units:unit units:pc ; lv2:portProperty lv2:connectionOptional ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 244 ; lv2:symbol "b11_length" ; lv2:name "11 · Length" ; lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 50 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b11> ; units:unit units:pc ; lv2:portProperty lv2:connectionOptional ],
     [ a lv2:InputPort, lv2:ControlPort ; lv2:index 245 ; lv2:symbol "b12_sensitivity" ; lv2:name "12 · Sensitivity" ; lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 50 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b12> ; units:unit units:pc ; lv2:portProperty lv2:connectionOptional ],
-    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 246 ; lv2:symbol "b12_length" ; lv2:name "12 · Length" ; lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 50 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b12> ; units:unit units:pc ; lv2:portProperty lv2:connectionOptional ] .
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 246 ; lv2:symbol "b12_length" ; lv2:name "12 · Length" ; lv2:minimum 0 ; lv2:maximum 100 ; lv2:default 50 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#b12> ; units:unit units:pc ; lv2:portProperty lv2:connectionOptional ],
+    [ a lv2:InputPort, lv2:ControlPort ; lv2:index 247 ; lv2:symbol "guard" ; lv2:name "Guard 0 dBFS" ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 1 ; pg:group <urn:plugarikehitys:aallokko-dynamics-shaper#master> ; lv2:portProperty lv2:integer, lv2:toggled, lv2:connectionOptional ],
+    [ a lv2:OutputPort, lv2:ControlPort ; lv2:index 248 ; lv2:symbol "guard_active" ; lv2:name "Guard active" ; lv2:minimum 0 ; lv2:maximum 1 ; lv2:default 0 ; lv2:portProperty lv2:integer, lv2:toggled, lv2:connectionOptional, pp:notOnGUI ] .

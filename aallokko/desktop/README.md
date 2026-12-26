@@ -1,4 +1,6 @@
-# Aallokko Dynamics Shaper 0.3.1 for Linux x86-64
+# Aallokko Dynamics Shaper 0.3.2 for Linux x86-64
+
+**Guard** is on by default. This stereo-linked limiter catches sample peaks above 0 dBFS with no lookahead. Its shield flashes red on a hit. **Peak Pre** holds the level before limiting. **Out** and the output spectrum show the limited signal. Click the shield to bypass Guard. This also lets peaks above 0 dBFS through. Changing presets leaves the switch alone.
 
 Turn Ratio left through 1:1 to expand quiet signals below Threshold. Fully left selects Gate. Range sets maximum attenuation. Attack opens the gate and Release closes it. Hyst. lowers the closing threshold, with a 25 ms hold before closing. In a host's generic controls, turn on Expand and set Ratio to 20 to gate the band. Existing Ratio automation retains the 1–20 scale.
 
@@ -9,9 +11,13 @@ Both formats start with **Drum Focus**. Three bands cross at 160 Hz and 1.4 kHz,
 
 **Sensitivity** detects smaller level changes as you turn it up. Increase **Length** to include more of the sound after each attack. Double-click either control to restore 50%. Both settings belong to the selected band and follow it when you split a band. Use the headphones beside Punch and Sustain to audition the result.
 
-Both native formats use the same DSP, 201 control inputs, a 31-point spectrum and ±12 dB Punch and Sustain ranges. The 24 detector inputs follow the existing controls. The original detector response is at 50% on both knobs.
+Both native formats use the same DSP, a 31-point spectrum and ±12 dB Punch and Sustain ranges. The original detector response is at 50% on both knobs.
 
-Select a band in the graph or the strip. Drag its threshold line vertically, move crossover lines horizontally and use the + and − buttons to split or remove a band. Double-click empty space inside a band to split there. Drag a knob vertically or use the wheel. Hold Shift to fine-tune and double-click to reset. Click the preset button to cycle through the six starting points. The wheel also steps through them. Click the detector and stereo source controls to cycle modes.
+Drag the solid **Threshold** line down from 0 to −60 dBFS. The dashed **Makeup** line has its own zero in the lower half of the plot. Drag up to boost the selected band or down to cut it by up to 30 dB. Double-click that line to reset it to zero. The small **Trim** knob at the bottom right sets the output of the full mix. Each band shows gain reduction from right to left. The Transient meter shows cuts to the left of center and boosts to the right.
+
+For automation, LV2 uses a signed Makeup control in each of its 12 slots. VST3 keeps the original 201 control IDs and 0–30 dB Makeup magnitudes, with 12 new **Makeup cut** switches followed by Guard. In a generic VST3 control list, turn on the corresponding switch to attenuate a band. The editor manages both parameters with one knob.
+
+Select a band in the graph or the strip. Move crossover lines horizontally and use the + and − buttons to split or remove a band. Double-click empty space inside a band to split there. Drag a knob vertically or use the wheel. Hold Shift to fine-tune and double-click to reset. Click the preset button to cycle through the six starting points. The wheel also steps through them. Click the detector and stereo source controls to cycle modes.
 
 Gray IDLE controls remain editable. Change Punch or Sustain to wake a band. The headphone buttons audition full bands, attacks, sustain, all attacks, all sustain or the output minus the input. Click the selected monitor again to return to the mix. Click the peak readout to reset the held value. Use the spectrum buttons to enable analysis. The visualizer automatically expires when the host stops polling the editor.
 

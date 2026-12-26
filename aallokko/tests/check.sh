@@ -14,7 +14,7 @@ export PYTHONPATH="${PYTHONPATH:-}:$PWD/../.audio-tools/py"
 export OPENBLAS_NUM_THREADS=1
 checker=${BUNDLE_CHECKER:-$HOME/.codex/skills/mod-dwarf/scripts/check_bundle.py}
 bin=AallokkoDynamicsShaper.lv2/aallokko.so
-prefix=dist/Aallokko-Dynamics-Shaper-0.3.1
+prefix=dist/Aallokko-Dynamics-Shaper-0.3.2
 ./build.sh
 mkdir -p build/unpacked build/unpacked-linux
 tar -xzf "$prefix-Dwarf.tar.gz" -C build/unpacked
@@ -35,6 +35,10 @@ build/idle
 "$qemu" -L "$sysroot" -cpu cortex-a35 build/idle-arm
 native="build/unpacked-linux/$bin"
 target="build/unpacked/$bin"
+"$cc" "${flags[@]}" -O3 tests/guard-lv2.c -ldl -lm -o build/guard-test
+"$arm" "${flags[@]}" -O3 -mcpu=cortex-a35 tests/guard-lv2.c -ldl -lm -o build/guard-arm
+build/guard-test "$native"
+"$qemu" -L "$sysroot" build/guard-arm "$target"
 python3 -B tests/track.py "$native" "$qemu" -L "$sysroot" build/host-arm "$target"
 if [[ ${RENDER:-0} == 1 ]]; then
     node tests/gui.cjs lv2 --render
@@ -42,7 +46,7 @@ if [[ ${RENDER:-0} == 1 ]]; then
     tar -xzf "$prefix-Dwarf.tar.gz" -C build/unpacked
     tar -xzf "$prefix-Linux-x86_64.tar.gz" -C build/unpacked-linux
 fi
-previous=dist/Aallokko-Dynamics-Shaper-0.3.0-Dwarf.tar.gz
+previous=dist/Aallokko-Dynamics-Shaper-0.3.1-Dwarf.tar.gz
 python3 -B "$checker" --sdk --json "$prefix-Dwarf.tar.gz" >build/bundle.json
 if [[ -f $previous ]];then
     python3 -B "$checker" --sdk --json --previous "$previous" "$prefix-Dwarf.tar.gz" >build/compatibility.json || test "$?" = 2
@@ -50,25 +54,21 @@ if [[ -f $previous ]];then
 import json
 from pathlib import Path
 report=json.loads(Path("build/compatibility.json").read_text())
-# Check all 247 ports against the last release. Only Drum Focus defaults change.
-old={"trim":2.8}
-for i,(p,s) in enumerate([(-7.3,3.6),(4,-5.8),(-2.1,0)],1):
-    old.update({f'b{i}_punch':p,f'b{i}_sustain':s,f'b{i}_sensitivity':50,f'b{i}_length':50})
-schema=json.loads(Path("build/schema.json").read_text())
-d={v["symbol"]:v["default"] for v in schema["inputs"]}
-expected={f"{k} default ['{v}'] → ['{d[k]}']" for k,v in old.items()}
+# Legacy controls only change their Makeup lower bound. Keep every legacy dB value and default.
+expected={f"b{i}_makeup minimum ['0'] → ['-30']" for i in range(1,13)}
+expected.update({'Uusi valinnainen portti guard','Uusi valinnainen portti guard_active'})
 assert set(report["review"])==expected,report["review"]
-assert report["lv2"]==[6,2] and report["previous"]["lv2"]==[6,0]
-assert len(report["ports"])==247
-print("PASS 247 stable indices, 13 Drum Focus defaults updated")
+assert report["lv2"]==[8,0] and report["previous"]["lv2"] in ([6,2],[6,4])
+assert len(report["ports"])==249
+print("PASS 247 stable port indices and defaults, 12 Makeup lower bounds extended, Guard and Guard active appended")
 CHECK
 fi
 diff -r build/{dwarf,unpacked}/AallokkoDynamicsShaper.lv2
 diff -r build/{native,unpacked-linux}/AallokkoDynamicsShaper.lv2
 LV2_PATH="$PWD/build/unpacked-linux" "${LV2INFO:-$tools/lilv/usr/bin/lv2info}" \
     urn:plugarikehitys:aallokko-dynamics-shaper >build/lv2info.txt
-test "$(grep -c 'Port [0-9].*:' build/lv2info.txt)" = 247
-echo "PASS bundle and LV2 discovery, 247 ports"
+test "$(grep -c 'Port [0-9].*:' build/lv2info.txt)" = 249
+echo "PASS bundle and LV2 discovery, 249 ports"
 build/host "$native"
 build/host "$native" bench | tee build/bench.txt
 "$qemu" -L "$sysroot" build/host-arm "$target"
@@ -87,3 +87,4 @@ node tests/check-model.cjs
 node tests/worklet.cjs
 node tests/check.cjs
 node tests/tuning.cjs
+node tests/guard.cjs

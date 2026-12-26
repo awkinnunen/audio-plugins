@@ -80,6 +80,8 @@ async function run(browser) {
     await page.screenshot({path:'build/connected.png',clip:{x:4,y:94,width:1148,height:590}});
     assert.deepEqual(errors,[]);
     assert.equal(await q('.node').count(),3);
+    assert.equal(await q('.makeup-node').count(),3);
+    assert.equal(await q('.gain-display').count(),0);
     assert.equal(await q('.dial').count(),11);
     assert.equal(await page.locator('[mod-role=input-audio-port]').count(),4);
     assert.equal(await page.locator('[mod-role=output-audio-port]').count(),4);
@@ -102,9 +104,12 @@ async function run(browser) {
     assert(!await compIdle()&&await idle());
     await apply({b2_ratio:1,b2_makeup:6,b2_punch:2});await frame();
     assert(await compIdle()&&!await idle());
-    assert.equal(await q('.gain-display b').textContent(),'IDLE');
+    assert.equal(await q('.band[aria-pressed=true] small').textContent(),'1:1');
     assert.equal(await dial('makeup').inputValue(),'+6.0 dB');
-    await apply({b2_punch:0,b2_makeup:0});await frame();
+    await apply({b2_punch:0,b2_makeup:-6});await frame();
+    assert.equal(await dial('makeup').inputValue(),'−6.0 dB');
+    assert.equal(await q('.makeup-node').nth(1).textContent(),'−6.0 dB');
+    await apply({b2_makeup:0});await frame();
     assert.equal(await changes(),0);
     await apply({b2_ratio:2,b2_expand:1,b2_range:16});await frame();
     assert.equal(await q('.section-mode').textContent(),'Expander');
@@ -115,7 +120,7 @@ async function run(browser) {
     assert.equal(await dial('ratio').inputValue(),'GATE');
     await apply({b2_on:0,b2_punch:6,b2_sustain:-4});await frame();
     assert(await compIdle()&&await idle());
-    assert.equal(await q('.gain-display b').textContent(),'OFF');
+    assert.equal(await q('.band[aria-pressed=true] small').textContent(),'OFF');
     assert.equal(await q('.tg').textContent(),'OFF');
     await apply({b2_on:1,b2_punch:0,b2_sustain:0});await frame();
     assert.equal(await dial('ratio').inputValue(),'GATE');
@@ -151,6 +156,42 @@ async function run(browser) {
         await shoot('thumbnail');
         await page.evaluate(()=>instances[0].icon.css('transform','scale(1)'));
     }
+    if(schema.keys.includes('guard')){
+        const guard=q('.gain-guard');
+        assert.equal(await guard.getAttribute('aria-pressed'),'true');
+        await page.evaluate(()=>{
+            instances[0].setOutputPortValue('peak',6.02);
+            instances[0].setOutputPortValue('out_meter',0);
+            instances[0].setOutputPortValue('guard_active',1);
+        });
+        await frame();
+        assert.equal(await q('.peak strong').textContent(),'+6.0');
+        assert.equal(await q('.gain-guard.active').count(),1);
+        await guard.click();assert.equal(await value('guard'),0);
+        assert.equal(await q('.gain-guard.active').count(),0);
+        await page.evaluate(()=>instances[0].setOutputPortValue('guard_active',0));
+        await apply({guard:1});await frame();
+        assert.equal(await guard.getAttribute('aria-pressed'),'true');
+        console.log('PASS MOD Guard control, pre-limit peak and independent hit indicator');
+    }
+    for(const shape of [-12,0,12]){
+        await page.evaluate(v=>{
+            instances[0].setOutputPortValue('shape2',v);
+            instances[0].setOutputPortValue('gr2',6);
+        },shape);
+        await frame();
+        const gr=await q('.band').nth(1).locator('i').boundingBox();
+        const bar=await q('.band').nth(1).locator('u').boundingBox();
+        assert(Math.abs(gr.x+gr.width-bar.x-bar.width)<1&&Math.abs(bar.width/gr.width-.25)<.01);
+        const meter=await q('.shape-meter u').evaluate(e=>[e.style.left,e.style.width]);
+        assert.deepEqual(meter,[shape<0?'25%':'50%',shape?'25%':'0%']);
+    }
+    await q('.makeup-node').nth(1).press('Home');
+    assert.equal(await value('b2_makeup'),-30);
+    assert.equal(await value('b2_threshold'),-27);
+    await q('.makeup-node').nth(1).dblclick();
+    assert.equal(await value('b2_makeup'),0);
+    console.log('PASS MOD signed gain, separate GR and bipolar transient meter');
     await apply({...schema.presets.bass[1],spectrum:3});await frame();
     const phones=(k,i=0)=>q('[data-cue="'+k+'"]').nth(i);
     const cueActive=async(k,i=0)=>{
@@ -177,7 +218,7 @@ async function run(browser) {
     assert.equal(await value('b2_sensitivity'),87);
     assert.equal(await value('b2_length'),43);
     await apply({b1_sensitivity:21,b1_length:69});await frame();
-    await q('.scope').dblclick({position:{x:135,y:190}});
+    await q('.scope').dblclick({position:{x:135,y:144}});
     assert.equal(await q('.node').count(),4);
     assert.equal(await value('b4_position'),2);
     await phones(1,1).click();await cueActive(1,1);

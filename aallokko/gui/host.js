@@ -4,7 +4,7 @@ const params=@@params@@,cache=Object.create(null),settings=Object.create(null);
 for(const [k,s] of Object.entries(params))cache[k]=s[2];
 const names=[...keys.filter(k=>k!=='trim'),'on','solo','expand','range'];
 const viewport=add('dialog',root,'aallokko-view');
-let visible=false,queued=false,timer,initial=true;
+let visible=false,queued=false,timer,initial=true,guardControl;
 function toggleView(value){
     if(value){
         viewport.append(stage);
@@ -59,6 +59,7 @@ state.frame=data=>{
 };
 function metersFromHost(){
     meterIn=bypass?-100:cache.in_meter;meterOut=bypass?-100:cache.out_meter;peak=bypass?-100:cache.peak;
+    if(guardControl)guardControl.light(!bypass&&!!cache.guard_active);
     for(const b of bands){
         b.gr=bypass?0:cache['gr'+b.id];b.shape=bypass?0:cache['shape'+b.id];b.level=bypass?-100:cache['level'+b.id];
     }
@@ -95,6 +96,7 @@ function restore(){
     if(spectrum!==cache.spectrum||bypass!==old){
         spectrum=cache.spectrum;clearTrace();queueMicrotask(requestFrame);
     }
+    if(guardControl)guardControl.set(!!cache.guard);
     metersFromHost();
     if(rebuild)refresh();else{updateRanges();updateSelection();showIndex(selected);schedule();}
 }
@@ -149,5 +151,13 @@ $('.peak').onclick=()=>{
 };
 function connect(){
     for(const p of event.ports)if(Number.isFinite(p.value))cache[p.symbol]=control(p.symbol,p.value);
+    if(params.guard&&event.ports.some(p=>p.symbol==='guard')){
+        guardControl=createGuard(()=>{
+            if(!canWrite('guard'))return;
+            write('guard',cache.guard?0:1);
+            guardControl.set(!!cache.guard);
+            schedule();
+        });
+    }
     restore();fit();observe.observe(scope);
 }

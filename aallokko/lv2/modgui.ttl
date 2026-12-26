@@ -19,7 +19,7 @@
     modgui:javascript <modgui/editor.js> ;
     modgui:screenshot <modgui/screenshot.png> ;
     modgui:thumbnail <modgui/thumbnail.png> ;
-    modgui:brand "Plugarikehitys" ; modgui:label "Aallokko" ;
+    modgui:brand "awkinnunen" ; modgui:label "Aallokko" ;
     modgui:monitoredOutputs [ lv2:symbol "in_meter" ],
         [ lv2:symbol "out_meter" ],
         [ lv2:symbol "peak" ],
@@ -58,4 +58,5 @@
         [ lv2:symbol "level11" ],
         [ lv2:symbol "gr12" ],
         [ lv2:symbol "shape12" ],
-        [ lv2:symbol "level12" ] ] .
+        [ lv2:symbol "level12" ],
+        [ lv2:symbol "guard_active" ] ] .

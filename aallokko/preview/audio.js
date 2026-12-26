@@ -7,7 +7,7 @@ function makeProcessor(module){
     const p=api.init(),mem=api.memory.buffer;
     const block=addr=>new Float32Array(mem,p+4*addr,128);
     const controls=new Float32Array(mem,p,api.control_count());
-    const frame=new Float32Array(mem,api.meters(),522);
+    const frame=new Float32Array(mem,api.meters(),523);
     const l=block(controls.length),r=block(controls.length+128);
     return {api,frame,l,r,apply(x){controls.set(x);api.configure();}};
 }
@@ -20,6 +20,21 @@ let ctxAudio,monitor,worklet,track,started,channels,previewTimer,busy=false;
 let visible=true;
 const listen=$('.listen'),progress=$('.timeline i'),file=$('.audiofile');
 const volume=$('.monitor input');
+let guardOn=true,guardTimer;
+const guardControl=createGuard(()=>{
+    guardOn=!guardOn;
+    clearTimeout(guardTimer);
+    guardControl.set(guardOn);
+    if(track)worklet.port.postMessage({guardOn,generation:++generation});
+    else preview();
+});
+guardControl.set(guardOn);
+function flashGuard(){
+    if(!guardOn)return;
+    guardControl.light(true);
+    clearTimeout(guardTimer);
+    guardTimer=setTimeout(()=>guardControl.light(false),200);
+}
 function loadBass(){
     const sample=new Int16Array(bufferFrom('@@bass@@'),44);
     channels=[1,-1].map(side=>Float32Array.from(sample,(x,i)=>{
@@ -50,7 +65,7 @@ function setLevels(data,ms){
     const decay=Math.exp(-dt/92),meterDecay=Math.exp(-dt/170);
     const meter=(old,target)=>Math.max(target,old-.039*dt);
     meterIn=meter(meterIn,data[0]);meterOut=meter(meterOut,data[1]);
-    peak=Math.max(peak,data[1]);
+    peak=Math.max(peak,data[522]);
     for(let i=0;i<bands.length;i++){
         const b=bands[i],j=i*3+4;
         b.gr=bypass||compressorIdle(b)?0:expanding(b)?data[j]:Math.max(data[j],b.gr*meterDecay);
@@ -70,11 +85,11 @@ function setLevels(data,ms){
 }
 // The parked display is a processed snapshot of the actual source, never a drawn-in trace.
 function preview(){
+    clearTimeout(previewTimer);previewTimer=0;
     if(track||!visible||document.hidden||!channels)return;
-    clearTimeout(previewTimer);
     const p=offline;
-    p.api.init();p.apply(config());resetMeters();
-    let time=0;
+    p.api.init();p.api.set_guard(guardOn);p.apply(config());resetMeters();
+    let time=0,limited=false;
     const n=channels[0].length;
     for(let i=0;i<360;i++){
         for(let c=0;c<2;c++){
@@ -85,15 +100,17 @@ function preview(){
             else for(let j=0;j<128;j++)target[j]=source[(index+j)%n];
         }
         if(p.api.run(128)){
+            if(p.api.guard_hit())limited=true;
             time+=1024/48;setLevels(p.frame,time);p.api.clear_levels();
         }
     }
+    if(limited)flashGuard();
     paint();
 }
 function updateEngine(){
     syncPreset();
     if(track)worklet.port.postMessage(config());
-    else {clearTimeout(previewTimer);previewTimer=setTimeout(preview,40);}
+    else if(!previewTimer)previewTimer=setTimeout(preview,40);
 }
 function checkVisible(){
     if(visible&&!document.hidden)resetMeters();
@@ -118,6 +135,9 @@ async function start(){
         const contents=makeProcessor.toString()+';'+MonitorWorklet.toString()+";registerProcessor('aallokko-preview',MonitorWorklet)";
         await ctxAudio.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent(contents));
         worklet=new AudioWorkletNode(ctxAudio,'aallokko-preview',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{module,cfg:config()}});
+        worklet.port.onmessage=({data})=>{
+            if(track&&data.guard===generation)flashGuard();
+        };
         monitor=ctxAudio.createGain();
         worklet.connect(monitor).connect(protection(ctxAudio)).connect(ctxAudio.destination);
         attachDisplay(worklet);
@@ -125,7 +145,7 @@ async function start(){
     }
     const buffer=playbackBuffer(ctxAudio,channels);
     track=ctxAudio.createBufferSource();track.buffer=buffer;track.loop=true;
-    worklet.port.postMessage({reset:++generation,cfg:config()});
+    worklet.port.postMessage({reset:++generation,cfg:config(),guardOn});
     track.connect(worklet);started=ctxAudio.currentTime+.012;
     monitor.gain.cancelScheduledValues(started);monitor.gain.setValueAtTime(0,started);
     monitor.gain.linearRampToValueAtTime((+volume.value)**2,started+.014);

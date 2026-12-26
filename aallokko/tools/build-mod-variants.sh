@@ -18,7 +18,7 @@ for platform in Duo Duo-X; do
     fi
     "${compiler[@]}" -std=c11 -O3 -DAALLOKKO_TABLE_MATH -fno-math-errno -ffp-contract=off -Iinclude -Isrc -fPIC -shared \
         -fvisibility=hidden -Wl,--no-undefined,-z,now,-z,relro -s src/plugin.c -lm -o "$work/AallokkoDynamicsShaper.lv2/aallokko.so"
-    archive=dist/Aallokko-Dynamics-Shaper-0.3.1-$platform.tar.gz
+    archive=dist/Aallokko-Dynamics-Shaper-0.3.2-$platform.tar.gz
     tar --sort=name --owner=0 --group=0 --mtime=@0 --mode='u+rwX,go+rX,go-w' \
         -C "$work" -cf - AallokkoDynamicsShaper.lv2 | gzip -n >"$work/bundle.tar.gz"
     mv "$work/bundle.tar.gz" "$archive"

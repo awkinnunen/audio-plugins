@@ -1,4 +1,4 @@
-name: Publish Aallokko Dynamics Shaper 0.3.1
+name: Publish Aallokko Dynamics Shaper 0.3.2
 on:
   push:
     branches: [main]
@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: github.event.head_commit.message == 'Publish Aallokko Dynamics Shaper 0.3.1 with updated Drum Focus settings'
+    if: github.event.head_commit.message == 'Publish Aallokko Dynamics Shaper 0.3.2 with Guard on all platforms'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -17,9 +17,9 @@ jobs:
         working-directory: aallokko
         run: |
           set -euo pipefail
-          echo '6058efffaaed8714002b6d89b528525860d60a71c7204a4df3315b6a773f862c  downloads/SHA256SUMS' | sha256sum --check
+          echo 'f5b8cab4833af15c98db3e19d368ba9f8a421e0da3f137ba0b21e14017d4e21b  downloads/SHA256SUMS' | sha256sum --check
           (cd downloads && sha256sum --check SHA256SUMS)
-          name=Aallokko-Dynamics-Shaper-0.3.1
+          name=Aallokko-Dynamics-Shaper-0.3.2
           bundle=AallokkoDynamicsShaper.lv2
           unzip -q "downloads/$name-Source.zip" -d source
           unzip -q "downloads/$name-Linux-x86_64-LV2.zip" -d lv2-test
@@ -42,6 +42,8 @@ jobs:
           ./test-host "lv2-test/$bundle/aallokko.so"
           cc -std=c11 -O2 -Iinclude -Isrc tests/idle.c -lm -o test-idle
           ./test-idle
+          cc -std=c11 -O2 -Iinclude -Isrc tests/guard-lv2.c -ldl -lm -o test-guard
+          ./test-guard "lv2-test/$bundle/aallokko.so"
           for demo in Demo Detector; do
             grep -q "aallokko-demo" "downloads/$name-$demo.html"
           done
@@ -59,15 +61,15 @@ jobs:
         working-directory: aallokko/downloads
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: aallokko-v0.3.1
+          TAG: aallokko-v0.3.2
         run: |
           set -euo pipefail
           sha256sum --check SHA256SUMS
           mapfile -t packages < <(awk '{print $2}' SHA256SUMS)
           test "${#packages[@]}" -eq 11
-          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Aallokko Dynamics Shaper 0.3.1 · Multiband dynamics for MOD and Linux" \
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Aallokko Dynamics Shaper 0.3.2 · Multiband dynamics for MOD and Linux" \
             --notes-file ../docs/release.md "${packages[@]}" SHA256SUMS
-          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name == "aallokko-v0.3.1" and .draft) | .id')
+          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name == "aallokko-v0.3.2" and .draft) | .id')
           [[ "$release_id" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/releases/$release_id/assets" --jq '.[] | [.id,.name] | @tsv' > assets.tsv
           test "$(wc -l < assets.tsv)" -eq 12

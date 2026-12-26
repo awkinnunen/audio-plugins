@@ -61,8 +61,21 @@ void paint(cairo_t* cr){
 #include "Mark.inc"
     cairo_restore(cr);
     text(70,32,"Aallokko",ink,22,-1,true);text(186,32,"Dynamics Shaper",0xc6d4e4,19,-1);
-    button(367,12,201,preset<0?"Presets   ›":presets[preset].name,false,mint);
-    text(667,29,"SPECTRUM",muted,10,1,true);
+    button(367,12,164,preset<0?"Presets   ›":presets[preset].name,false,mint);
+    const bool guard=v[P_GUARD]!=0;
+    const bool hit=guard&&v[P_ENABLED]&&v[P_GUARD_ACTIVE]>.5f;
+    const int lamp=hit?0xff877e:guard?mint:muted;
+    box(539,12,127,25,lamp,5);
+    if(!hit)box(540,13,125,23,guard?0x193b38:0x111b28,4);
+    const int mark=hit?dark:lamp;
+    color(mark);cairo_set_line_width(cr,1.4);
+    cairo_move_to(cr,555,17);cairo_line_to(cr,561,19);cairo_line_to(cr,561,23);
+    cairo_curve_to(cr,561,27,558,30,555,31);
+    cairo_curve_to(cr,552,30,549,27,549,23);cairo_line_to(cr,549,19);
+    cairo_close_path(cr);cairo_stroke(cr);
+    line(552,24,554,24,mark);line(554,24,555,22,mark);
+    line(555,22,556,26,mark);line(556,26,557,24,mark);line(557,24,558,24,mark);
+    text(613,28,guard?"Guard 0 dBFS":"Guard off",mark,10.6,0,true);
     const char* modes[]={"Off","In","Out","In+Out"};
     for(int j=0;j<4;j++)button(680+51*j,12,50,modes[j],v[P_SPECTRUM]==j,0xc0cfdf);
     button(895,12,36,v[P_ENABLED]?"ON":"OFF",v[P_ENABLED],mint);
@@ -70,23 +83,35 @@ void paint(cairo_t* cr){
     const int blue=0xaac0ff,orange=0xff9975;
     text(68,68,"—  In",blue,11,-1,true);text(121,68,"—  Out",orange,11,-1,true);
     text(185,68,"—  Peak",0xffd0af,11,-1,true);
+    text(255,68,"—  Threshold",accent,11,-1,true);
+    text(351,68,"╌╌  Makeup",accent,11,-1,true);
     const char* monitor[]={"Mix","Band only","Transient","Sustain","All transients","All sustain","Delta"};
     std::snprintf(s,sizeof(s),"Band %d    /    %.0f – %.0f Hz      %s",active+1,edges[active],edges[active+1],
                   v[P_ENABLED]?monitor[mon]:"Bypassed");
     text(right,68,s,accent,12,1,true);
     box(left,top,right-left,bottom-top,0x151f2c,1);
     box(freqX(edges[active]),top,freqX(edges[active+1])-freqX(edges[active]),bottom-top,accent,0,.08);
-    for(int i=0;i<=6;i++){
-        double b=dbY(-10*i);
+    for(int i=0;i<=8;i++){
+        double b=dbY(-12*i);
         line(left,b,right,b,0x394857,1,.7);
-        std::snprintf(s,sizeof(s),"%d",-10*i);text(left-8,b+3,s,muted,10,1);
+        std::snprintf(s,sizeof(s),"%d",-12*i);
+        if(i<=5)text(left-8,b+3,s,muted,10,1);
+        if(i==1||i%2==0)text(right+17,b+3,s,muted,10);
+    }
+    for(int db=-30;db<=30;db+=15){
+        const double b=gainY(db);
+        if(!db)line(left,b,right,b,0xb7ccd5,1,.35);
+        line(left-5,b,left,b,muted);
+        std::snprintf(s,sizeof(s),db?"%+d":"%d",db);
+        text(left-8,b+3,s,db?muted:ink,10,1,!db);
     }
     for(int f:{20,30,40,50,60,70,80,90,100,150,200,300,400,500,600,700,800,900,1000,1500,2000,3000,4000,5000,6000,7000,8000,9000,10000,15000,20000}){
         double x=freqX(f);bool major=f==20||f==50||f==100||f==200||f==500||f==1000||f==2000||f==5000||f==10000||f==20000;
         line(x,top,x,bottom,0x435064,1,major?.53:.23);
-        if(major){std::snprintf(s,sizeof(s),f>=1000?"%dk":"%d",f>=1000?f/1000:f);text(x,313,s,muted,10);}
+        for(int j=1;major&&j<n;j++)if(std::abs(x-freqX(edges[j]))<19)major=false;
+        if(major){std::snprintf(s,sizeof(s),f>=1000?"%dk":"%d",f>=1000?f/1000:f);text(x-(f==20000?12:0),313,s,muted,10);}
     }
-    text(49,313,"dB",muted,10);
+    text(49,313,"dB",muted,10);text(right+19,313,"dBFS",muted,9);
     if(mode&&v[P_ENABLED]){
         cairo_save(cr);cairo_rectangle(cr,left,top,right-left,bottom-top);cairo_clip(cr);
         for(int k=0;k<3;k++){
@@ -111,24 +136,39 @@ void paint(cairo_t* cr){
         double t=v[slot(P_B1_THRESHOLD,id)],row=dbY(t);
         if(i>0){
             line(a,top,a,bottom,0x91a2ba,1.3,.65);
-            box(a-5,272,10,20,0x607589,3);
-            line(a-1,277,a-1,287,ink);line(a+2,277,a+2,287,ink);
+            box(a-6,299,12,20,0x607589,3);
+            line(a-1,304,a-1,314,ink);line(a+2,304,a+2,314,ink);
         }
         line(a,row,b,row,col,1.5,.88);
         auto r=std::min(i==active?14.:11.,(b-a)*.39);
         circle(mid,row,r+2,col);circle(mid,row,r,i==active?col:dark);
         std::snprintf(s,sizeof(s),"%d",i+1);text(mid,row+3,s,i==active?dark:col,r<10?9:11,0,true);
-        if(b-a>156){
-            std::snprintf(s,sizeof(s),"%.1f dB",t);box(mid+16,row-9,58,18,dark,3);
-            text(mid+44,row+4,s,col,10,0,true);
+        if(b-a>=88){
+            const bool beside=b-a>164&&(row>115||b-a>211);
+            const double tx=beside?mid+46:mid,ty=beside?row:row<138?row+26:row-26;
+            std::snprintf(s,sizeof(s),"%.1f dB",t);box(tx-29,ty-9,58,18,dark,3);
+            text(tx,ty+4,s,col,10,0,true);
         }
+        const double gain=v[slot(P_B1_MAKEUP,id)],gy=gainY(gain);
+        const double dash[]={5.,5.};
+        cairo_set_dash(cr,dash,2,0);
+        line(a+1,gy,b-1,gy,dark,3,.75);
+        line(a+1,gy,b-1,gy,bandColor,i==active?1.8:1.3);
+        cairo_set_dash(cr,nullptr,0,0);
+        const double w=b-a>=88?65:b-a>=63?44:std::min(23.,b-a-4);
+        box(mid-w/2,gy-10,w,20,bandColor,5);
+        if(i!=active)box(mid-w/2+1,gy-9,w-2,18,dark,4);
+        if(w>=44)std::snprintf(s,sizeof(s),std::abs(gain)<.05?"%.1f%s":"%+.1f%s",
+            gain,w>=65?" dB":"");
+        else std::snprintf(s,sizeof(s),"%s",gain<0?"−":gain>0?"+":"0");
+        text(mid,gy+3.5,s,i==active?dark:bandColor,10,0,true);
         phones(phoneX(i),94,mon==1&&selected==id,bandColor);
     }
-    text(894,62,"PEAK",muted,9,0,true);
+    text(894,62,"PEAK PRE",muted,9,0,true);
     text(894,76,number(v[P_PEAK]),v[P_PEAK]>0?0xff877e:mint,12,0,true);
     for(int i=0;i<2;i++){
         double a=875+25*i;
-        box(a,top,12,bottom-top,0x293547,3);
+        box(a,levelTop,12,bottom-levelTop,0x293547,3);
         double b=dbY(v[i?P_OUT_METER:P_IN_METER]);
         box(a,b,12,bottom-b,i?orange:blue,2);
         text(a+6,313,i?"Out":"In",i?orange:blue,10,0,true);
@@ -143,17 +183,18 @@ void paint(cairo_t* cr){
         box(a+1,333,step-8,43,i==active?0x253339:0x111a26,5);
         std::snprintf(s,sizeof(s),"• Band %d",i+1);text(a+9,349,s,col,11,-1,true);
         const bool unity=!v[slot(P_B1_ON,id)]||v[slot(P_B1_RATIO,id)]==1;
-        double gr=unity?0:v[P_GR1+3*id];std::snprintf(s,sizeof(s),"−%.1f dB",gr);
+        double gr=unity||!v[P_ENABLED]?0:v[P_GR1+3*id];std::snprintf(s,sizeof(s),gr<.05?"%.1f dB":"−%.1f dB",gr);
         text(a+step-15,349,!v[slot(P_B1_ON,id)]?"OFF":unity?"1:1":s,col,10,1,true);
         std::snprintf(s,sizeof(s),"%.0f – %.0f Hz",edges[i],edges[i+1]);text(a+9,366,s,ink,10,-1);
-        box(a+3,373,(step-12)*clip(gr/24.),3,col,1);
+        const double fill=(step-12)*clip(gr/24.);
+        box(a+3,373,step-12,3,dark,1);box(a+step-9-fill,373,fill,3,col,1);
     }
     for(int i=0;i<2;i++){
         box(826+53*i,332,47,45,i?0x273342:0x26433e,6);
         text(850+53*i,361,i?"−":"+",i?ink:mint,22,0,true);
     }
     box(30,386,896,136,0x1d2633,7);
-    for(int a:{164,557,711,854})line(a,395,a,514,0x3c4754);
+    for(int a:{164,569,770})line(a,395,a,514,0x3c4754);
     button(42,395,49,v[slot(P_B1_ON,selected)]?"ON":"OFF",v[slot(P_B1_ON,selected)],accent);
     button(98,395,54,"SOLO",v[slot(P_B1_SOLO,selected)],0xffcf77);
     box(42,429,110,80,0x101925,5);
@@ -183,27 +224,31 @@ void paint(cairo_t* cr){
         box(298,405,54*range/80,4,accent,2);
         circle(298+54*range/80,407,4,accent);
         std::snprintf(s,sizeof(s),"%.0f dB",range);text(397,411,s,accent,10,1,true);
-    }else text(328,411,"← Gate · Exp · 1:1 · Comp →",muted,10);
-    text(407,411,"GR",muted,10,-1,true);
-    double gr=idle?0:v[P_GR1+3*selected];box(429,404,58,6,dark,2);
-    double g=58*clip(gr/24);box(487-g,404,g,6,accent,2);
-    std::snprintf(s,sizeof(s),"−%.1f dB",gr);text(549,411,off?"OFF":idle?"IDLE":s,idle?idleColor:accent,11,1,true);
-    text(565,411,"TRANSIENT",sleep?shade:muted,10,-1,true);
-    const float shape=v[P_SHAPE1+3*selected];
+    }else text(559,411,"← Gate · Exp · 1:1 · Comp →",muted,10,1);
+    text(578,411,"TRANSIENT",sleep?shade:muted,10,-1,true);
+    const float shape=off||sleep||!v[P_ENABLED]?0:v[P_SHAPE1+3*selected];
+    const double growth=27*std::clamp(shape/24.,-1.,1.);
+    box(649,403,54,7,dark,2);
+    box(676+std::min(0.,growth),403,std::abs(growth),7,shade,1);
+    line(676,401,676,412,muted);
     std::snprintf(s,sizeof(s),std::abs(shape)<.05f?"0.0 dB":"%+.1f dB",shape);
-    text(702,411,off?"OFF":sleep?"IDLE":s,shade,11,1,true);
-    text(782,411,"DETECTION",sleep?shade:muted,10,0,true);
-    text(889,411,"OUTPUT",muted,10,0,true);
+    text(762,411,off?"OFF":sleep?"IDLE":s,shade,11,1,true);
+    text(848,411,"DETECTION",sleep?shade:muted,10,0,true);
     for(int i=0;i<dialCount;i++){
         const bool gray=(off&&i<6)||(idle&&(i==0||i==2||i==3||i==4))||(sleep&&i>=6&&i<=9);
         int p=dialPort(i,selected),c=p==P_TRIM?ink:gray?idleColor:accent;
-        double a=knobX[i],b=468,from=pi*.75,end=pi*2.25,t=from+pos(p)*(end-from);
-        text(a-(i==6||i==7?10:0),438,i==4&&gate?"Hyst.":labels[i],gray?idleColor:0xc0d0e0,10.8);
+        double a=knobX[i],b=knobY(i),from=pi*.75,end=pi*2.25,t=from+pos(p)*(end-from);
+        if(p==P_TRIM){
+            line(790,531,790,557,0x465063);
+            text(a-20,b+4,labels[i],muted,11,1);
+        }else text(a-(i==6||i==7?10:0),438,i==4&&gate?"Hyst.":labels[i],gray?idleColor:0xc0d0e0,10.8);
         if(i==6||i==7)phones(cueX(i),434,mon==i-4,c);
+        cairo_save(cr);
+        if(p==P_TRIM){cairo_translate(cr,a,b);cairo_scale(cr,.5,.5);cairo_translate(cr,-a,-b);}
         circle(a,b,24,0x0d1521);
         cairo_set_line_width(cr,3);color(gray?0x50545c:0x435268);
         cairo_arc(cr,a,b,23,from,end);cairo_stroke(cr);
-        double zero=i>=6||i==1?pi*1.5:from;
+        double zero=i>=5||i==1?pi*1.5:from;
         color(c);cairo_arc(cr,a,b,23,std::min(zero,t),std::max(zero,t));cairo_stroke(cr);
         cairo_pattern_t* light=cairo_pattern_create_radial(a-4,b-11,1,a,b,21);
         cairo_pattern_add_color_stop_rgb(light,0,.36,gray?.36:.43,gray?.36:.5);
@@ -211,6 +256,7 @@ void paint(cairo_t* cr){
         cairo_set_source(cr,light);cairo_arc(cr,a,b,18.3,0,2*pi);cairo_fill(cr);
         cairo_pattern_destroy(light);
         line(a+std::cos(t)*7,b+std::sin(t)*7,a+std::cos(t)*16,b+std::sin(t)*16,gray?idleColor:ink,2.7);
+        cairo_restore(cr);
         if(i==1){
             if(gate)std::snprintf(s,sizeof(s),"GATE");
             else if(expand)std::snprintf(s,sizeof(s),v[p]<1.05f?"1:%.2f":"1:%.1f",v[p]);
@@ -220,20 +266,21 @@ void paint(cairo_t* cr){
             const char* fmt=i==8||i==9?"%.1f%%":i==2?"%.1f ms":i==3?"%.0f ms":v[p]>.05?"%+.1f dB":"%.1f dB";
             std::snprintf(s,sizeof(s),fmt,v[p]);
         }
-        text(a,508,s,gray?idleColor:ink,11.5,0,true);
+        if(p==P_TRIM)text(924,b+4,s,ink,11,1,true);
+        else text(a,508,s,gray?idleColor:ink,11.5,0,true);
     }
     text(30,548,"Detector",muted,11,-1);
     const char* det[]={"Classic","Linked","Dual Mono"};
-    button(90,531,103,det[int(v[P_DETECTOR])],false,mint);
-    text(204,548,"Link",muted,11,-1);
-    button(235,531,136,v[P_DETECTOR]==2?"Independent":v[P_LINK]?"Louder channel":"L/R average",false,mint);
-    button(389,531,96,"Bass Mono",v[P_MONO],mint);
-    std::snprintf(s,sizeof(s),"%d / 12 BANDS",n);text(559,548,s,mint,10,0,true);
-    text(627,548,"ALL",muted,10,1,true);
+    button(85,531,90,det[int(v[P_DETECTOR])],false,mint);
+    text(182,548,"Link",muted,11,-1);
+    button(212,531,122,v[P_DETECTOR]==2?"Independent":v[P_LINK]?"Louder channel":"L/R average",false,mint);
+    button(341,531,82,"Bass Mono",v[P_MONO],mint);
+    std::snprintf(s,sizeof(s),"%d / 12",n);text(463,548,s,mint,10,0,true);
+    text(526,548,"ALL",muted,10,1,true);
     for(int j=0;j<3;j++){
-        int a=638+110*j,w=j==2?68:104;
-        button(a,531,w,j==0?"    Transients":j==1?"    Sustain":"    Δ",mon==4+j,mint);
-        phones(a+14,543,mon==4+j,mint);
+        int a=cueStart[j],w=cueStart[j+1]-a-4;
+        button(a,531,w,j==0?"      Transients":j==1?"      Sustain":"     Δ",mon==4+j,mint);
+        phones(a+12,543,mon==4+j,mint);
     }
     cairo_restore(cr);
 }

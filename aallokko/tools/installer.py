@@ -58,13 +58,17 @@ def inventory():
     return {entry["uri"]: entry["name"] for entry in request("/effect/list")}
 
 
-def verify():
+def verify(guard):
     query = "?uri=" + quote(URI, safe="")
     meta = request("/effect/get" + query)
     uncached = request("/effect/get_non_cached" + query)
     p = meta["ports"]
     gui = meta.get("gui") or {}
-    return (meta["name"] == NAME and int(meta["minorVersion"]) == 4 and int(meta["microVersion"]) == 0
+    version = (int(meta["minorVersion"]), int(meta["microVersion"]))
+    if guard and not ("guard" in {x["symbol"] for x in p["control"]["input"]} and
+                      "guard_active" in {x["symbol"] for x in p["control"]["output"]}):
+        return False
+    return (meta["name"] == NAME and version == ((8,0) if guard else (6,6))
             and len(p["audio"]["input"]) == len(p["audio"]["output"]) == 2
             and PORTS <= {port["symbol"] for port in p["control"]["input"]}
             and {"gr1","shape1","level1","level12","gr12","shape12","peak","in_meter","out_meter"} <= {port["symbol"] for port in p["control"]["output"]}
@@ -73,14 +77,14 @@ def verify():
             <= {preset["uri"] for preset in uncached.get("presets", [])})
 
 
-def install(data, write):
+def install(data, write, guard):
     device = request("/system/info")
     if device.get("platform") != "dwarf" or device.get("bin_compat") != "aarch64-a35":
         raise RuntimeError("Yhdistetty laite ei ole tuettu MOD Dwarf.")
     before = inventory()
     if URI in before:
         print("Tunniste on jo käytössä. Asennusta ei muutettu.")
-        if not verify():
+        if not verify(guard):
             raise RuntimeError("Laitteen versio tai ominaisuudet poikkeavat paketista.")
         print("Laitteen portit, versio, paneeli ja esiasetukset tarkistettu.")
         return
@@ -96,26 +100,27 @@ def install(data, write):
     for _ in range(6):
         time.sleep(1)
         after = inventory()
-        if URI in after and before.keys() <= after.keys() and verify():
+        if URI in after and before.keys() <= after.keys() and verify(guard):
             print("Aallokko Dynamics Shaper on asennettu. Päivitä MOD-editorin näkymä.")
             return
     raise RuntimeError("Asennusta ei voitu varmistaa. Tarkista tila valinnalla --status.")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Aallokko Dynamics Shaper 0.3.1, MOD Dwarf")
+    parser = argparse.ArgumentParser(description="Aallokko Dynamics Shaper 0.3.2, MOD Dwarf")
     options = parser.add_mutually_exclusive_group()
     options.add_argument("--check", action="store_true", help="Tarkista paketti paikallisesti (oletus).")
     options.add_argument("--status", action="store_true", help="Tarkista USB-yhteys ja asennuksen tila.")
     options.add_argument("--install", action="store_true", help="Asenna vain puuttuva plugari.")
     args = parser.parse_args()
     with zipfile.ZipFile(sys.argv[0]) as z:
+        guard = "guard" in z.namelist()
         data = z.read("bundle.tar.gz")
         if hashlib.sha256(data).hexdigest() != z.read("SHA256").decode():
             raise RuntimeError("Paketin tarkistussumma ei täsmää.")
-    print("Aallokko Dynamics Shaper 0.3.1, Dwarf. Paketti OK.", flush=True)
+    print("Aallokko Dynamics Shaper 0.3.2, Dwarf. Paketti OK.", flush=True)
     if args.status or args.install:
-        install(data, args.install)
+        install(data, args.install, guard)
 
 
 if __name__ == "__main__":

@@ -3,6 +3,10 @@
 #include "engine.h"
 #include "display.h"
 #include "spectrum.h"
+#ifdef AALLOKKO_HAS_GUARD
+#include "guard.h"
+_Static_assert(P_GUARD==247&&P_GUARD_ACTIVE==248,"optional guard ports");
+#endif
 #include <stdlib.h>
 
 _Static_assert((int)B_STRIDE==(int)STRIDE,"slot layout");
@@ -21,6 +25,10 @@ typedef struct {
     const LV2_Atom_Sequence *events;
     LV2_Atom_Sequence *notify;
     unsigned display_left;
+#ifdef AALLOKKO_HAS_GUARD
+    OutputGuard guard;
+    unsigned guard_left;
+#endif
 } Plugin;
 
 static void reset(LV2_Handle handle) {
@@ -28,6 +36,10 @@ static void reset(LV2_Handle handle) {
     engine_init(&x->engine,x->engine.rate);
     x->started=x->reset_down=false;
     x->held=0;x->display_left=0;
+#ifdef AALLOKKO_HAS_GUARD
+    guard_init(&x->guard,x->engine.rate);
+    x->guard_left=0;
+#endif
     x->meters[0]=x->meters[1]=-100;
     for(int i=0;i<MAXB;i++){x->levels[i]=-100;x->gr[i]=0;}
     analyser_reset(&x->main,0);analyser_reset(&x->post,0);
@@ -123,7 +135,16 @@ static void run(LV2_Handle h,uint32_t n){
     }
     const float *il=x->port[P_IN_L],*ir=x->port[P_IN_R];
     float *ol=x->port[P_OUT_L],*or=x->port[P_OUT_R];
-    float inpeak=0,outpeak=0;
+    float inpeak=0,outpeak=0,prepeak=0;
+#ifdef AALLOKKO_HAS_GUARD
+    // Older hosts without the optional control retain their original signal.
+    const bool guard_on=enabled&&x->port[P_GUARD]&&choice(read_port(x,P_GUARD));
+    if(guard_on!=x->guard.enabled){
+        x->meters[1]=-100;
+        x->guard.enabled=guard_on;
+    }
+    x->guard.hit=false;
+#endif
     clear_meters(e);
     if(!enabled&&e->wet==0){
         for(uint32_t i=0;i<n;++i){
@@ -138,7 +159,12 @@ static void run(LV2_Handle h,uint32_t n){
             if(mode&1)analyse(&x->main,a,b);
             engine_tick(e,&a,&b);
             if(!isfinite(a)||!isfinite(b)){a=0;b=0;}
-            outpeak=fmaxf(outpeak,fmaxf(fabsf(a),fabsf(b)));
+            float peak=fmaxf(fabsf(a),fabsf(b));
+            prepeak=fmaxf(prepeak,peak);
+#ifdef AALLOKKO_HAS_GUARD
+            peak=guard_process(&x->guard,&a,&b,peak);
+#endif
+            outpeak=fmaxf(outpeak,peak);
             if(mode==2)analyse(&x->main,a,b);
             else if(mode==3)analyse(&x->post,a,b);
             if(ol)ol[i]=a;
@@ -148,12 +174,22 @@ static void run(LV2_Handle h,uint32_t n){
     }
     if(!enabled&&e->wet==0&&e->current.n){
         engine_init(e,e->rate);
-        x->held=0;inpeak=outpeak=0;
+        x->held=0;inpeak=outpeak=prepeak=0;
+#ifdef AALLOKKO_HAS_GUARD
+        x->guard.gain=1.;
+#endif
         for(int i=0;i<MAXB;i++){x->levels[i]=-100;x->gr[i]=0;}
         x->meters[0]=x->meters[1]=-100;
     }
     const float fall=38.f*n/e->rate;
-    x->held=fmaxf(x->held,outpeak);
+    x->held=fmaxf(x->held,prepeak);
+#ifdef AALLOKKO_HAS_GUARD
+    // Hold brief attacks long enough for the MOD control polling interval.
+    if(!guard_on)x->guard_left=0;
+    else if(x->guard.hit)x->guard_left=(unsigned)(.2*e->rate);
+    else x->guard_left=x->guard_left>n?x->guard_left-n:0;
+    output(x,P_GUARD_ACTIVE,x->guard_left?1.f:0.f);
+#endif
     x->meters[0]=fmaxf(x->meters[0]-fall,db(inpeak));
     x->meters[1]=fmaxf(x->meters[1]-fall,db(outpeak));
     output(x,P_PEAK,fminf(72,db(x->held)));

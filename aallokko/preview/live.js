@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Live packets hold 522 readouts, a generation and a sequence number, then
+// Live packets hold 40 meters, pre-Guard peak, generation and sequence, then
 // 1024 frames of input/output stereo. Return buffers to the audio thread.
 // Drop only visual frames when the display falls behind.
 class MonitorWorklet extends (globalThis.AudioWorkletProcessor||Object) {
     constructor({processorOptions:{module,cfg}}){
         super();
         this.engine=makeProcessor(module);
-        this.pool=Array.from({length:3},()=>new Float32Array(524+4096));
+        this.pool=Array.from({length:3},()=>new Float32Array(43+4096));
+        this.pendingPeak=-100;
         this.pos=this.generation=this.serial=0;
         this.pipe=null;
         this.apply(cfg);
@@ -20,7 +21,13 @@ class MonitorWorklet extends (globalThis.AudioWorkletProcessor||Object) {
                 if(this.pos&&this.frame)this.pool.push(this.frame);
                 this.frame=null;this.dirty=false;
                 this.engine.api.init();this.generation=data.reset;
+                this.engine.api.set_guard(data.guardOn!==false);
+                this.pendingPeak=-100;
                 this.pos=this.serial=0;this.apply(data.cfg);
+            }else if(typeof data.guardOn==='boolean'){
+                this.generation=data.generation;
+                this.engine.api.set_guard(data.guardOn);
+                if(this.pos)this.dirty=true;
             }else this.apply(data);
         };
     }
@@ -38,7 +45,7 @@ class MonitorWorklet extends (globalThis.AudioWorkletProcessor||Object) {
         for(let i=0;i<l.length;){
             const n=Math.min(128,l.length-i,1024-this.pos);
             if(!this.pos)this.frame=this.pool.pop();
-            const frame=this.frame,j0=524+this.pos;
+            const frame=this.frame,j0=43+this.pos;
             for(let j=0;j<n;j++){
                 proc.l[j]=l[i+j];proc.r[j]=r[i+j];
                 if(frame&&this.mask){
@@ -55,9 +62,15 @@ class MonitorWorklet extends (globalThis.AudioWorkletProcessor||Object) {
             this.pos+=n;i+=n;
             if(ready){
                 this.pos=0;this.serial++;
+                // A short hit must reach the indicator even if the display
+                // worker has no free buffers. Release alone sends no flashes.
+                if(proc.api.guard_hit())this.port.postMessage({guard:this.generation});
+                this.pendingPeak=Math.max(this.pendingPeak,proc.frame[522]);
                 if(frame&&this.pipe){
                     for(let k=0;k<40;k++)frame[k]=proc.frame[k];
-                    frame[2]=this.dirty?0:this.mask;frame[522]=this.generation;frame[523]=this.serial;
+                    frame[2]=this.dirty?0:this.mask;
+                    frame[40]=this.pendingPeak;frame[41]=this.generation;frame[42]=this.serial;
+                    this.pendingPeak=-100;
                     this.pipe.postMessage(frame,[frame.buffer]);
                 }else if(frame)this.pool.push(frame);
                 this.frame=null;this.dirty=false;proc.api.clear_levels();
@@ -71,16 +84,16 @@ function analyserWorker(module,pipe,display){
     api._initialize();api.init();
     const src=new Float32Array(api.memory.buffer,api.analysis_input(),4096);
     const fft=new Float32Array(api.memory.buffer,api.meters()+4*40,482);
-    const report=new Float32Array(523);
+    const report=new Float32Array(524);
     let last=0,generation=-1;
     pipe.onmessage=e=>{
         const packet=e.data;
-        const changed=packet[522]!==generation||packet[523]!==last+1;
-        generation=packet[522];last=packet[523];
+        const changed=packet[41]!==generation||packet[42]!==last+1;
+        generation=packet[41];last=packet[42];
         for(let k=0;k<40;k++)report[k]=packet[k];
-        if(packet[2])src.set(packet.subarray(524));
+        if(packet[2])src.set(packet.subarray(43));
         api.analyse_frame(packet[2],changed);
-        report.set(fft,40);report[522]=generation;
+        report.set(fft,40);report[522]=packet[40];report[523]=generation;
         pipe.postMessage(packet,[packet.buffer]);
         display(report);
     };
@@ -89,7 +102,7 @@ function attachDisplay(node){
     const {port1,port2}=new MessageChannel();
     let lastDraw=0;
     const show=data=>{
-        if(!track||!visible||document.hidden||data[522]!==generation)return;
+        if(!track||!visible||document.hidden||data[523]!==generation)return;
         const now=performance.now();
         setLevels(data,now);
         if(now-lastDraw<33)return;

@@ -2,6 +2,7 @@
 #include "DistrhoPlugin.hpp"
 #include "lv2.h"
 #include "Schema.hpp"
+#include "VstMakeup.hpp"
 #include "DisplayClient.hpp"
 #include <algorithm>
 #include <atomic>
@@ -16,6 +17,7 @@ class Processor final : public Plugin {
     DisplayClient display;
     LV2_Handle instance = nullptr;
     float ports[N_PORTS] = {};
+    VstMakeup makeup;
     std::atomic<float> meters[N_METERS];
     std::atomic<bool> requested{false};
     uint32_t reporting = 0;
@@ -35,7 +37,7 @@ class Processor final : public Plugin {
         for (unsigned p: output_ports) dsp->connect_port(instance,p,&ports[p]);
     }
 public:
-    Processor() : Plugin(N_INPUTS,0,0) {
+    Processor() : Plugin(VstMakeup::count,0,0) {
         for (const Spec& s: bounds) ports[s.port]=s.initial;
         for (unsigned i=0;i<N_METERS;++i) meters[i].store(meterDefault(output_ports[i]));
         prepare(getSampleRate());
@@ -44,15 +46,25 @@ public:
     const char* getLabel() const override { return "AallokkoDynamicsShaper"; }
     const char* getMaker() const override { return DISTRHO_PLUGIN_BRAND; }
     const char* getLicense() const override { return "GPL-2.0-or-later"; }
-    uint32_t getVersion() const override { return d_version(0,3,1); }
+    uint32_t getVersion() const override { return d_version(0,3,2); }
     void initAudioPort(bool input, uint32_t i, AudioPort& p) override {
         Plugin::initAudioPort(input,i,p);
         p.groupId=kPortGroupStereo;
     }
     void initParameter(uint32_t i, Parameter& p) override {
+        if(VstMakeup::isCut(i)){
+            const String number(i-VstMakeup::firstCut+1);
+            p.name=String("Band ")+number+" Makeup cut";
+            p.symbol=String("b")+number+"_makeup_cut";
+            p.hints=kParameterIsAutomatable|kParameterIsBoolean|kParameterIsInteger;
+            p.ranges.min=p.ranges.def=0; p.ranges.max=1;
+            return;
+        }
+        i=VstMakeup::control(i);
         const auto& c=controls[i]; const auto& s=bounds[i];
         p.name=c.name; p.symbol=c.symbol; p.unit=c.unit;
-        p.ranges.min=s.lo; p.ranges.max=s.hi; p.ranges.def=s.initial;
+        p.ranges.min=VstMakeup::index(s.port)>=0?0.f:s.lo;
+        p.ranges.max=s.hi; p.ranges.def=s.initial;
         p.hints=kParameterIsAutomatable;
         if (c.logarithmic) p.hints|=kParameterIsLogarithmic;
         if (c.count) {
@@ -66,11 +78,12 @@ public:
             p.enumValues.values=choices;
         }
     }
-    float getParameterValue(uint32_t i) const override { return ports[bounds[i].port]; }
+    float getParameterValue(uint32_t i) const override { return makeup.read(i,ports); }
     void setParameterValue(uint32_t i,float v) override {
-        if (i>=N_INPUTS || !std::isfinite(v)) return;
-        const Spec& s=bounds[i];
-        ports[s.port]=std::clamp(controls[i].count?std::round(v):v,s.lo,s.hi);
+        if (i>=VstMakeup::count || !std::isfinite(v)) return;
+        const auto p=makeup.decode(i,v,ports);
+        const Spec& s=bounds[param[p]];
+        ports[p]=std::clamp(controls[param[p]].count?std::round(v):v,s.lo,s.hi);
     }
     void sampleRateChanged(double r) override { prepare(r); }
     void activate() override { if(instance) dsp->activate(instance); }

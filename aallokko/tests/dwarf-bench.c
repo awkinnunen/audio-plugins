@@ -13,6 +13,10 @@ static void measure(const LV2_Descriptor *lib,const char *name,int turn,int whic
     int index=0;
     for(int p=0;p<N_PORTS;++p)if(bounds[p].input)x.p[p]=params[index++];
     assert(index==N_INPUTS);
+#ifdef AALLOKKO_HAS_GUARD
+    // Compare the installed binary with the new build in both states.
+    x.p[P_GUARD]=which==2;
+#endif
     double seconds=0,times[COUNT];
     float peak=0;int frames=0;
     for(int j=-WARM;j<COUNT;j++){

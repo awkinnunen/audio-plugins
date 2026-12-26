@@ -24,7 +24,7 @@ let pending=false,hover=-1,moving=false,expanded=false,compact=false,pageSize=5;
 const spec={
     threshold:['Threshold',-60,0,-24,'dB',.1],ratio:['Ratio',.05,20,1,':1',.1,true],
     attack:['Attack',.1,100,10,'ms',.1,true],release:['Release',1,500,80,'ms',1,true],
-    knee:['Knee',0,8,0,'dB',.1],makeup:['Makeup',0,30,0,'dB',.1],
+    knee:['Knee',0,8,0,'dB',.1],makeup:['Makeup',-30,30,0,'dB',.1],
     punch:['Punch',-12,12,0,'dB',.1],sustain:['Sustain',-12,12,0,'dB',.1],
     trim:['Trim',-12,12,0,'dB',.1]
 };
@@ -127,18 +127,27 @@ function buildBands(){
         add('u',add('i',btn));
         const node=add('button',markers,'node',i+1);
         node.style.setProperty('--ink',b.color);
-        node.title='Drag up or down for threshold. Double-click to toggle processing.';
-        btn.title='Slot '+b.id+' · Select band. Double-click to toggle processing.';
+        node.title='Threshold · Drag down from 0 dBFS. Double-click to toggle processing.';
+        const gain=add('button',markers,'makeup-node');
+        gain.style.setProperty('--ink',b.color);
+        gain.title='Makeup · Drag up to boost or down to cut. Double-click for 0 dB.';
+        btn.title='Slot '+b.id+' · Gain reduction. Select band. Double-click to toggle processing.';
         for(const target of [btn,node]){
             target.onclick=()=>choose(i);
             target.ondblclick=e=>{e.stopPropagation();selected=i;b.on=!b.on;change();};
         }
-        node.onpointerdown=e=>{
-            choose(i);const y=local(e)[1],base=b.threshold;
-            drag(node,e,ev=>{set('threshold',base-(local(ev)[1]-y)*96/(bottom-top)*(ev.shiftKey?.2:1));});
-        };
-        node.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();choose(i);set('threshold',b.threshold+(e.key==='ArrowUp'?1:-1)*(e.shiftKey?.1:1));}});
-        b.btn=btn;b.node=node;b.phones=cueButton(markers,1,'',i);
+        gain.onclick=()=>choose(i);
+        gain.ondblclick=e=>{e.stopPropagation();choose(i);set('makeup',0);};
+        for(const [el,key] of [[node,'threshold'],[gain,'makeup']]){
+            el.onpointerdown=e=>dragLevel(e,i,key);
+            el.onkeydown=e=>{
+                if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+                e.preventDefault();choose(i);
+                set(key,e.key==='Home'?spec[key][1]:e.key==='End'?spec[key][2]:
+                    b[key]+(e.key==='ArrowUp'?1:-1)*(e.shiftKey?.1:1));
+            };
+        }
+        b.btn=btn;b.node=node;b.gain=gain;b.phones=cueButton(markers,1,'',i);
     });
     for(let i=1;i<edges.length-1;i++){
         const grip=add('button',markers,'xover');
@@ -189,14 +198,14 @@ function syncCompressor(){
     $('[data-key=knee] input').title=gate?'Hysteresis · Distance below threshold to start closing':'Knee · Smooth the transition at threshold';
     face.classList.toggle('compressor-idle',idle);
     face.classList.toggle('band-off',!b.on);
-    $('.gain-display').title=!b.on?'Band off · Settings retained':idle?'1:1 · Turn Ratio to enable dynamics. Makeup stays active.':'Gain reduction';
+    $('.section-mode').title=!b.on?'Band off · Settings retained':idle?'1:1 · Turn Ratio to enable dynamics. Makeup stays active.':'Gain reduction appears on each band below the spectrum';
     for(const b of bands)b.node.style.setProperty('--ink',compressorIdle(b)?'#a6abb2':b.color);
 }
 function syncShaper(){
     const idle=shaperIdle(bands[selected]);
     face.classList.toggle('shaper-idle',idle);
-    $('.tg').title=!bands[selected].on?'Band off · Transient and sustain monitoring remains available':idle?'Detector idle · Adjust Punch or Sustain, or monitor transients or sustain':
-        'Instantaneous transient gain, left channel in Dual Mono';
+    $('.shape-meter').title=!bands[selected].on?'Band off · Transient and sustain monitoring remains available':idle?'Detector idle · Adjust Punch or Sustain, or monitor transients or sustain':
+        'Transient gain · Cut to the left, boost to the right. Left channel in Dual Mono.';
 }
 function updateSelection(){
     const current=bands[selected];
@@ -206,10 +215,10 @@ function updateSelection(){
     syncShaper();
     syncCompressor();
     bands.forEach((b,i)=>{
-        for(const node of [b.btn,b.node]){
+        for(const node of [b.btn,b.node,b.gain]){
             press(node,i===selected);node.classList.toggle('off',!b.on);
         }
-        b.node.setAttribute('aria-label','Band '+(i+1)+', threshold '+b.threshold.toFixed(1)+' dB');
+        levelLabels(b,i);
     });
     $('.enable').textContent=current.on?'ON':'OFF';press($('.enable'),current.on);press($('.solo'),current.solo);
     $('.total').textContent=bands.length+' / 12 BANDS';
@@ -253,6 +262,7 @@ function set(k,val){
         if(timing(k)){bands[selected].reference=false;syncReference();}
     }
     if(amount(k))syncShaper();
+    if(k==='makeup'||k==='threshold')levelLabels(bands[selected],selected);
     syncDial(k);updateEngine();schedule();
 }
 const dials={};
@@ -285,6 +295,8 @@ for(const k of keys){
     if(k==='punch'||k==='sustain')cueButton(caption,k==='punch'?2:3,'');
     const input=add('input',knob);input.type='range';input.min=min;input.max=max;input.step=delta;
     input.title=label+' · Drag vertically, Shift for fine adjustment, double-click to reset';
+    if(k==='trim')input.title='Trim · Output of all bands · Double-click for 0 dB';
+    if(k==='makeup')input.title='Makeup · Gain of the selected band · Double-click for 0 dB';
     if(k==='ratio'){
         input.step='any';
         input.title='Left · expand down to Gate. Centre · 1:1. Right · compress. Double-click to reset.';
@@ -343,6 +355,31 @@ $('.link').onchange=e=>{link=e.target.selectedIndex;change();};
 for(const button of all('[data-mode]'))button.onclick=()=>{
     spectrum=+button.dataset.mode;maxOut.fill(-100);liveOut.fill(-100);liveIn.fill(-100);lastFrame=0;change();
 };
+// Shared by the standalone preview and Guard-capable MOD hosts.
+function createGuard(click){
+    const button=add('button',$('.zm-top'),'gain-guard');
+    button.type='button';
+    button.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2 14 3.5V7c0 3.7-2.8 6.3-6 7.8C4.8 13.3 2 10.7 2 7V3.5Z"/><path d="M5 8h1.6l1-2.5L9 10l.9-2H11"/></svg>';
+    const label=add('span',button);
+    $('.scope-label').before(button);
+    $('.peak').title='Peak before Guard (dBFS) · Click to reset';
+    $('.peak').setAttribute('aria-label','Reset peak hold before Guard');
+    button.setAttribute('aria-label','Guard · 0 dBFS stereo limiter');
+    button.onclick=click;
+    let enabled;
+    return {
+        set(on){
+            if(enabled===on)return;
+            enabled=on;
+            press(button,on);
+            label.textContent=on?'Guard 0 dBFS':'Guard off';
+            button.title='0 dBFS stereo limiter · 100 ms release · Click to '+(on?'bypass':'enable');
+            button.classList.remove('active');
+            meterOut=-100;liveOut.fill(-100);maxOut.fill(-100);until.fill(0);
+        },
+        light(hit){button.classList.toggle('active',enabled&&hit);}
+    };
+}
 @@audio@@
 @@view@@
 @@end@@

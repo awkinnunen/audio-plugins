@@ -12,7 +12,9 @@ try:
     essential=utils.get_plugin_info_essentials(uri)
     Path('build/mod-info.json').write_text(json.dumps(meta))
     Path('build/mod-presets.json').write_text(json.dumps(other))
-    assert meta['name']=='Aallokko Dynamics Shaper' and meta['minorVersion']==6 and meta['microVersion']==2
+    expected=(8,0)
+    assert schema['keys'][247:]==['guard','guard_active']
+    assert meta['name']=='Aallokko Dynamics Shaper' and (meta['minorVersion'],meta['microVersion'])==expected
     assert {p['uri'] for p in other['presets']}=={uri+'#'+k for k in schema['presets']}
     assert set(essential['monitoredOutputs'])=={p['symbol'] for p in schema['outputs'] if not p['symbol'].startswith(('fft','post'))}
     assert len(meta['ports']['audio']['input'])==len(meta['ports']['audio']['output'])==2

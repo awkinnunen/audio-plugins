@@ -35,6 +35,7 @@ for c in s['inputs']:
 lines.append('};')
 lines.append('static constexpr unsigned output_ports[N_METERS]={'+', '.join(str(s['keys'].index(c['symbol'])) for c in s['outputs'])+'};')
 lines.append('inline float meterDefault(unsigned p) {')
+lines.append('    if(p==P_GUARD_ACTIVE)return 0.f;')
 lines.append('    if(p>=P_GR1 && (p-P_GR1)%3!=2)return 0.f;')
 lines.append('    return -100.f; }')
 lines.append('struct Preset { const char *name; float values[N_INPUTS]; };')

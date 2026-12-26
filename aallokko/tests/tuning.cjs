@@ -40,8 +40,8 @@ for(const n of [1,3,12])for(const det of [0,1,2])for(let i=0;i<=6;i++){
 }
 console.log('PASS 50/50 matches unmodified audio sample for sample, 1, 3 and 12 bands, all detectors and monitors');
 }
-function trial(s,l,f,mode=2,punch=0,sustain=0){
-    const c=config(1,mode);c[9]=1;c[13]=0;c[14]=punch;c[15]=sustain;c.set([s,l],177);
+function trial(s,l,f,mode=2,punch=0,sustain=0,makeup=0){
+    const c=config(1,mode);c[9]=1;c[13]=makeup;c[14]=punch;c[15]=sustain;c.set([s,l],177);
     return render(tuned,c,f,320);
 }
 const step=i=>i<4800?0:.1;
@@ -58,14 +58,18 @@ assert(peak(trial(100,50,tail,0,0,24))>peak(trial(0,50,tail,0,0,24)));
 assert(peak(trial(50,100,quiet,0,24))>peak(trial(50,0,quiet,0,24)));
 console.log('PASS Length 0/50/100, step to half-amplitude (ms)',times,'Sensitivity with +25% step',amplitudes.map(v=>v.toFixed(5)));
 let err=0,maxPeak=0;
+// Separate audition renders only add linearly below the output limiter.
 for(const s of [0,50,100])for(const l of [0,50,100])for(const p of [-24,24])for(const k of [-24,24]){
-    const [full,hit,rest]=[0,2,3].map(mode=>trial(s,l,signal,mode,p,k));
+    const [full,hit,rest]=[0,2,3].map(mode=>trial(s,l,signal,mode,p,k,-29));
     for(let i=0;i<full.length;i++){
         err=Math.max(err,Math.abs(full[i]-hit[i]-rest[i]));maxPeak=Math.max(maxPeak,Math.abs(full[i]));
     }
 }
-assert(err<.000003);assert(maxPeak>1);
+assert(err<.000003);assert(maxPeak>.75&&maxPeak<1);
 console.log('PASS ±24 dB at each extreme, transient + sustain reconstruction error',err);
+const hot=trial(50,50,signal,0,24,24);
+assert(hot.every(x=>Math.abs(x)<=1)&&hot.some(x=>Math.abs(x)===1));
+console.log('PASS loud +24 dB Punch and Sustain reach the guard ceiling');
 (async()=>{
     const b=await chromium.launch({executablePath:process.env.BROWSER_BIN||'/opt/brave.com/brave/brave',headless:true,args:['--mute-audio']});
     try{
@@ -88,7 +92,7 @@ console.log('PASS ±24 dB at each extreme, transient + sustain reconstruction er
         const field=k=>q('[data-key='+k+'] .value');
         async function set(k,v){const t=field(k);await t.fill(String(v));await t.press('Enter');}
         const params=()=>page.evaluate(()=>window.params);
-        await page.goto(pathToFileURL('dist/Aallokko-Dynamics-Shaper-0.3.1-Detector.html').href);
+        await page.goto(pathToFileURL('dist/Aallokko-Dynamics-Shaper-0.3.2-Detector.html').href);
         await q('.demo:enabled').waitFor();
         assert.equal(await q('.dial').count(),11);
         assert.equal(await field('punch').inputValue(),'+29.6%');

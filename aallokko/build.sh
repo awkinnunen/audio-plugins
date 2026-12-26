@@ -8,10 +8,13 @@ if [[ ! -x "$cross" ]]; then cross=aarch64-linux-gnu-gcc; fi
 mkdir -p build dist
 python3 -B tools/ports.py
 python3 -B tools/panel.py
+# Keep the verified MOD images in the bundle. Re-render them as needed with
+# node tests/gui.cjs lv2 --render after capturing the meter data.
+platforms=(native dwarf)
 bundle=AallokkoDynamicsShaper.lv2
-prefix=dist/Aallokko-Dynamics-Shaper-0.3.1
+prefix=dist/Aallokko-Dynamics-Shaper-0.3.2
 stage=$(mktemp -d "$PWD/build/stage.XXXXXXXX")
-for platform in native dwarf; do
+for platform in "${platforms[@]}"; do
     cc=("${CC:-gcc}")
     label=Linux-x86_64
     if [[ $platform == dwarf ]]; then
@@ -52,6 +55,8 @@ from hashlib import sha256
 import sys, zipfile
 data = Path(sys.argv[1]).read_bytes()
 with zipfile.ZipFile(sys.argv[2], "w") as archive:
+    if 'P_GUARD =' in Path("include/ports.h").read_text():
+        archive.writestr(zipfile.ZipInfo("guard"),b"8.0")
     for name, blob in [("__main__.py", Path("tools/installer.py").read_bytes()),
                        ("bundle.tar.gz",data), ("SHA256",sha256(data).hexdigest())]:
         archive.writestr(zipfile.ZipInfo(name),blob)

@@ -18,7 +18,7 @@
         </button>
       </header>
       <section class="plot" aria-label="Spectrum and crossovers">
-        <canvas class="scope" aria-label="Input and output spectra, 20 Hz to 20 kHz. Drag band markers vertically to set thresholds. Drag crossover lines horizontally. Double-click empty space to split a band."></canvas>
+        <canvas class="scope" aria-label="Input and output spectra, 20 Hz to 20 kHz. Drag the solid Threshold line down from 0 dBFS. Drag the dashed Makeup line up to boost or down to cut. Drag crossover lines horizontally. Double-click empty space to split a band."></canvas>
         <div class="markers"></div>
         <button type="button" class="peak" title="Output peak (dBFS) · Click to reset" aria-label="Reset output peak hold"><span class="mini">Peak</span><strong>−∞</strong></button>
       </section>
@@ -39,12 +39,13 @@
             <span class="mini section-mode">Compressor</span>
             <span class="ratio-hint" title="Turn Ratio left through 1:1 to expand, fully left to gate">← Gate · Exp · 1:1 · Comp →</span>
             <label class="depth" hidden title="Maximum attenuation below threshold"><span>Range</span><input aria-label="Range in dB" type="range" min="0" max="80" step="1" value="60"><b>60 dB</b></label>
-            <span class="gain-display" title="Gain reduction"><span>GR</span><i><u></u></i><b>0.0 dB</b></span>
           </div>
           <div class="knobs"></div>
         </div>
         <div class="trans">
-          <div class="bar"><span class="mini">Transient</span><b title="Instantaneous transient gain, left channel in Dual Mono" class="tg"></b></div>
+          <div class="bar"><span class="mini">Transient</span>
+            <span class="shape-meter"><i aria-hidden="true"><u></u></i><b class="tg"></b></span>
+          </div>
           <div class="knobs"></div>
         </div>
         <div class="tuning">
@@ -52,16 +53,14 @@
           </div>
           <div class="knobs"></div>
         </div>
-        <div class="master">
-          <div class="bar"><span class="mini">Output</span></div><div class="knobs"></div>
-        </div>
       </section>
       <footer class="zm-end">
         <label>Detector<select class="det"><option>Classic</option><option selected>Linked</option><option>Dual Mono</option></select></label>
-        <label class="src">Link source<select class="link"><option>L/R average</option><option selected>Louder channel</option></select></label>
+        <label class="src" title="Stereo link source">Link<select class="link"><option>L/R average</option><option selected>Louder channel</option></select></label>
         <button type="button" class="mono" aria-pressed="false" title="Sum the lowest band to mono">Bass Mono</button>
         <span class="space"></span><span class="total" aria-live="polite"></span><span class="space"></span>
         <div class="all-cues" role="group" aria-label="Monitor all bands"><span class="mini">All</span></div>
+        <div class="master" role="group" aria-label="Master output" title="Trim · Output level of the full mix"><div class="knobs"></div></div>
       </footer>
     </article>
   </div>

@@ -96,7 +96,7 @@ function placePhones(){
 const spec={
     threshold:['Threshold',-60,0,-24,'dB',.1],ratio:['Ratio',.05,20,1,':1',.1,true],
     attack:['Attack',.1,100,10,'ms',.1,true],release:['Release',1,500,80,'ms',1,true],
-    knee:['Knee',0,8,0,'dB',.1],makeup:['Makeup',0,30,0,'dB',.1],
+    knee:['Knee',0,8,0,'dB',.1],makeup:['Makeup',-30,30,0,'dB',.1],
     punch:['Punch',-12,12,0,'dB',.1],sustain:['Sustain',-12,12,0,'dB',.1],
     trim:['Trim',-12,12,0,'dB',.1]
 };
@@ -199,18 +199,27 @@ function buildBands(){
         add('u',add('i',btn));
         const node=add('button',markers,'node',i+1);
         node.style.setProperty('--ink',b.color);
-        node.title='Drag up or down for threshold. Double-click to toggle processing.';
-        btn.title='Slot '+b.id+' · Select band. Double-click to toggle processing.';
+        node.title='Threshold · Drag down from 0 dBFS. Double-click to toggle processing.';
+        const gain=add('button',markers,'makeup-node');
+        gain.style.setProperty('--ink',b.color);
+        gain.title='Makeup · Drag up to boost or down to cut. Double-click for 0 dB.';
+        btn.title='Slot '+b.id+' · Gain reduction. Select band. Double-click to toggle processing.';
         for(const target of [btn,node]){
             target.onclick=()=>choose(i);
             target.ondblclick=e=>{e.stopPropagation();selected=i;b.on=!b.on;change();};
         }
-        node.onpointerdown=e=>{
-            choose(i);const y=local(e)[1],base=b.threshold;
-            drag(node,e,ev=>{set('threshold',base-(local(ev)[1]-y)*96/(bottom-top)*(ev.shiftKey?.2:1));});
-        };
-        node.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();choose(i);set('threshold',b.threshold+(e.key==='ArrowUp'?1:-1)*(e.shiftKey?.1:1));}});
-        b.btn=btn;b.node=node;b.phones=cueButton(markers,1,'',i);
+        gain.onclick=()=>choose(i);
+        gain.ondblclick=e=>{e.stopPropagation();choose(i);set('makeup',0);};
+        for(const [el,key] of [[node,'threshold'],[gain,'makeup']]){
+            el.onpointerdown=e=>dragLevel(e,i,key);
+            el.onkeydown=e=>{
+                if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+                e.preventDefault();choose(i);
+                set(key,e.key==='Home'?spec[key][1]:e.key==='End'?spec[key][2]:
+                    b[key]+(e.key==='ArrowUp'?1:-1)*(e.shiftKey?.1:1));
+            };
+        }
+        b.btn=btn;b.node=node;b.gain=gain;b.phones=cueButton(markers,1,'',i);
     });
     for(let i=1;i<edges.length-1;i++){
         const grip=add('button',markers,'xover');
@@ -261,14 +270,14 @@ function syncCompressor(){
     $('[data-key=knee] input').title=gate?'Hysteresis · Distance below threshold to start closing':'Knee · Smooth the transition at threshold';
     face.classList.toggle('compressor-idle',idle);
     face.classList.toggle('band-off',!b.on);
-    $('.gain-display').title=!b.on?'Band off · Settings retained':idle?'1:1 · Turn Ratio to enable dynamics. Makeup stays active.':'Gain reduction';
+    $('.section-mode').title=!b.on?'Band off · Settings retained':idle?'1:1 · Turn Ratio to enable dynamics. Makeup stays active.':'Gain reduction appears on each band below the spectrum';
     for(const b of bands)b.node.style.setProperty('--ink',compressorIdle(b)?'#a6abb2':b.color);
 }
 function syncShaper(){
     const idle=shaperIdle(bands[selected]);
     face.classList.toggle('shaper-idle',idle);
-    $('.tg').title=!bands[selected].on?'Band off · Transient and sustain monitoring remains available':idle?'Detector idle · Adjust Punch or Sustain, or monitor transients or sustain':
-        'Instantaneous transient gain, left channel in Dual Mono';
+    $('.shape-meter').title=!bands[selected].on?'Band off · Transient and sustain monitoring remains available':idle?'Detector idle · Adjust Punch or Sustain, or monitor transients or sustain':
+        'Transient gain · Cut to the left, boost to the right. Left channel in Dual Mono.';
 }
 function updateSelection(){
     const current=bands[selected];
@@ -278,10 +287,10 @@ function updateSelection(){
     syncShaper();
     syncCompressor();
     bands.forEach((b,i)=>{
-        for(const node of [b.btn,b.node]){
+        for(const node of [b.btn,b.node,b.gain]){
             press(node,i===selected);node.classList.toggle('off',!b.on);
         }
-        b.node.setAttribute('aria-label','Band '+(i+1)+', threshold '+b.threshold.toFixed(1)+' dB');
+        levelLabels(b,i);
     });
     $('.enable').textContent=current.on?'ON':'OFF';press($('.enable'),current.on);press($('.solo'),current.solo);
     $('.total').textContent=bands.length+' / 12 BANDS';
@@ -325,6 +334,7 @@ function set(k,val){
         if(timing(k)){bands[selected].reference=false;syncReference();}
     }
     if(amount(k))syncShaper();
+    if(k==='makeup'||k==='threshold')levelLabels(bands[selected],selected);
     syncDial(k);updateEngine();schedule();
 }
 const dials={};
@@ -357,6 +367,8 @@ for(const k of keys){
     if(k==='punch'||k==='sustain')cueButton(caption,k==='punch'?2:3,'');
     const input=add('input',knob);input.type='range';input.min=min;input.max=max;input.step=delta;
     input.title=label+' · Drag vertically, Shift for fine adjustment, double-click to reset';
+    if(k==='trim')input.title='Trim · Output of all bands · Double-click for 0 dB';
+    if(k==='makeup')input.title='Makeup · Gain of the selected band · Double-click for 0 dB';
     if(k==='ratio'){
         input.step='any';
         input.title='Left · expand down to Gate. Centre · 1:1. Right · compress. Double-click to reset.';
@@ -415,13 +427,38 @@ $('.link').onchange=e=>{link=e.target.selectedIndex;change();};
 for(const button of all('[data-mode]'))button.onclick=()=>{
     spectrum=+button.dataset.mode;maxOut.fill(-100);liveOut.fill(-100);liveIn.fill(-100);lastFrame=0;change();
 };
+// Shared by the standalone preview and Guard-capable MOD hosts.
+function createGuard(click){
+    const button=add('button',$('.zm-top'),'gain-guard');
+    button.type='button';
+    button.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2 14 3.5V7c0 3.7-2.8 6.3-6 7.8C4.8 13.3 2 10.7 2 7V3.5Z"/><path d="M5 8h1.6l1-2.5L9 10l.9-2H11"/></svg>';
+    const label=add('span',button);
+    $('.scope-label').before(button);
+    $('.peak').title='Peak before Guard (dBFS) · Click to reset';
+    $('.peak').setAttribute('aria-label','Reset peak hold before Guard');
+    button.setAttribute('aria-label','Guard · 0 dBFS stereo limiter');
+    button.onclick=click;
+    let enabled;
+    return {
+        set(on){
+            if(enabled===on)return;
+            enabled=on;
+            press(button,on);
+            label.textContent=on?'Guard 0 dBFS':'Guard off';
+            button.title='0 dBFS stereo limiter · 100 ms release · Click to '+(on?'bypass':'enable');
+            button.classList.remove('active');
+            meterOut=-100;liveOut.fill(-100);maxOut.fill(-100);until.fill(0);
+        },
+        light(hit){button.classList.toggle('active',enabled&&hit);}
+    };
+}
 // SPDX-License-Identifier: GPL-2.0-or-later
 // MOD sends a single start event, followed by independent input and meter updates.
-const params={"detector":[0,2,1,1,0],"link":[0,1,1,1,0],"mono":[0,1,0,1,0],"trim":[-12,12,1.5,0,0],"spectrum":[0,3,3,1,0],"enabled":[0,1,1,1,0],"reset_peak":[0,1,0,1,0],"b1_end":[20,14000,160,0,0],"b1_threshold":[-60,0,-22,0,0],"b1_ratio":[1,20,2.5,0,0],"b1_attack":[0.1,100,18,0,0],"b1_release":[1,500,120,0,0],"b1_knee":[0,8,2,0,0],"b1_makeup":[0,30,2,0,0],"b1_punch":[-12,12,-8.6,0,0],"b1_sustain":[-12,12,3.4,0,0],"b1_on":[0,1,1,1,0],"b1_solo":[0,1,0,1,0],"b1_position":[0,12,1,1,0],"b2_end":[20,14000,1400,0,0],"b2_threshold":[-60,0,-27,0,0],"b2_ratio":[1,20,3,0,0],"b2_attack":[0.1,100,10,0,0],"b2_release":[1,500,80,0,0],"b2_knee":[0,8,2,0,0],"b2_makeup":[0,30,3.3,0,0],"b2_punch":[-12,12,7.1,0,0],"b2_sustain":[-12,12,-7.7,0,0],"b2_on":[0,1,1,1,0],"b2_solo":[0,1,0,1,0],"b2_position":[0,12,2,1,0],"b3_end":[20,14000,8000,0,0],"b3_threshold":[-60,0,-45.1,0,0],"b3_ratio":[1,20,3.7,0,0],"b3_attack":[0.1,100,4,0,0],"b3_release":[1,500,62,0,0],"b3_knee":[0,8,1.5,0,0],"b3_makeup":[0,30,8.4,0,0],"b3_punch":[-12,12,5.6,0,0],"b3_sustain":[-12,12,-3.7,0,0],"b3_on":[0,1,1,1,0],"b3_solo":[0,1,0,1,0],"b3_position":[0,12,3,1,0],"b4_end":[20,14000,4000,0,0],"b4_threshold":[-60,0,-24,0,0],"b4_ratio":[1,20,1,0,0],"b4_attack":[0.1,100,10,0,0],"b4_release":[1,500,80,0,0],"b4_knee":[0,8,0,0,0],"b4_makeup":[0,30,0,0,0],"b4_punch":[-12,12,0,0,0],"b4_sustain":[-12,12,0,0,0],"b4_on":[0,1,1,1,0],"b4_solo":[0,1,0,1,0],"b4_position":[0,12,0,1,0],"b5_end":[20,14000,6200,0,0],"b5_threshold":[-60,0,-24,0,0],"b5_ratio":[1,20,1,0,0],"b5_attack":[0.1,100,10,0,0],"b5_release":[1,500,80,0,0],"b5_knee":[0,8,0,0,0],"b5_makeup":[0,30,0,0,0],"b5_punch":[-12,12,0,0,0],"b5_sustain":[-12,12,0,0,0],"b5_on":[0,1,1,1,0],"b5_solo":[0,1,0,1,0],"b5_position":[0,12,0,1,0],"b6_end":[20,14000,8500,0,0],"b6_threshold":[-60,0,-24,0,0],"b6_ratio":[1,20,1,0,0],"b6_attack":[0.1,100,10,0,0],"b6_release":[1,500,80,0,0],"b6_knee":[0,8,0,0,0],"b6_makeup":[0,30,0,0,0],"b6_punch":[-12,12,0,0,0],"b6_sustain":[-12,12,0,0,0],"b6_on":[0,1,1,1,0],"b6_solo":[0,1,0,1,0],"b6_position":[0,12,0,1,0],"b7_end":[20,14000,9400,0,0],"b7_threshold":[-60,0,-24,0,0],"b7_ratio":[1,20,1,0,0],"b7_attack":[0.1,100,10,0,0],"b7_release":[1,500,80,0,0],"b7_knee":[0,8,0,0,0],"b7_makeup":[0,30,0,0,0],"b7_punch":[-12,12,0,0,0],"b7_sustain":[-12,12,0,0,0],"b7_on":[0,1,1,1,0],"b7_solo":[0,1,0,1,0],"b7_position":[0,12,0,1,0],"b8_end":[20,14000,10000,0,0],"b8_threshold":[-60,0,-24,0,0],"b8_ratio":[1,20,1,0,0],"b8_attack":[0.1,100,10,0,0],"b8_release":[1,500,80,0,0],"b8_knee":[0,8,0,0,0],"b8_makeup":[0,30,0,0,0],"b8_punch":[-12,12,0,0,0],"b8_sustain":[-12,12,0,0,0],"b8_on":[0,1,1,1,0],"b8_solo":[0,1,0,1,0],"b8_position":[0,12,0,1,0],"b9_end":[20,14000,11000,0,0],"b9_threshold":[-60,0,-24,0,0],"b9_ratio":[1,20,1,0,0],"b9_attack":[0.1,100,10,0,0],"b9_release":[1,500,80,0,0],"b9_knee":[0,8,0,0,0],"b9_makeup":[0,30,0,0,0],"b9_punch":[-12,12,0,0,0],"b9_sustain":[-12,12,0,0,0],"b9_on":[0,1,1,1,0],"b9_solo":[0,1,0,1,0],"b9_position":[0,12,0,1,0],"b10_end":[20,14000,12000,0,0],"b10_threshold":[-60,0,-24,0,0],"b10_ratio":[1,20,1,0,0],"b10_attack":[0.1,100,10,0,0],"b10_release":[1,500,80,0,0],"b10_knee":[0,8,0,0,0],"b10_makeup":[0,30,0,0,0],"b10_punch":[-12,12,0,0,0],"b10_sustain":[-12,12,0,0,0],"b10_on":[0,1,1,1,0],"b10_solo":[0,1,0,1,0],"b10_position":[0,12,0,1,0],"b11_end":[20,14000,13000,0,0],"b11_threshold":[-60,0,-24,0,0],"b11_ratio":[1,20,1,0,0],"b11_attack":[0.1,100,10,0,0],"b11_release":[1,500,80,0,0],"b11_knee":[0,8,0,0,0],"b11_makeup":[0,30,0,0,0],"b11_punch":[-12,12,0,0,0],"b11_sustain":[-12,12,0,0,0],"b11_on":[0,1,1,1,0],"b11_solo":[0,1,0,1,0],"b11_position":[0,12,0,1,0],"b12_end":[20,14000,14000,0,0],"b12_threshold":[-60,0,-24,0,0],"b12_ratio":[1,20,1,0,0],"b12_attack":[0.1,100,10,0,0],"b12_release":[1,500,80,0,0],"b12_knee":[0,8,0,0,0],"b12_makeup":[0,30,0,0,0],"b12_punch":[-12,12,0,0,0],"b12_sustain":[-12,12,0,0,0],"b12_on":[0,1,1,1,0],"b12_solo":[0,1,0,1,0],"b12_position":[0,12,0,1,0],"monitor_slot":[1,12,2,1,0],"monitor_mode":[0,6,0,1,0],"b1_expand":[0,1,0,1,0],"b1_range":[0,80,60,0,0],"b2_expand":[0,1,0,1,0],"b2_range":[0,80,60,0,0],"b3_expand":[0,1,0,1,0],"b3_range":[0,80,60,0,0],"b4_expand":[0,1,0,1,0],"b4_range":[0,80,60,0,0],"b5_expand":[0,1,0,1,0],"b5_range":[0,80,60,0,0],"b6_expand":[0,1,0,1,0],"b6_range":[0,80,60,0,0],"b7_expand":[0,1,0,1,0],"b7_range":[0,80,60,0,0],"b8_expand":[0,1,0,1,0],"b8_range":[0,80,60,0,0],"b9_expand":[0,1,0,1,0],"b9_range":[0,80,60,0,0],"b10_expand":[0,1,0,1,0],"b10_range":[0,80,60,0,0],"b11_expand":[0,1,0,1,0],"b11_range":[0,80,60,0,0],"b12_expand":[0,1,0,1,0],"b12_range":[0,80,60,0,0],"b1_sensitivity":[0,100,60,0,0],"b1_length":[0,100,35,0,0],"b2_sensitivity":[0,100,71,0,0],"b2_length":[0,100,79,0,0],"b3_sensitivity":[0,100,38,0,0],"b3_length":[0,100,76,0,0],"b4_sensitivity":[0,100,50,0,0],"b4_length":[0,100,50,0,0],"b5_sensitivity":[0,100,50,0,0],"b5_length":[0,100,50,0,0],"b6_sensitivity":[0,100,50,0,0],"b6_length":[0,100,50,0,0],"b7_sensitivity":[0,100,50,0,0],"b7_length":[0,100,50,0,0],"b8_sensitivity":[0,100,50,0,0],"b8_length":[0,100,50,0,0],"b9_sensitivity":[0,100,50,0,0],"b9_length":[0,100,50,0,0],"b10_sensitivity":[0,100,50,0,0],"b10_length":[0,100,50,0,0],"b11_sensitivity":[0,100,50,0,0],"b11_length":[0,100,50,0,0],"b12_sensitivity":[0,100,50,0,0],"b12_length":[0,100,50,0,0],"in_meter":[-100,72,-100,0,1],"out_meter":[-100,72,-100,0,1],"peak":[-100,72,-100,0,1],"gr1":[0,96,0,0,1],"shape1":[-24,24,0,0,1],"level1":[-100,72,-100,0,1],"gr2":[0,96,0,0,1],"shape2":[-24,24,0,0,1],"level2":[-100,72,-100,0,1],"gr3":[0,96,0,0,1],"shape3":[-24,24,0,0,1],"level3":[-100,72,-100,0,1],"gr4":[0,96,0,0,1],"shape4":[-24,24,0,0,1],"level4":[-100,72,-100,0,1],"gr5":[0,96,0,0,1],"shape5":[-24,24,0,0,1],"level5":[-100,72,-100,0,1],"gr6":[0,96,0,0,1],"shape6":[-24,24,0,0,1],"level6":[-100,72,-100,0,1],"gr7":[0,96,0,0,1],"shape7":[-24,24,0,0,1],"level7":[-100,72,-100,0,1],"gr8":[0,96,0,0,1],"shape8":[-24,24,0,0,1],"level8":[-100,72,-100,0,1],"gr9":[0,96,0,0,1],"shape9":[-24,24,0,0,1],"level9":[-100,72,-100,0,1],"gr10":[0,96,0,0,1],"shape10":[-24,24,0,0,1],"level10":[-100,72,-100,0,1],"gr11":[0,96,0,0,1],"shape11":[-24,24,0,0,1],"level11":[-100,72,-100,0,1],"gr12":[0,96,0,0,1],"shape12":[-24,24,0,0,1],"level12":[-100,72,-100,0,1]},cache=Object.create(null),settings=Object.create(null);
+const params={"detector":[0,2,1,1,0],"link":[0,1,1,1,0],"mono":[0,1,0,1,0],"trim":[-12,12,1.5,0,0],"spectrum":[0,3,3,1,0],"enabled":[0,1,1,1,0],"reset_peak":[0,1,0,1,0],"b1_end":[20,14000,160,0,0],"b1_threshold":[-60,0,-22,0,0],"b1_ratio":[1,20,2.5,0,0],"b1_attack":[0.1,100,18,0,0],"b1_release":[1,500,120,0,0],"b1_knee":[0,8,2,0,0],"b1_makeup":[-30,30,2,0,0],"b1_punch":[-12,12,-8.6,0,0],"b1_sustain":[-12,12,3.4,0,0],"b1_on":[0,1,1,1,0],"b1_solo":[0,1,0,1,0],"b1_position":[0,12,1,1,0],"b2_end":[20,14000,1400,0,0],"b2_threshold":[-60,0,-27,0,0],"b2_ratio":[1,20,3,0,0],"b2_attack":[0.1,100,10,0,0],"b2_release":[1,500,80,0,0],"b2_knee":[0,8,2,0,0],"b2_makeup":[-30,30,3.3,0,0],"b2_punch":[-12,12,7.1,0,0],"b2_sustain":[-12,12,-7.7,0,0],"b2_on":[0,1,1,1,0],"b2_solo":[0,1,0,1,0],"b2_position":[0,12,2,1,0],"b3_end":[20,14000,8000,0,0],"b3_threshold":[-60,0,-45.1,0,0],"b3_ratio":[1,20,3.7,0,0],"b3_attack":[0.1,100,4,0,0],"b3_release":[1,500,62,0,0],"b3_knee":[0,8,1.5,0,0],"b3_makeup":[-30,30,8.4,0,0],"b3_punch":[-12,12,5.6,0,0],"b3_sustain":[-12,12,-3.7,0,0],"b3_on":[0,1,1,1,0],"b3_solo":[0,1,0,1,0],"b3_position":[0,12,3,1,0],"b4_end":[20,14000,4000,0,0],"b4_threshold":[-60,0,-24,0,0],"b4_ratio":[1,20,1,0,0],"b4_attack":[0.1,100,10,0,0],"b4_release":[1,500,80,0,0],"b4_knee":[0,8,0,0,0],"b4_makeup":[-30,30,0,0,0],"b4_punch":[-12,12,0,0,0],"b4_sustain":[-12,12,0,0,0],"b4_on":[0,1,1,1,0],"b4_solo":[0,1,0,1,0],"b4_position":[0,12,0,1,0],"b5_end":[20,14000,6200,0,0],"b5_threshold":[-60,0,-24,0,0],"b5_ratio":[1,20,1,0,0],"b5_attack":[0.1,100,10,0,0],"b5_release":[1,500,80,0,0],"b5_knee":[0,8,0,0,0],"b5_makeup":[-30,30,0,0,0],"b5_punch":[-12,12,0,0,0],"b5_sustain":[-12,12,0,0,0],"b5_on":[0,1,1,1,0],"b5_solo":[0,1,0,1,0],"b5_position":[0,12,0,1,0],"b6_end":[20,14000,8500,0,0],"b6_threshold":[-60,0,-24,0,0],"b6_ratio":[1,20,1,0,0],"b6_attack":[0.1,100,10,0,0],"b6_release":[1,500,80,0,0],"b6_knee":[0,8,0,0,0],"b6_makeup":[-30,30,0,0,0],"b6_punch":[-12,12,0,0,0],"b6_sustain":[-12,12,0,0,0],"b6_on":[0,1,1,1,0],"b6_solo":[0,1,0,1,0],"b6_position":[0,12,0,1,0],"b7_end":[20,14000,9400,0,0],"b7_threshold":[-60,0,-24,0,0],"b7_ratio":[1,20,1,0,0],"b7_attack":[0.1,100,10,0,0],"b7_release":[1,500,80,0,0],"b7_knee":[0,8,0,0,0],"b7_makeup":[-30,30,0,0,0],"b7_punch":[-12,12,0,0,0],"b7_sustain":[-12,12,0,0,0],"b7_on":[0,1,1,1,0],"b7_solo":[0,1,0,1,0],"b7_position":[0,12,0,1,0],"b8_end":[20,14000,10000,0,0],"b8_threshold":[-60,0,-24,0,0],"b8_ratio":[1,20,1,0,0],"b8_attack":[0.1,100,10,0,0],"b8_release":[1,500,80,0,0],"b8_knee":[0,8,0,0,0],"b8_makeup":[-30,30,0,0,0],"b8_punch":[-12,12,0,0,0],"b8_sustain":[-12,12,0,0,0],"b8_on":[0,1,1,1,0],"b8_solo":[0,1,0,1,0],"b8_position":[0,12,0,1,0],"b9_end":[20,14000,11000,0,0],"b9_threshold":[-60,0,-24,0,0],"b9_ratio":[1,20,1,0,0],"b9_attack":[0.1,100,10,0,0],"b9_release":[1,500,80,0,0],"b9_knee":[0,8,0,0,0],"b9_makeup":[-30,30,0,0,0],"b9_punch":[-12,12,0,0,0],"b9_sustain":[-12,12,0,0,0],"b9_on":[0,1,1,1,0],"b9_solo":[0,1,0,1,0],"b9_position":[0,12,0,1,0],"b10_end":[20,14000,12000,0,0],"b10_threshold":[-60,0,-24,0,0],"b10_ratio":[1,20,1,0,0],"b10_attack":[0.1,100,10,0,0],"b10_release":[1,500,80,0,0],"b10_knee":[0,8,0,0,0],"b10_makeup":[-30,30,0,0,0],"b10_punch":[-12,12,0,0,0],"b10_sustain":[-12,12,0,0,0],"b10_on":[0,1,1,1,0],"b10_solo":[0,1,0,1,0],"b10_position":[0,12,0,1,0],"b11_end":[20,14000,13000,0,0],"b11_threshold":[-60,0,-24,0,0],"b11_ratio":[1,20,1,0,0],"b11_attack":[0.1,100,10,0,0],"b11_release":[1,500,80,0,0],"b11_knee":[0,8,0,0,0],"b11_makeup":[-30,30,0,0,0],"b11_punch":[-12,12,0,0,0],"b11_sustain":[-12,12,0,0,0],"b11_on":[0,1,1,1,0],"b11_solo":[0,1,0,1,0],"b11_position":[0,12,0,1,0],"b12_end":[20,14000,14000,0,0],"b12_threshold":[-60,0,-24,0,0],"b12_ratio":[1,20,1,0,0],"b12_attack":[0.1,100,10,0,0],"b12_release":[1,500,80,0,0],"b12_knee":[0,8,0,0,0],"b12_makeup":[-30,30,0,0,0],"b12_punch":[-12,12,0,0,0],"b12_sustain":[-12,12,0,0,0],"b12_on":[0,1,1,1,0],"b12_solo":[0,1,0,1,0],"b12_position":[0,12,0,1,0],"monitor_slot":[1,12,2,1,0],"monitor_mode":[0,6,0,1,0],"b1_expand":[0,1,0,1,0],"b1_range":[0,80,60,0,0],"b2_expand":[0,1,0,1,0],"b2_range":[0,80,60,0,0],"b3_expand":[0,1,0,1,0],"b3_range":[0,80,60,0,0],"b4_expand":[0,1,0,1,0],"b4_range":[0,80,60,0,0],"b5_expand":[0,1,0,1,0],"b5_range":[0,80,60,0,0],"b6_expand":[0,1,0,1,0],"b6_range":[0,80,60,0,0],"b7_expand":[0,1,0,1,0],"b7_range":[0,80,60,0,0],"b8_expand":[0,1,0,1,0],"b8_range":[0,80,60,0,0],"b9_expand":[0,1,0,1,0],"b9_range":[0,80,60,0,0],"b10_expand":[0,1,0,1,0],"b10_range":[0,80,60,0,0],"b11_expand":[0,1,0,1,0],"b11_range":[0,80,60,0,0],"b12_expand":[0,1,0,1,0],"b12_range":[0,80,60,0,0],"b1_sensitivity":[0,100,60,0,0],"b1_length":[0,100,35,0,0],"b2_sensitivity":[0,100,71,0,0],"b2_length":[0,100,79,0,0],"b3_sensitivity":[0,100,38,0,0],"b3_length":[0,100,76,0,0],"b4_sensitivity":[0,100,50,0,0],"b4_length":[0,100,50,0,0],"b5_sensitivity":[0,100,50,0,0],"b5_length":[0,100,50,0,0],"b6_sensitivity":[0,100,50,0,0],"b6_length":[0,100,50,0,0],"b7_sensitivity":[0,100,50,0,0],"b7_length":[0,100,50,0,0],"b8_sensitivity":[0,100,50,0,0],"b8_length":[0,100,50,0,0],"b9_sensitivity":[0,100,50,0,0],"b9_length":[0,100,50,0,0],"b10_sensitivity":[0,100,50,0,0],"b10_length":[0,100,50,0,0],"b11_sensitivity":[0,100,50,0,0],"b11_length":[0,100,50,0,0],"b12_sensitivity":[0,100,50,0,0],"b12_length":[0,100,50,0,0],"guard":[0,1,1,1,0],"in_meter":[-100,72,-100,0,1],"out_meter":[-100,72,-100,0,1],"peak":[-100,72,-100,0,1],"gr1":[0,96,0,0,1],"shape1":[-24,24,0,0,1],"level1":[-100,72,-100,0,1],"gr2":[0,96,0,0,1],"shape2":[-24,24,0,0,1],"level2":[-100,72,-100,0,1],"gr3":[0,96,0,0,1],"shape3":[-24,24,0,0,1],"level3":[-100,72,-100,0,1],"gr4":[0,96,0,0,1],"shape4":[-24,24,0,0,1],"level4":[-100,72,-100,0,1],"gr5":[0,96,0,0,1],"shape5":[-24,24,0,0,1],"level5":[-100,72,-100,0,1],"gr6":[0,96,0,0,1],"shape6":[-24,24,0,0,1],"level6":[-100,72,-100,0,1],"gr7":[0,96,0,0,1],"shape7":[-24,24,0,0,1],"level7":[-100,72,-100,0,1],"gr8":[0,96,0,0,1],"shape8":[-24,24,0,0,1],"level8":[-100,72,-100,0,1],"gr9":[0,96,0,0,1],"shape9":[-24,24,0,0,1],"level9":[-100,72,-100,0,1],"gr10":[0,96,0,0,1],"shape10":[-24,24,0,0,1],"level10":[-100,72,-100,0,1],"gr11":[0,96,0,0,1],"shape11":[-24,24,0,0,1],"level11":[-100,72,-100,0,1],"gr12":[0,96,0,0,1],"shape12":[-24,24,0,0,1],"level12":[-100,72,-100,0,1],"guard_active":[0,1,0,1,1]},cache=Object.create(null),settings=Object.create(null);
 for(const [k,s] of Object.entries(params))cache[k]=s[2];
 const names=[...keys.filter(k=>k!=='trim'),'on','solo','expand','range'];
 const viewport=add('dialog',root,'aallokko-view');
-let visible=false,queued=false,timer,initial=true;
+let visible=false,queued=false,timer,initial=true,guardControl;
 function toggleView(value){
     if(value){
         viewport.append(stage);
@@ -476,6 +513,7 @@ state.frame=data=>{
 };
 function metersFromHost(){
     meterIn=bypass?-100:cache.in_meter;meterOut=bypass?-100:cache.out_meter;peak=bypass?-100:cache.peak;
+    if(guardControl)guardControl.light(!bypass&&!!cache.guard_active);
     for(const b of bands){
         b.gr=bypass?0:cache['gr'+b.id];b.shape=bypass?0:cache['shape'+b.id];b.level=bypass?-100:cache['level'+b.id];
     }
@@ -512,6 +550,7 @@ function restore(){
     if(spectrum!==cache.spectrum||bypass!==old){
         spectrum=cache.spectrum;clearTrace();queueMicrotask(requestFrame);
     }
+    if(guardControl)guardControl.set(!!cache.guard);
     metersFromHost();
     if(rebuild)refresh();else{updateRanges();updateSelection();showIndex(selected);schedule();}
 }
@@ -566,6 +605,14 @@ $('.peak').onclick=()=>{
 };
 function connect(){
     for(const p of event.ports)if(Number.isFinite(p.value))cache[p.symbol]=control(p.symbol,p.value);
+    if(params.guard&&event.ports.some(p=>p.symbol==='guard')){
+        guardControl=createGuard(()=>{
+            if(!canWrite('guard'))return;
+            write('guard',cache.guard?0:1);
+            guardControl.set(!!cache.guard);
+            schedule();
+        });
+    }
     restore();fit();observe.observe(scope);
 }
 
@@ -618,7 +665,28 @@ function pathFor(x,y){
 let W=896,H=273,left=38,right=814,bottom=245,top=32,scale=1;
 const X=f=>left+(right-left)*Math.log(f/20)/Math.log(1000);
 const F=x=>20*Math.pow(1000,clamp((x-left)/(right-left),0,1));
-const Y=d=>top-(bottom-top)*clamp(d,-96,0)/96;
+// The two controls meet near the middle, with room for both handles.
+// Keep the spectrum aligned with Threshold down to -60 dBFS, then
+// show the quieter part (-60 to -96) against the right-hand scale.
+const gainBottom=()=>bottom-11;
+const travel=()=>(gainBottom()-top-32)/2;
+const Y=d=>d>=-60?top-travel()*clamp(d,-60,0)/60:
+    bottom-(bottom-top-travel())*clamp((d+96)/36,0,1);
+const gainY=db=>gainBottom()-travel()*(db+30)/60;
+function levelLabels(b,i){
+    b.node.setAttribute('aria-label','Band '+(i+1)+', threshold '+b.threshold.toFixed(1)+' dBFS');
+    b.gain.setAttribute('aria-label','Band '+(i+1)+', makeup '+b.makeup.toFixed(1)+' dB');
+}
+function dragLevel(e,i,key){
+    if(e.button!==0)return;
+    choose(i);
+    const b=bands[i],y=local(e)[1],base=b[key],span=spec[key][2]-spec[key][1];
+    drag(key==='makeup'?b.gain:b.node,e,ev=>{
+        if(bands[selected]!==b)return;
+        const db=base+(y-local(ev)[1])*span/travel()*(ev.shiftKey?.2:1);
+        set(key,key==='makeup'&&!ev.shiftKey&&Math.abs(db)<.5?0:db);
+    });
+}
 const local=e=>{const r=scope.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];};
 function schedule(){if(!pending){pending=true;requestAnimationFrame(paint);}}
 function fit(){
@@ -653,16 +721,21 @@ function expand(value){
 $('.expand').onclick=()=>expand(!expanded);
 new ResizeObserver(fit).observe(root);
 function hit(e){
-    const [x,y]=local(e);if(x<left||x>right||y<top||y>bottom)return null;
+    const [x,y]=local(e);if(x<left||x>right||y<top-7||y>bottom)return null;
     const f=F(x),i=edges.findIndex((t,k)=>k>0&&t>=f)-1;
-    return i<0?null:{f,i,x,y};
+    if(i<0)return null;
+    const b=bands[i];
+    const key=Math.abs(y-Y(b.threshold))<=7?'threshold':Math.abs(y-gainY(b.makeup))<=7?'makeup':null;
+    return {f,i,x,y,key};
 }
+scope.onpointerdown=e=>{const p=hit(e);if(p?.key)dragLevel(e,p.i,p.key);};
 scope.onclick=e=>{const p=hit(e);if(p)choose(p.i);};
-scope.ondblclick=e=>{const p=hit(e);if(p)split(p.i,p.f);};
+scope.ondblclick=e=>{const p=hit(e);if(p&&!p.key)split(p.i,p.f);};
 scope.onpointermove=e=>{
     if(moving)return;
     const p=hit(e);
-    hover=p?clamp(Math.round((pointCount-1)*(p.x-left)/(right-left)),0,pointCount-1):-1;schedule();
+    scope.style.cursor=p?.key?'ns-resize':'crosshair';
+    hover=p&&!p.key?clamp(Math.round((pointCount-1)*(p.x-left)/(right-left)),0,pointCount-1):-1;schedule();
 };
 plot.onpointerleave=()=>{hover=-1;schedule();};
 function line(x1,y1,x2,y2,stroke,w=1){
@@ -690,13 +763,20 @@ function grid(){
         const f=base*k;if(f<20||f>20000)continue;
         const x=X(f),major=ticks.includes(f);
         line(x,32,x,bottom,major?'#3c4a5e8a':'#303e5045');
-        if(major)label(f>=1000?f/1000+'k':f,x-(f===20000?12:0),bottom+14,'#a9bacd',compact?10:11);
+        if(major&&!edges.some((edge,i)=>i>0&&i<bands.length&&Math.abs(X(edge)-x)<(compact?24:46)))
+            label(f>=1000?f/1000+'k':f,x-(f===20000?12:0),bottom+14,'#a9bacd',compact?10:11);
     }
     for(let d=0;d>=-96;d-=tall?6:12){
         line(left,Y(d),right,Y(d),d%12?'#41506845':'#45557368');
-        if(d>=-60)label(d, left-9,Y(d),'#a6b8cd',11,500,'right');
+        if(d>=-60&&(travel()>78||d%24===0||d===-60))label(d,left-8,Y(d),'#a6b8cd',10,500,'right');
     }
-    label('dB',left-24,bottom+14,'#a7b6c8',10);
+    for(let d=-30;d<=30;d+=15){
+        const row=gainY(d);
+        if(!d)line(left,row,right,row,'#b7ccd559');
+        label(signed(d,0),left-8,row,d?'#b3c9df':'#edf4ff',10,d?500:700,'right');
+        line(left-5,row,left,row,'#a6b8cd');
+    }
+    label('dB',left-18,bottom+14,'#a7b6c8',10);
     v.in_meter=meterIn;v.out_meter=meterOut;v[':bypass']=false;
     meters(Y,tall);
 }
@@ -722,22 +802,29 @@ function plotLines(){
     }
     for(let i=0;i<bands.length;i++){
         const b=bands[i],x=X(edges[i]),end=X(edges[i+1]),y=Y(b.threshold),center=(x+end)*.5;
+        const gy=gainY(b.makeup),width=end-x;
         const color=!b.on?'#8b98a8':compressorIdle(b)?'#a6abb2':b.color;
+        const gainColor=b.on?b.color:'#8b98a8';
         b.node.style.left=center+'px';b.node.style.top=y+'px';
         b.node.classList.toggle('tight',end-x<38);
         b.node.classList.toggle('tiny',end-x<19);
-        const wide=end-x>105;
         const active=selected===i;
+        const w=width>=88?65:width>=63?44:Math.min(23,Math.max(11,width-4));
+        b.gain.style.left=center+'px';b.gain.style.top=gy+'px';b.gain.style.width=w+'px';
+        readout(b.gain,w>=44?signed(b.makeup)+(w>=65?' dB':''):b.makeup<0?'−':b.makeup>0?'+':'0');
+        ctx.setLineDash([6,4]);
+        line(x+1,gy,end-1,gy,'#09111cc9',3.5);
+        line(x+1,gy,end-1,gy,gainColor+(active?'ff':'ce'),active?2:1.5);
+        ctx.setLineDash([]);
         if(!b.on)ctx.setLineDash([4,3]);
         line(x+1,y,end-1,y,'#0b1321a0',4);line(x+1,y,end-1,y,color+(active?'ff':'d9'),active?2:1.55);
         ctx.setLineDash([]);
-        if(wide||active&&end-x>51){
-            const s=signed(b.threshold,1)+' dB';
-            const w=65,x0=clamp(center+14,left,right-w-1),y0=y<top+22?y+18:y-21;
-            const tx=wide&&end-x>160?x0+2:clamp(center-w/2,left,right-w);
-            const ty=Math.max(top<65&&end-x<230?58:top-2,wide&&end-x>160?y-10:y0-9);
-            ctx.fillStyle='#0d1724ed';ctx.beginPath();ctx.roundRect(tx,ty,w,20,4);ctx.fill();
-            label(s,tx+w/2,ty+10.5,color,11,600);
+        if(width>=88){
+            const beside=width>180&&y>=top+8&&(y>=66||width>230);
+            const tx=beside?center+17:center-32;
+            const ty=beside?y-9:y<Math.max(top+32,85)?y+17:y-35;
+            ctx.fillStyle='#0d1724ed';ctx.beginPath();ctx.roundRect(tx,ty,64,18,4);ctx.fill();
+            label(signed(b.threshold)+' dB',tx+32,ty+9.5,color,11,600);
         }
     }
     if(hover>=0&&!moving&&spectrum&&!bypass){
@@ -750,7 +837,7 @@ function plotLines(){
     }
     ctx.restore();
     all('.xover').forEach((el,k)=>{
-        const x=X(edges[k+1]);el.style.left=x+'px';el.style.top='32px';el.style.height=(bottom-36)+'px';
+        const x=X(edges[k+1]);el.style.left=x+'px';el.style.top='32px';el.style.height=(H-35)+'px';
         el.classList.toggle('thin',Math.min(x-X(edges[k]),X(edges[k+2])-x)<(k===0||k===edges.length-3?78:94));
     });
 }
@@ -770,6 +857,9 @@ function legend(){
             items.push(['#edf4ff','Δ '+signed(liveOut[hover]-liveIn[hover])+' dB',0]);
     }
     let x=left;
+    if(!peek&&!compact){
+        items.push([bands[selected].color,'Threshold',1],[bands[selected].color,'Makeup',2]);
+    }
     for(const [col,txt,style] of items){
         if(style){ctx.setLineDash(style===2?[4,2]:[]);line(x,15,x+16,15,col,2);ctx.setLineDash([]);x+=22;}
         label(txt,x,15,col,compact?10:11,600,'left');x+=ctx.measureText(txt).width+(compact?10:18);
@@ -780,7 +870,9 @@ function legend(){
         const title=audition&&!bypass?(bandCue()?name+(audition===1?' only':' · '+monitorNames[audition]):monitorNames[audition]):name;
         const long=title+'   /   '+range(edges[selected],edges[selected+1]);
         const active=audition&&!bypass;
-        const txt=(!compact&&x<right-265&&(!active||bandCue()))?long:title;
+        const editing=a.gain.classList.contains('drag')?'makeup':a.node.classList.contains('drag')?'threshold':null;
+        const txt=editing?name+'   /   '+spec[editing][0]+' '+signed(a[editing])+' dB':
+            (!compact&&x<right-265&&(!active||bandCue()))?long:title;
         if(x<right-ctx.measureText(txt).width)label(txt,right,15,active&&!bandCue()?'#9aeee0':a.color,11,600,'right');
     }
 }
@@ -824,12 +916,14 @@ function paint(){
     drawTransfer(b);
     bands.forEach(b=>{
         const prefix=b.solo?'S · ':'';
-        readout(b.btn.querySelector('small'),prefix+(!b.on?'OFF':compressorIdle(b)?'1:1':signed(-b.gr)+' dB'));
-        b.btn.querySelector('u').style.width=compressorIdle(b)?'0%':clamp(b.gr*5,0,100)+'%';
+        const gr=bypass||compressorIdle(b)?0:b.gr;
+        readout(b.btn.querySelector('small'),prefix+(!b.on?'OFF':compressorIdle(b)?'1:1':signed(-gr)+' dB'));
+        b.btn.querySelector('u').style.width=clamp(gr/24,0,1)*100+'%';
     });
-    readout($('.gain-display b'),!b.on?'OFF':compressorIdle(b)?'IDLE':signed(-b.gr)+' dB');
-    $('.gain-display u').style.width=compressorIdle(b)?'0%':clamp(b.gr*5,0,100)+'%';
-    readout($('.tg'),!b.on?'OFF':shaperIdle(b)?'IDLE':signed(b.shape)+' dB');
+    const shape=bypass||!b.on||shaperIdle(b)?0:b.shape;
+    const fill=$('.shape-meter u'),width=clamp(shape/24,-1,1)*50;
+    fill.style.left=50+Math.min(width,0)+'%';fill.style.width=Math.abs(width)+'%';
+    readout($('.tg'),!b.on?'OFF':shaperIdle(b)?'IDLE':signed(shape)+' dB');
     readout($('.peak strong'),peak< -99?'−∞':signed(peak));
     $('.peak strong').style.color=peak>0?'#ff8b89':'#94efcc';
 }

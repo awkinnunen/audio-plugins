@@ -23,6 +23,9 @@ static void factory(Host *x,double rate){
         x->p[i]=bounds[i].initial;d->connect_port(x->h,i,x->p+i);
     }
     for(int i=P_DETECTOR;i<=P_LATENCY;i++)d->connect_port(x->h,i,x->p+i);
+#ifdef AALLOKKO_HAS_GUARD
+    d->connect_port(x->h,P_GUARD_ACTIVE,x->p+P_GUARD_ACTIVE);
+#endif
     for(int c=0;c<2;c++){
         d->connect_port(x->h,P_IN_L+c,x->in[c]);d->connect_port(x->h,P_OUT_L+c,x->out[c]);
     }
@@ -34,6 +37,10 @@ static void factory(Host *x,double rate){
 // separate test so a preset change cannot hide an error in the host defaults.
 static void init(Host *x,double rate){
     factory(x,rate);
+#ifdef AALLOKKO_HAS_GUARD
+    // Isolate compressor/expander and shaper gain tests from the final limiter.
+    x->p[P_GUARD]=0;
+#endif
     x->p[P_TRIM]=x->p[P_SPECTRUM]=0;
     for(int i=0;i<3;i++){
         int k=i*B_STRIDE;
@@ -155,6 +162,16 @@ static void dynamics(void){
     constant(&x,.25f,.125f);
     d->activate(x.h);process(&x,BS,0);
     assert(fabsf(x.out[0][500]-.498816f)<.0001f&&x.p[P_LEVEL12]>-13&&x.p[P_LEVEL1]<-90);
+    for(int db=-30;db<=30;db+=6){
+        x.p[P_B12_MAKEUP]=db;
+        d->activate(x.h);process(&x,BS,0);
+        const float gain=powf(10.f,db/20.f);
+        assert(fabsf(x.out[0][500]-.25f*gain)<.0001f);
+        assert(fabsf(x.out[1][500]-.125f*gain)<.0001f);
+        assert(x.p[P_GR12]==0);
+    }
+    puts("PASS -30 to +30 dB Makeup, stereo, unity ratio, no gain reduction");
+    x.p[P_B12_MAKEUP]=6;
     x.p[P_B12_END]=250;x.p[P_B2_POSITION]=2;x.p[P_B2_SOLO]=1;
     d->activate(x.h);
     for(int i=0;i<6;i++)process(&x,BS,0);
@@ -329,7 +346,10 @@ static void track(void){
         for(int i=0;i<256;i++)samples[i]=x.out[i%2][i/2];
         fwrite(samples,sizeof(float),256,stdout);
         fwrite(bins,sizeof(float),64,stdout);
-        fwrite(x.p+P_IN_METER,sizeof(float),N_METERS,stdout);
+        fwrite(x.p+P_IN_METER,sizeof(float),P_LATENCY-P_IN_METER,stdout);
+#ifdef AALLOKKO_HAS_GUARD
+        fwrite(x.p+P_GUARD_ACTIVE,sizeof(float),1,stdout);
+#endif
     }
     finish(&x);
 }

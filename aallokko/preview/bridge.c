@@ -1,7 +1,8 @@
 // Aallokko Dynamics Shaper. SPDX-License-Identifier: GPL-2.0-or-later
 #include "engine.h"
 #include "detail.h"
-enum { BS=128, METERS=4+3*MAXB+2*DETAIL_COUNT };
+#include "guard.h"
+enum { BS=128, PRE_GUARD=4+3*MAXB+2*DETAIL_COUNT, METERS=PRE_GUARD+1 };
 static Engine bank;
 static float io[DATA+2*BS], result[METERS];
 static SpectrumPlan fft;
@@ -9,8 +10,15 @@ static DetailPlan plan;
 static Spectrum coarse[2];
 static Detail detail[2];
 static int mask,phase;
-static float meterIn,meterOut;
+static float meterIn,meterOut,meterPre;
 static const float rate=48000;
+static OutputGuard guard;
+int guard_hit(void){return guard.hit;}
+void set_guard(int on){
+    if(guard.enabled==!!on)return;
+    guard.enabled=!!on;
+    guard.hit=false;meterOut=0;
+}
 static void reset_analysis(void) {
     for(int k=0;k<2;k++){
         detail_reset(detail+k);
@@ -23,8 +31,9 @@ float *init(void){
         detail_init(&plan,rate);
     }
     engine_init(&bank,rate);
+    guard_init(&guard,rate);
     memset(result,0,sizeof(result));
-    mask=phase=0;meterIn=meterOut=0;
+    mask=phase=0;meterIn=meterOut=meterPre=0;
     reset_analysis();
     return io;
 }
@@ -44,15 +53,19 @@ int run(unsigned n) {
         const float a=io[DATA+i],b=io[DATA+BS+i];
         float x=a,y=b;
         engine_tick(&bank,&x,&y);
+        const float before=fmaxf(fabsf(x),fabsf(y));
+        meterPre=fmaxf(meterPre,before);
+        const float outputPeak=guard_process(&guard,&x,&y,before);
         io[DATA+i]=x;io[DATA+BS+i]=y;
         if(mask&1)detail_sample(detail,&plan,coarse,a,b);
         if(mask&2)detail_sample(detail+1,&plan,coarse+1,x,y);
         meterIn=fmaxf(meterIn,fmaxf(fabsf(a),fabsf(b)));
-        meterOut=fmaxf(meterOut,fmaxf(fabsf(x),fabsf(y)));
+        meterOut=fmaxf(meterOut,outputPeak);
         if(++phase==1024){
             phase=0;
             result[0]=db(meterIn);result[1]=db(meterOut);result[2]=mask;result[3]=bank.current.n;
-            meterIn=meterOut=0;
+            result[PRE_GUARD]=db(meterPre);
+            meterIn=meterOut=meterPre=0;
             for(int k=0;k<2;k++)if(mask&(1<<k))
                 memcpy(result+40+k*DETAIL_COUNT,detail[k].db,sizeof(detail[k].db));
             for(int j=0;j<bank.current.n;j++){
@@ -64,7 +77,10 @@ int run(unsigned n) {
     end_block(&bank,n);
     return ready;
 }
-void clear_levels(void){clear_meters(&bank);memset(result+4,0,36*sizeof(float));}
+void clear_levels(void){
+    guard.hit=false;
+    clear_meters(&bank);memset(result+4,0,36*sizeof(float));
+}
 
 // A second instance lives in a Web Worker. Its FFT and the display refresh
 // never block the live audio callback. Four planar 1024-sample channels.

@@ -1,18 +1,18 @@
-# Aallokko Dynamics Shaper 0.3.1
+# Aallokko Dynamics Shaper 0.3.2
 
 A stereo multiband processor for MOD Dwarf, Duo, Duo X and Linux. Split the signal into 1–12 bands. Each band can compress peaks, expand quiet passages or gate a tail. Punch and Sustain let you shape the start and decay of a sound independently.
 
-[Try it in your browser](https://awkinnunen.github.io/audio-plugins/#aallokko) · [Download 0.3.1](https://github.com/awkinnunen/audio-plugins/releases/tag/aallokko-v0.3.1) · [Suomenkielinen ohje](README.fi.md)
+[Try it in your browser](https://awkinnunen.github.io/audio-plugins/#aallokko) · [Download 0.3.2](https://github.com/awkinnunen/audio-plugins/releases/tag/aallokko-v0.3.2) · [Suomenkielinen ohje](README.fi.md)
 
 ![Aallokko with three frequency bands and the selected band's controls](lv2/modgui/screenshot.png)
 
 ## Start with a drum loop
 
-1. Open the [player](https://awkinnunen.github.io/audio-plugins/aallokko.html?v=031), lower Monitor and press Play. **Drum Focus** is already selected. Click the lowest band.
+1. Open the [player](https://awkinnunen.github.io/audio-plugins/aallokko.html?v=032), lower Monitor and press Play. **Drum Focus** is already selected. Click the lowest band.
 2. Raise **Punch** for more attack. Turn **Sustain** down to shorten the kick. Use the headphone buttons beside the two controls to hear each part. Press the active button again to return to the mix.
-3. Select **Δ** to hear the difference between the processed and original signal. Check Peak when boosting a band. The plug-in has no output limiter.
+3. Select **Δ** to hear the difference between the processed and original signal. Raise Trim and watch the Guard shield. It flashes red when the limiter catches a peak.
 
-**Load audio** decodes a file locally. The standard demo and plug-ins offer ±12 dB for Punch and Sustain. The [extended player](https://awkinnunen.github.io/audio-plugins/aallokko-detector.html?v=031) doubles that range to ±24 dB and displays it as a percentage. Both use the same detector.
+**Load audio** decodes a file locally. The standard demo and plug-ins offer ±12 dB for Punch and Sustain. The [extended player](https://awkinnunen.github.io/audio-plugins/aallokko-detector.html?v=032) doubles that range to ±24 dB and displays it as a percentage. Both use the same detector.
 
 ## Set a band
 
@@ -29,9 +29,19 @@ In expander and gate modes, **Attack** opens and **Release** closes. Try **Range
 
 **GR** shows gain reduction before Makeup and transient gain. In Dual Mono it shows the larger reduction. Read the number for deep cuts. The bar reaches full scale at 20 dB on MOD and in the browser, and at 24 dB on Linux.
 
-![Expander with Range and the transfer curve](tests/results/0.3.1/expander.png)
+![Expander with Range and the transfer curve](tests/results/0.3.2/expander.png)
 
-## What changed in 0.3.1
+## What changed in 0.3.2
+
+**Guard** is a stereo-linked sample limiter. It starts on and catches peaks above 0 dBFS without lookahead. Both channels receive the same gain reduction. Release is 100 ms. Click the shield to bypass the limiter. Bypassing the whole plug-in passes the dry signal.
+
+**Peak** (Peak Pre on Linux) holds the highest sample after Trim and before Guard. Click the reading to reset it. **Out** and the output spectrum show the signal after Guard. If Peak reads +6 dBFS, Guard can hold the output at 0 dBFS. Leave headroom for peaks between samples and for any downstream processing.
+
+Drag the solid **Threshold** line down to compress more. Drag the dashed **Makeup** line up for boost or down for a cut, up to 30 dB either way. Double-click the dashed line to reset the band to 0 dB. **Trim** sets the level of the whole mix. The gain reduction bars fill from right to left. The transient meter shows how much Punch and Sustain add or take away.
+
+On a MOD Dwarf at 48 kHz with 256-sample blocks and Guard on, Drum Focus used 7.65% of one core with the spectrum off and 12.02% with both traces. See the [measurements](TESTIT.md#guard-0-dbfs).
+
+## Drum Focus
 
 **Drum Focus** softens the lowest attacks and emphasizes the hits in the mid and high bands. The default uses Linked detection with the louder channel, crossovers at 160 Hz and 1.4 kHz, and +1.5 dB of trim. Turn down monitoring before playback. The full Funky Groove example peaked at −1.08 dBFS in the 48 kHz Linux LV2 test. Check the peak with your own input.
 
@@ -43,17 +53,17 @@ In expander and gate modes, **Attack** opens and **Release** closes. Try **Range
 
 Select **Neutral** for unity gain. The earlier four-band preset is available as **Transient Only**.
 
-**Sensitivity** lets quieter attacks through as you turn it up. **Length** determines how much of the sound following the attack counts as a transient. Listen with the headphones beside Punch and Sustain. Each band has its own pair. Double-click either knob for 50%. With both at 50%, the detector matches the original. In the browser, use **50 / 50** to compare without losing your settings.
+**Sensitivity** lets quieter attacks through as you turn it up. **Length** determines how much of the sound following the attack counts as a transient. Listen with the headphones beside Punch and Sustain. Each band has its own pair. Double-click either knob for 50%. With both at 50%, the detector matches the original.
 
 ## What changed in 0.2.4
 
 Switching a band **OFF** now lets its dynamics and transient processing rest after the fade. Crossovers stay active, and the detector can still separate attacks and tails for headphone monitoring. Editing an inactive band retains its settings.
 
-With two active compressors and an inactive third band set to 20:1, the Dwarf build executed about **13.4% fewer ARM instructions** per stereo frame on a four-tone test than 0.2.3. The output samples matched. This is a QEMU instruction count for the plug-in. Hardware CPU figures in the [test log](TESTIT.md) refer to earlier versions.
+With two active compressors and an inactive third band set to 20:1, the Dwarf build executed about **13.4% fewer ARM instructions** per stereo frame on a four-tone test than 0.2.3. The output samples matched. This is a QEMU instruction count for the plug-in. See the [test log](TESTIT.md) for measurements on hardware.
 
 ## Install
 
-Get the files from the [release](https://github.com/awkinnunen/audio-plugins/releases/tag/aallokko-v0.3.1). Verify your download against SHA256SUMS.
+Get the files from the [release](https://github.com/awkinnunen/audio-plugins/releases/tag/aallokko-v0.3.2). Verify your download against SHA256SUMS.
 
 - **MOD** — Save the board and turn down monitoring. Open [Install on MOD](https://awkinnunen.github.io/audio-plugins/#aallokko) and choose Aallokko, or upload the matching Dwarf, Duo or Duo-X archive through the MOD SDK. For an update, first open a board that does not use Aallokko. Refresh the browser after installation.
 - **First Dwarf install from Linux** — Run the optional Python 3 `.pyz` with `--check` to check the embedded package, `--status` to inspect the connected unit, or `--install` for a new installation over USB. It will not replace an existing instance.
@@ -64,7 +74,7 @@ Aallokko has two inputs and two outputs. For mono instruments feed both inputs. 
 
 ## Build and compatibility
 
-The LV2 URI is `urn:plugarikehitys:aallokko-dynamics-shaper`. LV2 6.2 keeps all 247 port indices from 0.3.0. Unconnected Sensitivity and Length inputs still use 50%. Existing VST3 automation IDs are unchanged. ZaMultiCompX2 Extended and Luode EQ remain separate plug-ins.
+The LV2 URI is `urn:plugarikehitys:aallokko-dynamics-shaper`. LV2 8.0 preserves the original 247 port indices and defaults from 0.3.1. The two optional ports are Guard (247) and Guard active (248). Hosts that leave Guard disconnected retain the unprotected output. Unconnected Sensitivity and Length inputs still use 50%. VST3 preserves all 201 original automation IDs and appends 12 Makeup cut switches and Guard. ZaMultiCompX2 Extended and Luode EQ remain separate plug-ins.
 
 From this directory, set `CC_ARM` to your AArch64 GCC and `ZIG` to Zig 0.17.1. Use Python 3.9+, GNU tar, gzip, GCC and a Linux shell.
 

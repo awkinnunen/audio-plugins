@@ -1,4 +1,33 @@
-# Aallokko Dynamics Shaper 0.3.1 · testit 25.12.2026
+# Aallokko Dynamics Shaper 0.3.2 · testit 26.12.2026
+
+## Guard 0 dBFS
+
+[Brave-testi](tests/guard.cjs) tarkisti molemmat selainversiot. Pelkkä Thresholdin nosto −30 dBFS:stä nollaan aktivoi Guardin. Oikean kanavan +4,6 dBFS:n huippu näkyi Peak-muistissa myös Monitor nollassa ja spektri sammutettuna. Guardin pystyi ohittamaan ja palauttamaan toiston aikana. [AudioWorklet-testi](tests/worklet.cjs) varmisti ensimmäisen ja viimeisen näytteen rajoituksen, stereolinkityksen sekä lähtöspektrin ja mittarien oikeat mittauskohdat. Drum Focusin oletuksilla koko Funky Groove tuotti samat 2 359 519 näyteparia kuin ilman limitteriä. Trim-arvolla +12 dB Peak oli +9,42 dBFS ja lähtöhuippu 0,00 dBFS.
+
+**MOD Dwarf 1.13.5.3315, LV2 8.0.** [Isäntätesti](tests/guard-lv2.c) ajettiin asennetusta kirjastosta laitteella ilman JACK-liitäntää. Näytetaajuuksilla 44,1, 48 ja 96 kHz Peak oli +6,0206 dBFS ja Out 0,0000 dBFS. Yhden kilohertsin lähtöspektri vaimeni 6,00 dB. Varmistettiin myös 100 ms:n palautuminen, merkkivalo, huippumuistin nollaus, Guardin ohitus ja koko plugarin ohitus. Testi ajettiin lisäksi QEMUssa ja työasemalla ASan- ja UBSan-tarkistuksin. Laitteelta luetut viisi paneelitiedostoa täsmäsivät pakettiin ja [MOD-paneelitesti](tests/gui.cjs) meni läpi laitteen JavaScriptillä.
+
+[Kuormituskoe](tests/dwarf-bench.c) mittasi kuuden ajon mediaanin yhden ytimen CPU-ajasta 48 kHz:n taajuudella, 256 näytteen lohkoilla ja samalla Funky Groove -katkelmalla. Mittaus koskee plugarin omaa ajoa ilman JACK-liitäntää.
+
+| Asetus | Guard pois | Guard päällä |
+|---|---:|---:|
+| Käytössä olevan laudan kolme kaistaa | 4,69 % | 4,77 % |
+| Drum Focus, spektri pois | 7,58 % | 7,65 % |
+| Drum Focus, Trim +12 dB, spektri pois | 7,63 % | 7,84 % |
+| Drum Focus, In + Out | 11,91 % | 12,02 % |
+
+## Julkaisupaketit 0.3.2
+
+**Linux.** REAPER 7.86 avasi sekä LV2- että VST3-editorin ja palautti tallennetuista projekteista keskikaistan Sensitivity-arvon 83 % ja Length-arvon 31 %. Version 0.3.1 kahden sekunnin testiprojektit tuottivat päivityksen jälkeen samat 24-bittiset näytteet. Toisessa kokeessa reunakaistojen Makeup oli +18 dB, keskikaistan −6 dB ja Trim +12 dB. LV2- ja VST3-renderöinnit täsmäsivät näytteittäin sekä Guard päällä että pois.
+
+**MOD.** [Guard-testi](tests/guard-lv2.c) tarkisti jokaisen laitepaketin QEMUssa näytetaajuuksilla 44,1, 48 ja 96 kHz. Dwarf-paketti vastasi tavulleen aiemmin fyysisessä laitteessa testattua pakettia. Duon ja Duo X:n testit tehtiin emulaattorissa.
+
+**Yhteensopivuus.** LV2 8.0 säilyttää version 0.3.1 kaikki 247 portti-indeksiä ja oletusarvoa. Kunkin Makeup-säätimen alaraja on nyt −30 dB. Valinnaiset portit ovat Guard (247) ja Guard active (248). VST3 säilyttää 201 vanhaa säädintä ja lisää 12 vaimennuskytkintä sekä Guardin. [Linuxin paneelitesti](tests/editor.cpp) tarkistaa myös niiden järjestyksen.
+
+**Paneeli.** [Selain](tests/check.cjs) ja [MOD](tests/gui.cjs) tarkistettiin Bravessa. Yhtenäisen viivan alaraja on −60 dBFS, katkoviivan yläraja +30 dB. Rajojen välissä on 32 pikseliä peruskoossa. Makeupin nollataso on puolivälissä sen omaa liikealuetta. Alarivin Trim on halkaisijaltaan 24 pikseliä. Testit kattavat viivat ja kahvat, arvojen syötön, kaistojen vaihdon, oikealta vasemmalle kasvavan GR-palkin, transienttimittarin molemmat suunnat ja kahdeksan ikkunakokoa. [Linuxin paneelitesti](tests/editor.cpp) tarkistaa myös kummankin formaatin käyttämän editorin hiirialueet ja VST3:n vaimennuskytkimet. [Linuxin näkymä](tests/results/0.3.2/linux.png).
+
+**Ääni.** [Isäntätesti](tests/host.c) tarkisti molempien kanavien vahvistuksen −30…+30 dB kuuden desibelin välein suhteella 1:1. GR pysyi nollassa. [Raitatestissä](tests/track.py) Funky Grooven huippu oli Drum Focusilla −1,08 dBFS. Dwarfin ARM64-version ja Linuxin suurin näyte-ero ensimmäisellä kahdella sekunnilla oli 1,79 × 10⁻⁷. Drum Focusin huippu jäi Guardin rajan alle.
+
+## Aallokko Dynamics Shaper 0.3.1 · testit 25.12.2026
 
 **Drum Focus** käyttää jokaisella kaistalla omia Punch-, Sustain-, Sensitivity- ja Length-arvoja. Funky Groove -näytteen huippu oli samoilla kaista-asetuksilla ja Trim-arvolla +2,8 dB ensin +0,22 dBFS. Neljä näytettä ylitti täyden tason. Trim-arvolla +1,5 dB huippu oli −1,08 dBFS. Kun myös vertailuversion 0.3.0 Trim oli +1,5 dB, Linuxin LV2-lähtö oli näytetarkasti sama. Koko testissä oli 2 359 424 stereonäyteparia, 48 kHz ja 128 näyteparia lohkossa. [Raitatesti](tests/track.py) mittaa näytehuipun.
 

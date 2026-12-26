@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const filename=process.cwd()+'/dist/Aallokko-Dynamics-Shaper-0.3.1.html';
+const filename=process.cwd()+'/dist/Aallokko-Dynamics-Shaper-0.3.2.html';
 const ua=process.env.BROWSER_BIN||'/opt/brave.com/brave/brave';
 (async()=>{
  const browser=await chromium.launch({executablePath:ua,headless:true,args:['--mute-audio']});
@@ -37,6 +37,33 @@ const ua=process.env.BROWSER_BIN||'/opt/brave.com/brave/brave';
  await shot('build/Aallokko');
  assert.equal(await q('.preset').inputValue(),'Drum Focus');
  assert.equal(await value('trim'),'1.5');
+ const tick=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
+ const gain=q('.makeup-node').nth(1),thr=q('.node').nth(1);
+ const middle=async el=>{const b=await el.boundingBox();return b.y+b.height/2;};
+ assert.equal(await q('.makeup-node').count(),3);
+ assert.equal(await q('.gain-display').count(),0);
+ assert.equal((await q('.zm-end .dial .ring').boundingBox()).width,24);
+ await drag(gain,0,25);assert(+await value('makeup')<0);assert.equal(await value('threshold'),'-27');
+ await gain.dblclick();await tick();assert.equal(await value('makeup'),'0');
+ const zero=await middle(gain);
+ await drag(gain,0,-100);await tick();assert.equal(await value('makeup'),'30');
+ await drag(thr,0,105);await tick();assert.equal(await value('threshold'),'-60');
+ const separation=(await middle(gain))-(await middle(thr));
+ assert(separation>=31&&separation<=33);
+ await drag(gain,0,120);await tick();assert.equal(await value('makeup'),'-30');
+ assert(Math.abs((await middle(gain))-zero-(zero-(await middle(thr))-separation))<1);
+ await thr.press('End');await tick();assert.equal(await value('threshold'),'0');
+ for(const [el,key] of [[thr,'threshold'],[gain,'makeup']]){
+    const r=await el.boundingBox();
+    const x=r.x+r.width/2-76,y=r.y+r.height/2;
+    await p.mouse.move(x,y);await p.mouse.down();
+    await p.mouse.move(x,y+(key==='threshold'?13:-13),{steps:4});
+    await p.mouse.up();await tick();
+    assert(key==='threshold'?+await value(key)<-1:+await value(key)>-29);
+ }
+ await set('trim',-2);await q('.band').first().click();assert.equal(await value('trim'),'-2');
+ await q('.preset').selectOption({label:'Drum Focus'});
+ console.log('PASS both handles and line drags, independent limits, signed gain, global half-size Trim');
  for(const [i,punch,sustain,sense,length] of [[0,-8.6,3.4,60,35],[2,5.6,-3.7,38,76],[1,7.1,-7.7,71,79]]){
     await q('.band').nth(i).click();
     for(const [key,expected] of Object.entries({punch,sustain,sensitivity:sense,length}))
@@ -78,7 +105,7 @@ const ua=process.env.BROWSER_BIN||'/opt/brave.com/brave/brave';
  };
  await idle(true);await shot('build/Aallokko-idle');
  const compIdle=async expected=>{
-    await p.waitForFunction(flag=>(document.querySelector('.gain-display b').textContent==='IDLE')===flag,expected);
+    await p.waitForFunction(flag=>(document.querySelector('.band[aria-pressed=true] small').textContent==='1:1')===flag,expected);
     assert.equal(await q('.compressor-idle').count(),+expected);
     if(expected)assert.equal(await q('[data-key=ratio] .value').inputValue(),'1:1');
     for(const k of ['ratio','makeup','threshold','attack','release','knee']){
@@ -108,10 +135,10 @@ const ua=process.env.BROWSER_BIN||'/opt/brave.com/brave/brave';
  await q('.band').nth(1).click();assert.equal(await q('.depth input').inputValue(),'18');
  await shot('build/Aallokko-gate');
  await click('.enable');
- await p.waitForFunction(()=>document.querySelector('.gain-display b').textContent==='OFF');
+ await p.waitForFunction(()=>document.querySelector('.band[aria-pressed=true] small').textContent==='OFF');
  assert.equal(await q('.tg').textContent(),'OFF');
  await click('.enable');
- await p.waitForFunction(()=>document.querySelector('.gain-display b').textContent!=='OFF');
+ await p.waitForFunction(()=>document.querySelector('.band[aria-pressed=true] small').textContent!=='OFF');
  assert.equal(await q('.section-mode').textContent(),'Gate');
  await set('ratio','1:1');await compIdle(true);
  console.log('PASS expansion and gate ratio input, hysteresis, range and band recall');
@@ -149,7 +176,7 @@ const ua=process.env.BROWSER_BIN||'/opt/brave.com/brave/brave';
  await q('.det').selectOption({index:2});assert(await q('.link').isDisabled());
  await q('.det').selectOption({index:0});assert(!(await q('.link').isDisabled()));
  await q('.link').selectOption({index:0});
- await q('.scope').dblclick({position:{x:470,y:201}});
+ await q('.scope').dblclick({position:{x:470,y:144}});
  assert.equal(await q('.node').count(),4);assert.equal(+await value('punch'),7.4);
  await click('.minus');assert.equal(await q('.node').count(),3);
  await q('.preset').selectOption({label:'Drum Focus'});
@@ -166,11 +193,11 @@ const ua=process.env.BROWSER_BIN||'/opt/brave.com/brave/brave';
  await p.waitForTimeout(430);
  assert.equal(await q('.error').innerText(),'');
  assert.equal(await q('.listen').innerText(),'Stop');
- const measure=()=>p.evaluate(()=>[document.querySelector('.timeline i').style.transform,document.querySelector('.gain-display b').textContent,document.querySelector('.scope').toDataURL().slice(-3000)]);
+ const measure=()=>p.evaluate(()=>[document.querySelector('.timeline i').style.transform,document.querySelector('.band[aria-pressed=true] small').textContent,document.querySelector('.scope').toDataURL().slice(-3000)]);
  const a=await measure();await p.waitForTimeout(350);const b=await measure();
  assert(a[0]&&a[0]!==b[0]);assert.notEqual(a[1],b[1]);assert.notDeepEqual(a[2],b[2]);
  for(const m of [1,2,0,3]){await click('[data-mode="'+m+'"]');await p.waitForTimeout(110);assert.equal(await q('[data-mode="'+m+'"]').getAttribute('aria-pressed'),'true');}
- await click('.power');await p.waitForTimeout(110);assert.equal(await q('.gain-display b').innerText(),'0.0 dB');
+ await click('.power');await p.waitForTimeout(110);assert.equal(await q('.band[aria-pressed=true] small').innerText(),'0.0 dB');
  await click('.power');await click('.peak');
  const normal=await q('.scope').boundingBox();
  await click('.expand');await resize(1066,1059);
