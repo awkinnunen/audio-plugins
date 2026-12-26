@@ -7,7 +7,7 @@ const native = mine+'audio-plugins/releases/'
 const tag = 'desktop-2026-12-21-wave'
 const zamFiles=mine+'ZaMultiCompX2-Extended/releases/download/v1.0.2-ui.1/ZaMultiCompX2-Extended-1.0.2-'
 const overTag='v1.2.1-ui.3'
-const trackerTag='v0.2.1-mod.1'
+const trackerTag='v0.3.0'
 const deusvaTag='v1.1.0-ui.1'
 const overFiles=mine+'Overglint/releases/download/'+overTag+'/'
 const over=overFiles+'Overglint-1.2.1-'
@@ -26,12 +26,13 @@ const plugins = [
     id:'double-tracker', name:'Double Tracker', type:'Bass & guitar doubler', repo:mine+'Double-Tracker',
     text:'Double Tracker is a real-time stereo doubler for bass and guitar. It creates a second voice from a mono input, varying the timing and pitch slightly as you play. Bass Mono keeps the lows centred and Body Width controls the stereo spread of the low mids.',
     cpu:{
+      measuredVersion:'v0.2',
       readings:[['Default settings','5.40%']],
-      note:'Median of four runs with a 16-second bass recording on version 0.2. The 0.2.1 MOD build optimizes the stereo output and pauses meter updates when the panel is hidden.'
+      note:'Measured on version 0.2 with a 16-second bass recording. The median of four runs is shown here. Version 0.3.0 has not been measured on the pedal.'
     },
-    info:'The MOD build includes the pedalboard saving fix for Starless 19. Version 0.2.1 displays Mix as original:double. Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
-    pkg:'DoubleTracker', version:'0.2.1', dwarf:trackerFiles+'DoubleTracker-0.2.1-dwarf.tar.gz',
-    source:trackerFiles+'DoubleTracker-0.2.1-source.zip', release:trackerTag, macRelease:'v0.2.1-ui.2', packages:trackerFiles
+    info:'The plug-in starts with Bass Mono at 200 Hz and HF Fix at 5.5 kHz / 75%. The demo uses 280 Hz and 8 kHz / 100%. New instances get independent takes. HF Fix fades the high-frequency double toward the original. Existing settings may sound different. A stored value of 9 now means 75% fade. Use a mono source and two outputs on MOD Dwarf. In your DAW, start with a centred signal on a stereo track. A stereo input is averaged to mono. macOS builds are ad hoc signed and unnotarized. Windows builds are unsigned.',
+    pkg:'DoubleTracker', version:'0.3.0', dwarf:trackerFiles+'DoubleTracker-0.3.0-dwarf.tar.gz',
+    source:trackerFiles+'DoubleTracker-0.3.0-source.zip', release:trackerTag, packages:trackerFiles
   },
   {
     id:'aallokko',name:'Aallokko Dynamics Shaper',type:'Multiband dynamics',repo:mine+'audio-plugins',
@@ -168,7 +169,7 @@ function actions(p) {
 const interactive={
   aallokko:['Try Drum Focus','Press Play and listen to the mid band with the headphones beside Punch. Choose another recording beside Play to hear the same settings on a different source.',568],
   luode:['Try the bass riff','Select Tilt · Balance and press Play. Switch between Cut and Boost to hear the balance change around 145 Hz. Select ⛶ beside the power switch for a larger view.',593],
-  'double-tracker':['Try Bright Pick','Adjust Timing, then hold Mono Check. At 55:45, Mix gives you 55% original and 45% double.',690],
+  'double-tracker':['Try Tight Pick','Toggle HF Fix to hear the pick attack change. Choose New take for a different double, or switch to Bright Pick for bass.',785],
   overglint:['Try Swansong','Move Dyno from Post to Pre and listen to the guitar attack. Follow the green and amber meters to see which bands change.',845],
   deusva:['Try a recorded bass','The Dwarf noise profile is ready. Loop the pause and use the footswitch to compare. Learn uses a quiet part of the same recording.',690],
   fast:['Try the reverb','Raise Mix and turn up High decay for a longer tail. For shimmer, try Pitch shift at +5 st and Pitch mix at 35%. Choose Upload to hear your own recording.',700],
@@ -191,7 +192,7 @@ function card(p) {
   const stats=performanceDetails(p)
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v='+(p.id==='aallokko'?'031.1':p.id==='luode'?'19':'12')
+    const path=p.id+'.html?v='+(p.id==='double-tracker'?'030':p.id==='aallokko'?'031.1':p.id==='luode'?'19':'12')
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         ${intro}${stats}
@@ -219,7 +220,7 @@ function card(p) {
 const modBuilds=[
   {id:'aallokko',name:'Aallokko Dynamics Shaper',lv2:'6.4',href:'https://builder.mod.audio/install/n5ytdw43'},
   {id:'luode',name:'Luode EQ',lv2:'16.4',href:'https://builder.mod.audio/install/4rqq1q68'},
-  {id:'double-tracker',name:'Double Tracker',lv2:'2.4',href:'https://builder.mod.audio/install/jckqvyx4'},
+  {id:'double-tracker',name:'Double Tracker',lv2:'2.6',href:'https://builder.mod.audio/install/wxpz9rcq'},
   {id:'overglint',name:'Overglint',lv2:'6.4',href:'https://builder.mod.audio/install/l8408k7d'},
   {id:'deusva',name:'Deusva',lv2:'2.6',href:'https://builder.mod.audio/install/thu4ux5x'},
   {id:'fast',name:'Shimmizita Fast',href:'https://builder.mod.audio/install/mvt0m8c_'},
@@ -300,7 +301,7 @@ function files(p) {
       else if(key==='jsfx')choices=getfile(over+'JSFX.zip','JSFX',key)
       else for(const [fmt,suffix,old] of desktop[key]) {
         const base=key==='mac' && p.macRelease ? p.repo+'/releases/download/'+p.macRelease+'/' : builds
-        const archive=p.desktopFiles?p.desktopFiles[fmt]:p.id==='double-tracker'?'DoubleTracker-0.2.1-'+suffix+'.zip':
+        const archive=p.desktopFiles?p.desktopFiles[fmt]:p.id==='double-tracker'?'DoubleTracker-'+p.version+'-'+suffix+'.zip':
           p.id==='overglint'?'Overglint-1.2.1-'+old:p.pkg+'-'+suffix+'.zip'
         choices+=getfile(base+archive,fmt,key)
       }

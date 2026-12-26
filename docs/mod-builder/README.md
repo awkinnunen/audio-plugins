@@ -8,11 +8,11 @@ For the [Helm Bass Synth Suite](https://awkinnunen.github.io/audio-plugins/#helm
 
 ## Community builds
 
-The builds below date from 22–25 December 2026. For Octo Xros, use the mono build in the table. Each recipe contains the complete build instructions and any changes to the linked source. The LV2 column gives the plug-in metadata version used by MOD.
+The builds below date from 22–26 December 2026. For Octo Xros, use the mono build in the table. Each recipe contains the complete build instructions and any changes to the linked source. The LV2 column gives the plug-in metadata version used by MOD.
 
 | Open in MOD Cloud Builder | LV2 | Source archive | Build recipe |
 | --- | --- | --- | --- |
-| [Double Tracker](https://builder.mod.audio/install/jckqvyx4) | 2.4 | [0.2.1 MOD save fix](https://github.com/awkinnunen/Double-Tracker/archive/c55485a5cea24d3a94af517c0d8eda89bea675f5.tar.gz) | [double-tracker.mk](double-tracker.mk) |
+| [Double Tracker](https://builder.mod.audio/install/wxpz9rcq) | 2.6 | [0.3.0](https://github.com/awkinnunen/Double-Tracker/archive/0865caf8d33d1a00ddca4b30336caab79b1bcbf3.tar.gz) | [double-tracker.mk](double-tracker.mk) |
 | [Aallokko Dynamics Shaper](https://builder.mod.audio/install/n5ytdw43) | 6.4 | [0.3.1](https://github.com/awkinnunen/audio-plugins/releases/download/aallokko-v0.3.1/Aallokko-Dynamics-Shaper-0.3.1-MOD-source.tar.gz) | [aallokko.mk](aallokko.mk) |
 | [Luode EQ](https://builder.mod.audio/install/4rqq1q68) | 16.4 | [0.9.1](https://github.com/awkinnunen/audio-plugins/releases/download/luode-eq-v0.9.1/Luode-EQ-0.9.1-MOD-source.tar.gz) | [luode-eq.mk](luode-eq.mk) |
 | [Overglint](https://builder.mod.audio/install/l8408k7d) | 6.4 | [1.2.1 MOD save fix](https://github.com/awkinnunen/Overglint/archive/18ef439477c0e2e283157a5a29aa342557cb1ad0.tar.gz) | [overglint.mk](overglint.mk) |
@@ -27,9 +27,11 @@ The builds below date from 22–25 December 2026. For Octo Xros, use the mono bu
 
 To rebuild one plug-in, download its raw `.mk` file with the filename shown above and use the [Buildroot package option in MOD Cloud Builder](https://builder.mod.audio/buildroot). The recipe fetches its own source. A new build needs a new share link. The updates preserve existing LV2 identifiers and port indices. Deusva retains the original `Usva.lv2` bundle name.
 
-The 25 December metadata update covers [Aallokko](https://awkinnunen.github.io/audio-plugins/#aallokko), [Luode EQ](https://awkinnunen.github.io/audio-plugins/#luode), [Deusva](https://awkinnunen.github.io/audio-plugins/#deusva), [Overglint](https://awkinnunen.github.io/audio-plugins/#overglint), [Double Tracker](https://awkinnunen.github.io/audio-plugins/#double-tracker), and [JT and Helm](https://awkinnunen.github.io/audio-plugins/#helm). Use the install links above for the new LV2 descriptions and homepages. Older standalone archives retain their original metadata.
+Double Tracker 0.3.0 (LV2 2.6) gives each new instance an independent seed. Bass Mono defaults to 200 Hz. HF Fix now fades the high-frequency double. Older settings can sound different. The recipe pins the tested plug-in source for Dwarf, Duo X and Duo. The release tag also updates the macOS build runner.
 
-All 21 updated packages were downloaded from the new links. For each device the DSP binary is byte-for-byte identical to the previous Cloud Builder version. Only Turtle metadata files changed.
+The 25 December metadata update covered [Aallokko](https://awkinnunen.github.io/audio-plugins/#aallokko), [Luode EQ](https://awkinnunen.github.io/audio-plugins/#luode), [Deusva](https://awkinnunen.github.io/audio-plugins/#deusva), [Overglint](https://awkinnunen.github.io/audio-plugins/#overglint), [Double Tracker](https://awkinnunen.github.io/audio-plugins/#double-tracker), and [JT and Helm](https://awkinnunen.github.io/audio-plugins/#helm). Use the install links above for the new LV2 descriptions and homepages. Older standalone archives retain their original metadata.
+
+The 21 packages from that metadata update were downloaded and checked on 25 December. For each device the DSP binary is byte-for-byte identical to the previous Cloud Builder version. Only Turtle metadata files changed.
 
 - Overglint, Double Tracker and Luode EQ retain the Starless 19 fix for saving pedalboards. Their live display frames are read-only.
 - Aallokko Dynamics Shaper 0.3.1 opens with Drum Focus and +1.5 dB of trim. Each band has Sensitivity and Length controls. Load Neutral for unity gain.

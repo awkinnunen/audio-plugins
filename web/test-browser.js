@@ -259,7 +259,7 @@ async function catalog(){
   for(const frame of frames)frame.addEventListener('local-playback-start',()=>localPlays++)
   check(players.length===7&&frames.length===5,'seven demos including five shared file players')
   check(document.querySelectorAll('.tracker [data-demo]').length===0,'no rendered copies of live demos')
-  check([...document.querySelectorAll('#aallokko .cpu-row strong')].map(e=>e.textContent).join()==='5.88%,7.46%,25.72%,31.06%','Aallokko Dwarf CPU readings')
+  check([...document.querySelectorAll('#aallokko .cpu-row strong')].map(e=>e.textContent).join()==='5.88%,7.46%,17.32%,25.72%,31.06%','Aallokko Dwarf CPU readings')
   check(!document.querySelector('#aallokko a[href*="aallokko-detector"]')&&!document.querySelector('#aallokko').textContent.includes('Band OFF'),'no Aallokko experiment links')
   check(!document.querySelector('#mod-install,.mod-content'),'no shared install panel')
   const shortcuts=[...document.querySelectorAll('.card .downloads a[data-builder]')]
@@ -297,6 +297,25 @@ async function catalog(){
     await wait(130)
     const doc=frame.contentDocument
     if(frame.parentElement.id==='double-tracker'){
+      const menu=doc.querySelector('#source')
+      const balance=()=>Array.from(doc.querySelectorAll('.dt-channels output'),n=>n.textContent).join('/')
+      check(menu.value==='0'&&menu.options[0].textContent.includes('Tight Pick'),'guitar first')
+      check(doc.querySelector('[data-port="bass_hz"]').getAttribute('aria-valuenow')==='280','Bass Mono default')
+      check(doc.querySelector('[data-port="hf_hz"]').getAttribute('aria-valuenow')==='8000','HF corner')
+      check(doc.querySelector('[data-port="hf_fix"]').getAttribute('aria-valuenow')==='12','HF fade')
+      check(balance()==='55:45/100:0','default balance')
+      doc.querySelector('#hf').click()
+      check(balance()==='55:45/55:45','HF off')
+      doc.querySelector('#hf').click()
+      doc.querySelector('#next').click()
+      check(doc.querySelector('#take').textContent==='Take 2','new take')
+      doc.querySelector('#back').click()
+      check(doc.querySelector('#take').textContent==='Take 1','previous take')
+      for(const k of ['1','0']){
+        menu.value=k
+        menu.dispatchEvent(new Event('change'))
+        await until(()=>!button().disabled&&Math.abs(Number(doc.querySelector('#pos').max)-(k==='1'?4:8))<.01,'switch loop '+k)
+      }
       const mix=doc.querySelector('[data-knob="mix"]')
       const ratio=(dry,wet)=>{
         check(mix.querySelector('output').textContent===dry+':'+wet,'Mix ratio '+dry+':'+wet)

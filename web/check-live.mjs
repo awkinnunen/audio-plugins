@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
 const root=fileURLToPath(new URL('../build/web/',import.meta.url))
-for(const id of ['double-tracker','overglint','deusva','zam','fast']){
+for(const id of (process.argv.length>2 ? process.argv.slice(2) : ['double-tracker','overglint','deusva','zam','fast'])){
   const dir=root+id+'/',read=(p)=>fs.readFileSync(dir+p)
   const wasm=read('dsp.wasm')
   function make(){
@@ -17,14 +17,15 @@ for(const id of ['double-tracker','overglint','deusva','zam','fast']){
     const html=read('base.html').toString()
     const defaults=JSON.parse(html.match(/const defaults=(\{.+?\}), meters=/)[1])
     const meters=JSON.parse(html.match(/, meters=(\[.*?\]);/)[1])
-    const source=Buffer.from(html.match(/192000\).set\(bytes\('([^']+)'/)[1],'base64')
-    const src=new Float32Array(source.buffer,source.byteOffset,source.byteLength/4)
-    assert.equal(src.length,192000)
+    assert.deepEqual([defaults.bass_hz,defaults.hf_hz,defaults.hf_fix],[280,8000,12])
+    const source=Buffer.from(html.match(/guitar=bytes\('([^']+)'/)[1],'base64')
+    const src=Float32Array.from({length:source.length/3},(_,i)=>source.readIntLE(3*i,3)/8388608)
+    assert.equal(src.length,384000)
     const offline=make(),n=src.length
     new Float32Array(offline.memory.buffer,offline.input(),n).set(src)
     new Float32Array(offline.memory.buffer,offline.controls(),Object.keys(defaults).length).set(Object.values(defaults))
-    const result=offline.render()
-    r=new Float32Array(offline.memory.buffer,result,n*2+250*meters.length).slice()
+    const result=offline.render(n,20261219)
+    r=new Float32Array(offline.memory.buffer,result,n*2+n/768*meters.length).slice()
     key={frames:n,step:768,channels:1,ports:['in','out_l','out_r',...Object.keys(defaults),...meters].map(key=>({key})),meters,defaults}
     tracks=[src]
   }else{
@@ -49,6 +50,7 @@ for(const id of ['double-tracker','overglint','deusva','zam','fast']){
     const original=new Float32Array(api.memory.buffer,api.livePorts(),settings.length)
     original.set(settings)
     const stride=api.liveStart()
+    if(id==='double-tracker')api.liveSeed(20261219)
     assert.equal(stride,1024)
     assert.equal(api.liveRun(0),0)
     assert.equal(api.liveRun(stride+1),0)

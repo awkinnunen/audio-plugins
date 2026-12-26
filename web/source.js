@@ -9,10 +9,11 @@ function installSources(options){
   const owner=catalog?parent:window
   const library=owner.demoAudioLibrary??={file:null,clients:new Set(),revision:0}
   const builtIn={
-    'double-tracker':'Bright Pick · 4 s',overglint:'Swansong · 9 s',
+    overglint:'Swansong · 9 s',
     deusva:'Bass & pause · 11.5 s',zam:'Bass · Mono · 5 s',fast:'Bass arpeggio · 12 s'
   }
-  menu.add(new Option(builtIn[id],'0'))
+  const stockNames=options.builtIn??[builtIn[id]]
+  stockNames.forEach((name,i)=>menu.add(new Option(name,String(i))))
   const choices=window.demoRecordings?.addTo(menu,[id])??new Map()
   menu.value='0'
   let selected='0',current=null,serial=0,run=0,animation,ctx,setup,engine
@@ -231,7 +232,7 @@ function installSources(options){
   }
   menu.onchange=()=>{
     const k=menu.value
-    if(k==='0')stock(k)
+    if(stockNames.some((_,i)=>k===String(i)))stock(k)
     else choose(k,k==='local'?library.file:null)
   }
   $('#upload').onclick=()=>picker.click()

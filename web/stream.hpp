@@ -17,6 +17,11 @@ static LV2_Handle instance;
 static const LV2_Descriptor* api;
 #endif
 }
+#ifdef TRACKER
+extern "C" void liveSeed(unsigned seed){
+    if(live::instance)trackerSetSeed(live::instance,seed);
+}
+#endif
 extern "C" float* liveInput(){return live::in;}
 extern "C" float* livePorts(){return live::values;}
 extern "C" unsigned liveStart(){

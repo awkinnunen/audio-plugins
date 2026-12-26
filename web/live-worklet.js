@@ -34,8 +34,12 @@ class LiveEffect extends AudioWorkletProcessor {
     this.bypass=s.bypass
     this.mono=s.mono
     this.gain=s.gain
-    if(!reset)return
+    if(!reset){
+      if(api.liveSeed)api.liveSeed(s.seed)
+      return
+    }
     this.stride=api.liveStart()
+    if(api.liveSeed)api.liveSeed(s.seed)
     if(this.stride!==1024)throw Error('Effect unavailable')
     this.values=new Float32Array(api.memory.buffer,api.livePorts(),this.keys.length)
     this.pcm=new Float32Array(api.memory.buffer,api.liveInput(),2*this.stride)
