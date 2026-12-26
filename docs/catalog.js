@@ -18,9 +18,9 @@ const link = (url,text) => '<a href="'+url+'">'+text+' '+svg('external')+'</a>'
 const trackerFiles=mine+'Double-Tracker/releases/download/'+trackerTag+'/'
 const luodeTag = 'luode-eq-v0.9.1'
 const luodeFiles = native+'download/'+luodeTag+'/'
-const aallokkoTag = 'aallokko-v0.3.1'
+const aallokkoTag = 'aallokko-v0.3.2'
 const aallokkoFiles = native+'download/'+aallokkoTag+'/'
-const aallokkoBase = aallokkoFiles+'Aallokko-Dynamics-Shaper-0.3.1-'
+const aallokkoBase = aallokkoFiles+'Aallokko-Dynamics-Shaper-0.3.2-'
 const plugins = [
   {
     id:'double-tracker', name:'Double Tracker', type:'Bass & guitar doubler', repo:mine+'Double-Tracker',
@@ -37,25 +37,26 @@ const plugins = [
   {
     id:'aallokko',name:'Aallokko Dynamics Shaper',type:'Multiband dynamics',repo:mine+'audio-plugins',
     project:mine+'audio-plugins/tree/main/aallokko',
-    art:[['aallokko-linux.png?v=031','Linux'],['aallokko-expander.png?v=031','Expander'],['aallokko-gate.png?v=031','Gate']],
+    art:[['aallokko-linux.png?v=032','Linux'],['aallokko-expander.png?v=032','Expander'],['aallokko-gate.png?v=032','Gate']],
     text:'Aallokko is a stereo multiband compressor and transient designer. You can adjust compression, Punch and Sustain independently in up to twelve bands. Turning up Punch in the mids brings out the crack of a snare while leaving the low end alone.',
-    info:'Version 0.3.1 starts with the updated Drum Focus preset and +1.5 dB of trim. Choose Neutral for unity gain. On Linux, extract one LV2 bundle to ~/.lv2/ or the VST3 bundle to ~/.vst3/ and rescan your host. Choose the Linux ZIPs for native editors. On MOD, save your board before installing and refresh the browser afterwards.',
+    info:'Version 0.3.2 starts with Drum Focus and Guard on. The shield flashes when the stereo limiter catches a sample above 0 dBFS. Peak shows the level before Guard. Out and the output spectrum show the limited signal. Click the shield to bypass Guard. On Linux, extract one LV2 bundle to ~/.lv2/ or the VST3 bundle to ~/.vst3/ and rescan your host. Choose the Linux ZIPs for native editors. On MOD, save your board before installing and refresh the browser afterwards.',
     cpu:{
-      measuredVersion:'v0.2.1',
       readings:[
-        ['3 bands · Compression only','5.88%'],
-        ['3 bands · Compression + transient shaping','7.46%'],
-        ['12 bands · Compression only','17.32%'],
-        ['12 bands · Compression + transient shaping (Linked)','25.72%'],
-        ['12 bands · Compression + transient shaping (Linked) + In/Out spectrum analyzer','31.06%']
+        ['Drum Focus · Guard on','7.65%','v0.3.2'],
+        ['Drum Focus · Guard + In/Out spectrum analyzer','12.02%','v0.3.2'],
+        ['3 bands · Compression only','5.88%','v0.2.1'],
+        ['3 bands · Compression + transient shaping','7.46%','v0.2.1'],
+        ['12 bands · Compression only','17.32%','v0.2.1'],
+        ['12 bands · Compression + transient shaping (Linked)','25.72%','v0.2.1'],
+        ['12 bands · Compression + transient shaping (Linked) + In/Out spectrum analyzer','31.06%','v0.2.1']
       ],
-      note:'Each figure is the median of six runs. In the last two rows, every band used a 3:1 ratio, a −36 dB threshold, +4 dB Punch and −3 dB Sustain.',
-      source:mine+'audio-plugins/blob/main/aallokko/TESTIT.md#fyysinen-mod-dwarf-ja-linuxin-työpöytäversiot'
+      note:'Each figure is the median of six runs. The first two rows use three bands and +1.5 dB Trim. The first row has the spectrum off. In the last two rows, every band used a 3:1 ratio, a −36 dB threshold, +4 dB Punch and −3 dB Sustain.',
+      source:mine+'audio-plugins/blob/main/aallokko/TESTIT.md#guard-0-dbfs'
     },
-    version:'0.3.1',dwarf:aallokkoBase+'Dwarf.tar.gz', packages:aallokkoFiles, release:aallokkoTag,
+    version:'0.3.2',dwarf:aallokkoBase+'Dwarf.tar.gz', packages:aallokkoFiles, release:aallokkoTag,
     source:aallokkoBase+'Source.zip',formats:['dwarf','linux'],
     modDesktop:aallokkoBase+'Linux-x86_64.tar.gz',
-    desktopFiles:{LV2:'Aallokko-Dynamics-Shaper-0.3.1-Linux-x86_64-LV2.zip',VST3:'Aallokko-Dynamics-Shaper-0.3.1-Linux-x86_64-VST3.zip'}
+    desktopFiles:{LV2:'Aallokko-Dynamics-Shaper-0.3.2-Linux-x86_64-LV2.zip',VST3:'Aallokko-Dynamics-Shaper-0.3.2-Linux-x86_64-VST3.zip'}
   },
   {
     id:'luode', name:'Luode EQ', type:'Stereo dynamic EQ', repo:mine+'audio-plugins',
@@ -167,7 +168,7 @@ function actions(p) {
   </div>`
 }
 const interactive={
-  aallokko:['Try Drum Focus','Press Play and listen to the mid band with the headphones beside Punch. Choose another recording beside Play to hear the same settings on a different source.',568],
+  aallokko:['Try Drum Focus','Press Play and listen to the mid band with the headphones beside Punch. Drag the solid line to set Threshold or the dashed line to cut or boost the band. The small Trim knob sets the overall level.',568],
   luode:['Try the bass riff','Select Tilt · Balance and press Play. Switch between Cut and Boost to hear the balance change around 145 Hz. Select ⛶ beside the power switch for a larger view.',593],
   'double-tracker':['Try Tight Pick','Toggle HF Fix to hear the pick attack change. Choose New take for a different double, or switch to Bright Pick for bass.',785],
   overglint:['Try Swansong','Move Dyno from Post to Pre and listen to the guitar attack. Follow the green and amber meters to see which bands change.',845],
@@ -192,7 +193,7 @@ function card(p) {
   const stats=performanceDetails(p)
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v='+(p.id==='double-tracker'?'030':p.id==='aallokko'?'031.1':p.id==='luode'?'19':'12')
+    const path=p.id+'.html?v='+(p.id==='double-tracker'?'030':p.id==='aallokko'?'032':p.id==='luode'?'19':'12')
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         ${intro}${stats}
@@ -218,7 +219,7 @@ function card(p) {
       actions(p)+'</div></article>'
 }
 const modBuilds=[
-  {id:'aallokko',name:'Aallokko Dynamics Shaper',lv2:'6.4',href:'https://builder.mod.audio/install/n5ytdw43'},
+  {id:'aallokko',name:'Aallokko Dynamics Shaper',lv2:'8.0',href:'https://builder.mod.audio/install/vfsa7h1e'},
   {id:'luode',name:'Luode EQ',lv2:'16.4',href:'https://builder.mod.audio/install/4rqq1q68'},
   {id:'double-tracker',name:'Double Tracker',lv2:'2.6',href:'https://builder.mod.audio/install/wxpz9rcq'},
   {id:'overglint',name:'Overglint',lv2:'6.4',href:'https://builder.mod.audio/install/l8408k7d'},

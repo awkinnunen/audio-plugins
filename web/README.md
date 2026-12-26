@@ -1,6 +1,6 @@
 # Browser demos
 
-[Aallokko Dynamics Shaper](https://awkinnunen.github.io/audio-plugins/#aallokko) starts with Drum Focus. Each band has Sensitivity and Length controls. Use **50 / 50** to compare your settings with the original detector. The [extended player](https://awkinnunen.github.io/audio-plugins/aallokko-detector.html?v=031) offers ±24 dB of Punch and Sustain with a percentage scale. Both players are built by [the Aallokko preview script](../aallokko/preview/build.sh).
+[Aallokko Dynamics Shaper](https://awkinnunen.github.io/audio-plugins/#aallokko) starts with Drum Focus. Each band has Sensitivity and Length controls. Guard starts on and limits sample peaks to 0 dBFS. Peak shows the level before limiting. Out and the output spectrum follow Guard. The [extended player](https://awkinnunen.github.io/audio-plugins/aallokko-detector.html?v=032) offers ±24 dB of Punch and Sustain with a percentage scale. Both players are built by [the Aallokko preview script](../aallokko/preview/build.sh).
 
 [Overglint](https://awkinnunen.github.io/audio-plugins/#overglint) · [ZaMultiCompX2 Extended](https://awkinnunen.github.io/audio-plugins/#zam) · [Deusva](https://awkinnunen.github.io/audio-plugins/#deusva) · [Double Tracker](https://awkinnunen.github.io/audio-plugins/#double-tracker) · [Shimmizita Fast](https://awkinnunen.github.io/audio-plugins/#fast)
 

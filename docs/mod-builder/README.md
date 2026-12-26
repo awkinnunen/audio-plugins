@@ -13,7 +13,7 @@ The builds below date from 22–26 December 2026. For Octo Xros, use the mono bu
 | Open in MOD Cloud Builder | LV2 | Source archive | Build recipe |
 | --- | --- | --- | --- |
 | [Double Tracker](https://builder.mod.audio/install/wxpz9rcq) | 2.6 | [0.3.0](https://github.com/awkinnunen/Double-Tracker/archive/0865caf8d33d1a00ddca4b30336caab79b1bcbf3.tar.gz) | [double-tracker.mk](double-tracker.mk) |
-| [Aallokko Dynamics Shaper](https://builder.mod.audio/install/n5ytdw43) | 6.4 | [0.3.1](https://github.com/awkinnunen/audio-plugins/releases/download/aallokko-v0.3.1/Aallokko-Dynamics-Shaper-0.3.1-MOD-source.tar.gz) | [aallokko.mk](aallokko.mk) |
+| [Aallokko Dynamics Shaper](https://builder.mod.audio/install/vfsa7h1e) | 8.0 | [0.3.2](https://github.com/awkinnunen/audio-plugins/releases/download/aallokko-v0.3.2/Aallokko-Dynamics-Shaper-0.3.2-MOD-source.tar.gz) | [aallokko.mk](aallokko.mk) |
 | [Luode EQ](https://builder.mod.audio/install/4rqq1q68) | 16.4 | [0.9.1](https://github.com/awkinnunen/audio-plugins/releases/download/luode-eq-v0.9.1/Luode-EQ-0.9.1-MOD-source.tar.gz) | [luode-eq.mk](luode-eq.mk) |
 | [Overglint](https://builder.mod.audio/install/l8408k7d) | 6.4 | [1.2.1 MOD save fix](https://github.com/awkinnunen/Overglint/archive/18ef439477c0e2e283157a5a29aa342557cb1ad0.tar.gz) | [overglint.mk](overglint.mk) |
 | [Deusva](https://builder.mod.audio/install/thu4ux5x) | 2.6 | [v1.1.0-ui.1](https://github.com/awkinnunen/Deusva/archive/5f9cfafbf4aee329d0ed42243f3669539a8f9c57.tar.gz) | [deusva.mk](deusva.mk) |
@@ -34,7 +34,7 @@ The 25 December metadata update covered [Aallokko](https://awkinnunen.github.io/
 The 21 packages from that metadata update were downloaded and checked on 25 December. For each device the DSP binary is byte-for-byte identical to the previous Cloud Builder version. Only Turtle metadata files changed.
 
 - Overglint, Double Tracker and Luode EQ retain the Starless 19 fix for saving pedalboards. Their live display frames are read-only.
-- Aallokko Dynamics Shaper 0.3.1 opens with Drum Focus and +1.5 dB of trim. Each band has Sensitivity and Length controls. Load Neutral for unity gain.
+- Aallokko Dynamics Shaper 0.3.2 opens with Drum Focus and Guard enabled. The shield flashes when a peak reaches the 0 dBFS limit. The two optional Guard ports follow all 247 existing ports. The Dwarf, Duo X and Duo packages passed signal and limiter tests in QEMU.
 - In Luode EQ 0.9.1, select **⛶** next to the power switch for a larger editor. Press **Esc** to return. The [Dwarf CPU measurements](https://awkinnunen.github.io/audio-plugins/luode-cpu.html?v=091) use the same DSP binary.
 - JT and Helm each use LV2 version 2.0 and keep their separate identifiers. JT tracks one note at a time. Helm can play up to eight voices via MIDI.
 - Octo Xros uses its NEON implementation on Dwarf and Duo X and its Eigen implementation on Duo. The stereo edition is for desktop hosts.
