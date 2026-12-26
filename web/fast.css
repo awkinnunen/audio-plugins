@@ -13,6 +13,7 @@
 .sf-verb-web .sf-dial:focus-visible{outline-offset:6px}
 @media(max-width:470px){
   .sf-verb-web .sf-top{padding:0 12px;height:58px}
+  .sf-verb-web .sf-brand{padding-left:0}
   .sf-verb-web .sf-title{font-size:clamp(16px,5.4vw,23px);margin:0 7px}
   .sf-verb-web .sf-top svg{width:7vw}
   .sf-verb-web .sf-version{font-size:9px;padding:4px 5px;letter-spacing:1px}

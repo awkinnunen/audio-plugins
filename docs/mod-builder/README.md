@@ -18,10 +18,10 @@ The builds below date from 22–26 December 2026. For Octo Xros, use the mono bu
 | [Overglint](https://builder.mod.audio/install/l8408k7d) | 6.4 | [1.2.1 MOD save fix](https://github.com/awkinnunen/Overglint/archive/18ef439477c0e2e283157a5a29aa342557cb1ad0.tar.gz) | [overglint.mk](overglint.mk) |
 | [Deusva](https://builder.mod.audio/install/thu4ux5x) | 2.6 | [v1.1.0-ui.1](https://github.com/awkinnunen/Deusva/archive/5f9cfafbf4aee329d0ed42243f3669539a8f9c57.tar.gz) | [deusva.mk](deusva.mk) |
 | [Octo Xros (mono)](https://builder.mod.audio/install/1yf08nyk) | 0.6 | [octo-v1.0.0-ui.2 with dependencies](https://github.com/awkinnunen/PunkXros_LSTM/releases/download/octo-v1.0.0-ui.2/OctoXros-source.tar.gz) | [octo-xros.mk](octo-xros.mk) |
-| [Shimmizita Fast](https://builder.mod.audio/install/mvt0m8c_) | 2.0 | [dwarf-fast-2026-12-21](https://github.com/awkinnunen/Shimmizita-Fast/archive/b9459b4b893828de044119cf473671c887f0a25a.tar.gz) | [shimmizita-fast.mk](shimmizita-fast.mk) |
-| [ZaMultiCompX2 Extended](https://builder.mod.audio/install/pcbtsimk) | 2.2 | [v1.0.2-ui.1 with DPF](https://github.com/awkinnunen/ZaMultiCompX2-Extended/releases/download/v1.0.2-ui.1/ZaMultiCompX2-Extended-1.0.2-source.tar.gz) | [zamulticompx2-extended.mk](zamulticompx2-extended.mk) |
+| [Shimmizita Fast](https://builder.mod.audio/install/z5qbr3sl) | 2.2 | [dwarf-fast-2026-12-26](https://github.com/awkinnunen/Shimmizita-Fast/archive/cfab447c367d2dacd8ae9d3ba5aa0ea09f3b7823.tar.gz) | [shimmizita-fast.mk](shimmizita-fast.mk) |
 | [JT Bass MIDI CV](https://builder.mod.audio/install/s1lycy5v) | 2.2 | [v1.1.0](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/archive/refs/tags/v1.1.0.tar.gz) | [jt-bass-cv.mk](jt-bass-cv.mk) |
 | [Helm Bass](https://builder.mod.audio/install/fp9etc49) | 2.2 | [v1.1.0](https://github.com/awkinnunen/Helm-Bass-Synth-Suite/archive/refs/tags/v1.1.0.tar.gz) | [helm-bass.mk](helm-bass.mk) |
+| [ZaMultiCompX2 Extended](https://builder.mod.audio/install/pcbtsimk) | 2.2 | [v1.0.2-ui.1 with DPF](https://github.com/awkinnunen/ZaMultiCompX2-Extended/releases/download/v1.0.2-ui.1/ZaMultiCompX2-Extended-1.0.2-source.tar.gz) | [zamulticompx2-extended.mk](zamulticompx2-extended.mk) |
 
 ## Rebuilding and compatibility
 
@@ -40,6 +40,7 @@ The 21 packages from that metadata update were downloaded and checked on 25 Dece
 - In Luode EQ 0.9.1, select **⛶** next to the power switch for a larger editor. Press **Esc** to return. The [Dwarf CPU measurements](https://awkinnunen.github.io/audio-plugins/luode-cpu.html?v=091) use the same DSP binary.
 - JT and Helm each use LV2 version 2.2 and keep their separate identifiers. JT tracks one note at a time. Helm can play up to eight voices via MIDI.
 - Octo Xros uses its NEON implementation on Dwarf and Duo X and its Eigen implementation on Duo. The stereo edition is for desktop hosts.
+- Shimmizita Fast 2.2 keeps the pedal in place while you adjust a knob. Drag the logo or title to move it. Reload the MOD interface after updating.
 - ZaMultiCompX2 Extended uses the release archive with the pinned DISTRHO Plugin Framework.
 
 The recipes follow their respective plug-in licenses. Octo Xros uses the MIT license. Its archive includes the licenses for RTNeural, Eigen, JSON and the LV2 headers. Double Tracker uses GPL-3.0-only. Overglint, Deusva, Helm and JT use GPL-3.0-or-later. Aallokko, Luode EQ, Shimmizita Fast and ZaMultiCompX2 Extended use GPL-2.0-or-later. The included headers, frameworks and factory sounds retain their own licenses and credits. See each source archive and the [catalog credits](https://awkinnunen.github.io/audio-plugins/credits.html).

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Build the offline players from the pinned plug-in sources."""
+from io import BytesIO
 from pathlib import Path
 import base64, json, os, re, shutil, subprocess as sp, sys, tarfile, tempfile, wave, zipfile
 
@@ -11,7 +12,7 @@ projects=repo.parent
 spec={
     'deusva':('Deusva','5f9cfafbf4aee329d0ed42243f3669539a8f9c57','urn:plugarikehitys:usva',552000,1),
     'overglint':('Overglint','1fecc317cc09173d175d5de0bcd46996e0b8d29a','urn:plugarikehitys:a-stretch',432000,2),
-    'fast':('Shimmizita-Fast','b9459b4b893828de044119cf473671c887f0a25a','urn:plugarikehitys:shimmizita-fast',576000,2),
+    'fast':('Shimmizita-Fast','cfab447c367d2dacd8ae9d3ba5aa0ea09f3b7823','urn:plugarikehitys:shimmizita-fast',576000,2),
     'zam':('ZaMultiCompX2-Extended','be512bbcc2253572758ad54ebac137e0647db68e','https://github.com/awkinnunen/ZaMultiCompX2-Extended',240000,2)
 }
 def source(name,path):
@@ -68,8 +69,6 @@ def binary(name,out):
     elif name=='fast':
         with zipfile.ZipFile(repo/'build/packages/ShimmizitaFast-Linux-LV2.zip') as z:
             data,ttl=[z.read('ShimmizitaFast.lv2/shimmizita.'+ext) for ext in ('so','ttl')]
-            for file in ('icon.html','style.css'):
-                (out/file).write_bytes(z.read('ShimmizitaFast.lv2/modgui/'+file))
     else:
         with zipfile.ZipFile(repo/'build/packages/Deusva-Linux-LV2.zip') as z:
             data,ttl=[z.read('Usva.lv2/usva.'+ext) for ext in ('so','ttl')]
@@ -235,8 +234,12 @@ def page(name):
     folder='lv2/modgui/' if name=='deusva' else 'modgui/'
     names=('icon-zamulticompx2.html','stylesheet-zamulticompx2.css','dynamics.js') if name=='zam' else ('icon.html','style.css','editor.js')
     if name=='fast':
-        # The release bundle contains the expanded Fast variant of the MOD panel.
-        panel,css=[(out/file).read_text().replace('{{{cns}}}','-web') for file in names[:2]]
+        # The desktop reference can predate the MOD panel. Use the same revision as the DSP.
+        folder,sha=spec[name][:2]
+        archive=sp.check_output(['git','-C',projects/folder,'show',sha+':downloads/ShimmizitaFast-Dwarf.tar.gz'])
+        with tarfile.open(fileobj=BytesIO(archive),mode='r:gz') as bundle:
+            panel,css=[bundle.extractfile('ShimmizitaFast.lv2/modgui/'+file).read().decode().replace('{{{cns}}}','-web')
+                       for file in names[:2]]
         panel=panel.replace('<div class="mod-footswitch','<button type="button" aria-label="Reverb active" class="mod-footswitch')
         panel=panel.replace('class="sf-led on"></span></div>','class="sf-led on"></span></button>')
         js=(web/'fast.js').read_text()

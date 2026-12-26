@@ -43,7 +43,7 @@ The referrer is limited to the external domain. For a shared link such as `?utm_
 | --- | --- | --- |
 | Overglint | [1.2.1](https://github.com/awkinnunen/Overglint/tree/1fecc317cc09173d175d5de0bcd46996e0b8d29a) | 9 s of Josh Woodward’s Swansong with the settings from the catalog session. |
 | ZaMultiCompX2 Extended | [1.0.2](https://github.com/awkinnunen/ZaMultiCompX2-Extended/tree/be512bbcc2253572758ad54ebac137e0647db68e) | 5 s of bass on both channels. Choose Swansong for the shared 9 s stereo excerpt. The interactive starting preset enables three bands in Linked mode. |
-| Shimmizita Fast | [Fast](https://github.com/awkinnunen/Shimmizita-Fast/tree/b9459b4b893828de044119cf473671c887f0a25a) | 12 s bass arpeggio with Mix at 21.5%, Pitch shift at 0 st and Pitch mix at 0%. |
+| Shimmizita Fast | [Fast](https://github.com/awkinnunen/Shimmizita-Fast/tree/cfab447c367d2dacd8ae9d3ba5aa0ea09f3b7823) | 12 s bass arpeggio with Mix at 21.5%, Pitch shift at 0 st and Pitch mix at 0%. |
 | Deusva | [1.1.0](https://github.com/awkinnunen/Deusva/tree/5f9cfafbf4aee329d0ed42243f3669539a8f9c57) | Original bass performance. The stored LV2 profile, nine levels and hum mask, is restored at initial load and Reset. |
 | Double Tracker | [0.3.0](https://github.com/awkinnunen/Double-Tracker/tree/v0.3.0) | Tight Pick guitar and Bright Pick bass. The browser starts at 280 Hz and 8 kHz / 100%. Reset restores these demo settings. Installed plug-ins use 200 Hz and 5.5 kHz / 75%. New take changes the seed. |
 
@@ -53,7 +53,7 @@ The browser host runs Shimmizita Fast, Overglint and Deusva through their LV2 de
 
 [Open the player](https://awkinnunen.github.io/audio-plugins/fast.html) and choose **Upload** to use a recording of your own. Drag a dial vertically or use the arrow keys. Hold Shift for finer steps. Double-click or press Home to restore one dial. **Active** switches between the original and the reverb. To try the pitch effect, set Pitch shift to +5 st and Pitch mix to 35%. Reset restores the unshifted preset.
 
-The player uses the Fast MOD panel with browser controls and the original C++ delay network. The build removes the allocation exception handler for WebAssembly. Both renderers use the LV2 port order from the bundle. The built-in bass part is identical on both inputs and stored once. A 620 ms fade ends the reverb tail before the loop repeats. Local stereo files retain separate left and right channels. Seeking within a local file clears the reverb, mutes 25 ms of potentially buffered input and fades in for 5 ms.
+The player uses the LV2 2.2 panel from the pinned Dwarf archive with browser controls and the original C++ delay network. The build removes the allocation exception handler for WebAssembly. Both renderers use the LV2 port order from the bundle. The built-in bass part is identical on both inputs and stored once. A 620 ms fade ends the reverb tail before the loop repeats. Local stereo files retain separate left and right channels. Seeking within a local file clears the reverb, mutes 25 ms of potentially buffered input and fades in for 5 ms.
 
 ### ZaMultiCompX2 crossover strip
 

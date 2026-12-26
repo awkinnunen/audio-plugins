@@ -5,6 +5,8 @@ const git = 'https://github.com/'
 const mine = git+'awkinnunen/'
 const native = mine+'audio-plugins/releases/'
 const tag = 'desktop-2026-12-21-wave'
+const fastTag='dwarf-fast-2026-12-26'
+const fastFiles=mine+'Shimmizita-Fast/releases/download/'+fastTag+'/'
 const zamFiles=mine+'ZaMultiCompX2-Extended/releases/download/v1.0.2-ui.1/ZaMultiCompX2-Extended-1.0.2-'
 const overTag='v1.2.1-ui.3'
 const trackerTag='v0.3.0'
@@ -99,6 +101,13 @@ const plugins = [
     pkg:'Deusva', version:'1.1.0', dwarf:deusvaFiles+'Deusva-dwarf.tar.gz',
     source:deusvaFiles+'Deusva-1.1.0-source.zip', release:deusvaTag, packages:deusvaFiles, desktopSource:deusvaFiles+'Deusva-desktop-source.zip'
   },{
+    id:'helm', name:'Helm Bass Synth Suite', type:'Bass-to-CV tracker + synth', repo:mine+'Helm-Bass-Synth-Suite',
+    art:[['helm.jpg?v=110','Helm Bass'],['jt.png?v=110','JT Bass MIDI CV']],
+    text:'Play a synth with your bass guitar. JT Bass MIDI CV tracks each pluck, slide and bend. Helm Bass lets the string attack through its filter, then fades in the synth as the pitch settles. You can also play up to eight voices from a MIDI keyboard.',
+    info:'For bass, connect JT’s audio and four CV outputs to Helm. Choose JT Live in Helm and turn on Crossfade in JT. The suite includes both plug-ins, 48 factory sounds and a Default preset. Install the example board for three ready-to-play snapshots.',
+    demos:['filtered','arp','stutter'], version:'1.1.0', dwarf:helm+'Helm-Bass-Synth-Suite.zip',
+    source:helm+'Source.zip', release:'v1.1.0'
+  },{
     id:'zam', name:'ZaMultiCompX2 Extended', type:'Three-band compressor', repo:mine+'ZaMultiCompX2-Extended',
     art:[['zam.png?v=wave1','MOD Dwarf'],['zam-desktop.png?v=wave1','Desktop']],
     text:'A new panel for Damien Zammit’s stereo compressor puts all three bands, live transfer curves and gain reduction in one view. Switch detectors or sum the bass to mono.',
@@ -110,13 +119,6 @@ const plugins = [
     dwarf:zamFiles+'Dwarf.tar.gz', modDesktop:zamFiles+'MOD-Desktop-Linux-x86_64.tar.gz',
     source:zamFiles+'source.tar.gz', release:'v1.0.2-ui.1'
   },{
-    id:'helm', name:'Helm Bass Synth Suite', type:'Bass-to-CV tracker + synth', repo:mine+'Helm-Bass-Synth-Suite',
-    art:[['helm.jpg?v=110','Helm Bass'],['jt.png?v=110','JT Bass MIDI CV']],
-    text:'Play a synth with your bass guitar. JT Bass MIDI CV tracks each pluck, slide and bend. Helm Bass lets the string attack through its filter, then fades in the synth as the pitch settles. You can also play up to eight voices from a MIDI keyboard.',
-    info:'For bass, connect JT’s audio and four CV outputs to Helm. Choose JT Live in Helm and turn on Crossfade in JT. The suite includes both plug-ins, 48 factory sounds and a Default preset. Install the example board for three ready-to-play snapshots.',
-    demos:['filtered','arp','stutter'], version:'1.1.0', dwarf:helm+'Helm-Bass-Synth-Suite.zip',
-    source:helm+'Source.zip', release:'v1.1.0'
-  },{
     id:'fast', name:'Shimmizita Fast', type:'Stereo shimmer reverb', repo:mine+'Shimmizita-Fast',
     section:'optimized', art:[['fast.png?v=wave1','MOD Dwarf'],['shimmer-desktop.png?v=wave1','Desktop'],['gx.png','Original Guitarix Gxshimmizita']],
     text:'An optimized version of Guitarix’s Gxshimmizita. The demo uses stereo reverb with pitch shifting off. Listen for the upper notes of the bass arpeggio ringing into the next chord.',
@@ -126,9 +128,9 @@ const plugins = [
       source:mine+'Shimmizita-Fast#dwarf-performance'
     },
     origin:git+'brummer10/guitarix/tree/master/trunk/src/LV2/gx_shimmizita.lv2',
-    info:'The demo uses 21.5% Mix with Pitch Shift and Pitch Mix both at zero. Low and high decay times are 1.95 and 6.8 seconds. Fast keeps all twelve controls and double-precision delay lines. Its own identifier lets it run alongside the original.',
-    pkg:'ShimmizitaFast', version:'Fast', dwarf:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-21/ShimmizitaFast-Dwarf.tar.gz',
-    source:mine+'Shimmizita-Fast/releases/download/dwarf-fast-2026-12-21/ShimmizitaFast-source.zip', release:'dwarf-fast-2026-12-21'
+    info:'On MOD, drag the logo or title to move the pedal. Reload the MOD interface after updating. The demo uses 21.5% Mix with Pitch Shift and Pitch Mix both at zero. Low and high decay times are 1.95 and 6.8 seconds. Fast keeps all twelve controls and double-precision delay lines. Its own identifier lets it run alongside the original.',
+    pkg:'ShimmizitaFast', version:'2.2', desktopTag:tag, dwarf:fastFiles+'ShimmizitaFast-Dwarf.tar.gz',
+    source:fastFiles+'ShimmizitaFast-source.zip', release:fastTag
   },{
     id:'prism', name:'Bass Prism Stereo', type:'Three-band bass preamp', repo:upstream, section:'recommended',
     art:[['prism.png','Bass Prism Stereo by HLG Audio Labs']],
@@ -196,7 +198,7 @@ function card(p) {
   const stats=performanceDetails(p)
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v='+(p.id==='helm'?'110':p.id==='double-tracker'?'030':p.id==='aallokko'?'032':p.id==='luode'?'19':'12')
+    const path=p.id+'.html?v='+(p.id==='helm'?'110':p.id==='double-tracker'?'030':p.id==='aallokko'?'032':p.id==='luode'?'19':p.id==='fast'?'13':'12')
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         ${intro}${stats}
@@ -227,10 +229,10 @@ const modBuilds=[
   {id:'double-tracker',name:'Double Tracker',lv2:'2.6',href:'https://builder.mod.audio/install/wxpz9rcq'},
   {id:'overglint',name:'Overglint',lv2:'6.4',href:'https://builder.mod.audio/install/l8408k7d'},
   {id:'deusva',name:'Deusva',lv2:'2.6',href:'https://builder.mod.audio/install/thu4ux5x'},
-  {id:'fast',name:'Shimmizita Fast',href:'https://builder.mod.audio/install/mvt0m8c_'},
-  {id:'zam',name:'ZaMultiCompX2 Extended',href:'https://builder.mod.audio/install/pcbtsimk'},
+  {id:'fast',name:'Shimmizita Fast',lv2:'2.2',href:'https://builder.mod.audio/install/z5qbr3sl'},
   {id:'jt',name:'JT Bass MIDI CV',lv2:'2.2',href:'https://builder.mod.audio/install/s1lycy5v'},
   {id:'helm',name:'Helm Bass',lv2:'2.2',href:'https://builder.mod.audio/install/fp9etc49'},
+  {id:'zam',name:'ZaMultiCompX2 Extended',href:'https://builder.mod.audio/install/pcbtsimk'},
 ]
 function modButtons(p){
   const pair=p.id==='helm'
