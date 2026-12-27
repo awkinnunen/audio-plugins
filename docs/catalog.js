@@ -14,7 +14,7 @@ const deusvaTag='v1.1.0-ui.1'
 const overFiles=mine+'Overglint/releases/download/'+overTag+'/'
 const over=overFiles+'Overglint-1.2.1-'
 const deusvaFiles=mine+'Deusva/releases/download/'+deusvaTag+'/'
-const helm = mine+'Helm-Bass-Synth-Suite/releases/download/v1.2.0/'
+const helm = mine+'Helm-Bass-Synth-Suite/releases/download/v1.2.1/'
 const upstream = git+'danimourinho/bass-prism'
 const link = (url,text) => '<a href="'+url+'">'+text+' '+svg('external')+'</a>'
 const trackerFiles=mine+'Double-Tracker/releases/download/'+trackerTag+'/'
@@ -104,9 +104,9 @@ const plugins = [
     id:'helm', name:'Helm Bass Synth Suite', type:'Bass-to-CV tracker + synth', repo:mine+'Helm-Bass-Synth-Suite',
     art:[['helm.jpg?v=120','Helm Bass'],['jt.png?v=110','JT Bass MIDI CV']],
     text:'Play a synth with your bass guitar. JT Bass MIDI CV tracks each pluck, slide and bend. Helm Bass lets the string attack through its filter, then fades in the synth as the pitch settles. You can also play up to eight voices from a MIDI keyboard.',
-    info:'For bass, connect JT’s audio and four CV outputs to Helm. Choose JT Live in Helm and turn on Crossfade in JT. The suite includes both plug-ins, 48 factory sounds and a Default preset. Install the example board for three ready-to-play snapshots.',
-    demos:['filtered','arp','stutter'], version:'1.2.0', dwarf:helm+'Helm-Bass-Synth-Suite.zip',
-    source:helm+'Source.zip', release:'v1.2.0'
+    info:'Connect JT’s audio and four CV outputs to Helm and choose JT Live. Turn on Crossfade for the three example snapshots. To try the revised Morph sounds, turn Crossfade and Sync off in JT. The bank includes 48 sounds plus Default.',
+    demos:['filtered','arp','stutter'], version:'1.2.1', dwarf:helm+'Helm-Bass-Synth-Suite.zip',
+    source:helm+'Source.zip', release:'v1.2.1'
   },{
     id:'zam', name:'ZaMultiCompX2 Extended', type:'Three-band compressor', repo:mine+'ZaMultiCompX2-Extended',
     art:[['zam.png?v=wave1','MOD Dwarf'],['zam-desktop.png?v=wave1','Desktop']],
@@ -169,7 +169,7 @@ function actions(p) {
   </div>`
 }
 const interactive={
-  helm:['Watch the synth','Press Play to see both oscillators, the moving filter and the envelopes. The waveform and stereo meters are beside Output. Try Morph to blend the string with oscillator 1. Your recordings stay on your device.',770],
+  helm:['Try the updated presets','Press Play and switch between CM Grit Bass and CM Diddly. Listen to the pluck and watch how Waveform and Harmonic shape the note. Your recordings stay on your device.',770],
   aallokko:['Try Drum Focus','Press Play and listen to the mid band with the headphones beside Punch. Drag the solid line to set Threshold or the dashed line to cut or boost the band. The small Trim knob sets the overall level.',568],
   luode:['Try the bass riff','Select Tilt · Balance and press Play. Switch between Cut and Boost to hear the balance change around 145 Hz. Select ⛶ beside the power switch for a larger view.',593],
   'double-tracker':['Try Tight Pick','Toggle HF Fix to hear the pick attack change. Choose New take for a different double, or switch to Bright Pick for bass.',785],
@@ -198,7 +198,7 @@ function card(p) {
   const stats=performanceDetails(p)
   if(interactive[p.id]){
     const [title,tip,height]=interactive[p.id]
-    const path=p.id+'.html?v='+(p.id==='helm'?'120':p.id==='double-tracker'?'030':p.id==='aallokko'?'032':p.id==='luode'?'19':p.id==='fast'?'13':'12')
+    const path=p.id+'.html?v='+(p.id==='helm'?'121':p.id==='double-tracker'?'030':p.id==='aallokko'?'032':p.id==='luode'?'19':p.id==='fast'?'13':'12')
     return `<article id="${p.id}" class="card tracker">
       <div class="copy">
         ${intro}${stats}
@@ -230,8 +230,8 @@ const modBuilds=[
   {id:'overglint',name:'Overglint',lv2:'6.4',href:'https://builder.mod.audio/install/l8408k7d'},
   {id:'deusva',name:'Deusva',lv2:'2.6',href:'https://builder.mod.audio/install/thu4ux5x'},
   {id:'fast',name:'Shimmizita Fast',lv2:'2.2',href:'https://builder.mod.audio/install/z5qbr3sl'},
-  {id:'jt',name:'JT Bass MIDI CV',lv2:'2.4',href:'https://builder.mod.audio/install/w83mfbjr'},
-  {id:'helm',name:'Helm Bass',lv2:'4.0',href:'https://builder.mod.audio/install/3zdiy8lx'},
+  {id:'jt',name:'JT Bass MIDI CV',lv2:'2.4',href:'https://builder.mod.audio/install/4x3c0nji'},
+  {id:'helm',name:'Helm Bass',lv2:'4.2',href:'https://builder.mod.audio/install/u72mahvq'},
   {id:'zam',name:'ZaMultiCompX2 Extended',href:'https://builder.mod.audio/install/pcbtsimk'},
 ]
 function modButtons(p){
