@@ -18,6 +18,9 @@ enum { MAXB=12, STRIDE=12, AUDITION_MODE=7+MAXB*STRIDE, AUDITION_SLOT, EXP_START
 #elif !defined(AALLOKKO_SCALAR_SPLIT) && defined(__SSE2__)
 #include <emmintrin.h>
 #define AALLOKKO_PAIRED_SPLIT
+#elif !defined(AALLOKKO_SCALAR_SPLIT) && defined(__wasm_simd128__)
+#include <wasm_simd128.h>
+#define AALLOKKO_PAIRED_SPLIT
 #endif
 #ifdef AALLOKKO_PAIRED_SPLIT
 typedef struct { double a[2],b[2]; } Split;
@@ -219,8 +222,10 @@ static void setup(Engine *e,const float *io){
 #if defined(AALLOKKO_PAIRED_SPLIT) && defined(__aarch64__)
 // Pair L/R in 64-bit lanes, preserving the scalar operation order.
 static inline void split_pair(Band *c,float *left,float *right){
-    const float input[2]={*left,*right};
-    const float64x2_t x=vcvt_f64_f32(vld1_f32(input));
+    // Build the lane pair in registers. A temporary array caused two
+    // stack stores and a dependent reload in each split on Dwarf GCC 6.
+    const float32x2_t input=vset_lane_f32(*right,vdup_n_f32(*left),1);
+    const float64x2_t x=vcvt_f64_f32(input);
     const float64x2_t a=vld1q_f64(c->f.a),b=vld1q_f64(c->f.b);
     const float64x2_t u=vmulq_n_f64(vaddq_f64(vsubq_f64(vmulq_n_f64(a,c->pole),
         vmulq_n_f64(b,c->g)),vmulq_n_f64(x,c->feedA)),c->q);
@@ -228,10 +233,26 @@ static inline void split_pair(Band *c,float *left,float *right){
         vmulq_n_f64(x,c->feedB)),c->q);
     const float64x2_t aa=vsubq_f64(vaddq_f64(u,u),a),bb=vsubq_f64(vaddq_f64(v,v),b);
     const float64x2_t zero=vdupq_n_f64(0),tiny=vdupq_n_f64(1.e-25);
-    vst1q_f64(c->f.a,vbslq_f64(vcltq_f64(vabsq_f64(aa),tiny),zero,aa));
-    vst1q_f64(c->f.b,vbslq_f64(vcltq_f64(vabsq_f64(bb),tiny),zero,bb));
+    vst1q_f64(c->f.a,vbslq_f64(vcagtq_f64(tiny,aa),zero,aa));
+    vst1q_f64(c->f.b,vbslq_f64(vcagtq_f64(tiny,bb),zero,bb));
     const float32x2_t y=vcvt_f32_f64(v);
     *left=vget_lane_f32(y,0);*right=vget_lane_f32(y,1);
+}
+#elif defined(AALLOKKO_PAIRED_SPLIT) && defined(__wasm_simd128__)
+// Match the SSE2 operation order and clear tiny state in each lane.
+typedef double SplitPair __attribute__((vector_size(16)));
+static inline void split_store(double *dst,SplitPair v) {
+    const v128_t small=wasm_f64x2_lt(wasm_f64x2_abs((v128_t)v),wasm_f64x2_splat(1.e-25));
+    wasm_v128_store(dst,wasm_v128_andnot((v128_t)v,small));
+}
+static inline void split_pair(Band *c,float *left,float *right){
+    const SplitPair x={*left,*right};
+    const SplitPair a=(SplitPair)wasm_v128_load(c->f.a),b=(SplitPair)wasm_v128_load(c->f.b);
+    const SplitPair u=(c->pole*a-c->g*b+c->feedA*x)*c->q;
+    const SplitPair v=(c->g*a+b+c->feedB*x)*c->q;
+    split_store(c->f.a,u+u-a);
+    split_store(c->f.b,v+v-b);
+    *left=(float)v[0];*right=(float)v[1];
 }
 #elif defined(AALLOKKO_PAIRED_SPLIT)
 // SSE2 is part of the baseline x86-64 instruction set.

@@ -19,7 +19,7 @@
     modgui:javascript <modgui/editor.js> ;
     modgui:screenshot <modgui/screenshot.png> ;
     modgui:thumbnail <modgui/thumbnail.png> ;
-    modgui:brand "Plugarikehitys" ; modgui:label "Luode EQ" ;
+    modgui:brand "awkinnunen" ; modgui:label "Luode EQ" ;
     modgui:monitoredOutputs [ lv2:symbol "delta1" ],
         [ lv2:symbol "delta2" ],
         [ lv2:symbol "delta3" ],

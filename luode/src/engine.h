@@ -1,6 +1,19 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
-#include "spectrum.h"
+#include "ports.h"
+#include "filters.h"
+#include <string.h>
+#if defined(__aarch64__)
+#include <arm_neon.h>
+#define LUODE_PAIR_DSP
+typedef float64x2_t LuodePair;
+#define pair_scale vmulq_n_f64
+#elif defined(__SSE2__) || defined(__wasm_simd128__)
+// GCC and Clang map two double-precision lanes to one 128-bit register.
+#define LUODE_PAIR_DSP
+typedef double LuodePair __attribute__((vector_size(16)));
+static inline LuodePair pair_scale(LuodePair v,double scale) {return v*scale;}
+#endif
 
 enum { QUANTUM=32, NB=BAND_COUNT };
 #include "automatic.h"
@@ -253,8 +266,47 @@ static inline void process(Bank *s,double l,double r,double *out_l,double *out_r
 
 // Static path. The section coefficients, target and gain stay constant
 // until the next host block. Respect the 32-sample state cleanup cadence.
-typedef struct { double m,d; } SamplePair;
+// One interleaved Mid/Side pair. Keep the two lanes together on loads and stores.
+typedef union {
+    struct { double m,d; };
+#if defined(LUODE_PAIR_DSP)
+    LuodePair lanes;
+#endif
+} SamplePair;
+#if defined(LUODE_PAIR_DSP)
+// Two independent double precision lanes (mid/side). Match tick()'s
+// rounding and the final wet blend, including subnormal state cleanup.
+typedef struct { LuodePair x,y; } PairMemory;
+static inline PairMemory pair_memory(const Filter *f) {
+    return (PairMemory){ {f->m[0].x,f->m[1].x}, {f->m[0].y,f->m[1].y} };
+}
+static inline void store_filter_pair(Filter *f,PairMemory m) {
+    f->m[0]=(Memory){m.x[0],m.y[0]};
+    f->m[1]=(Memory){m.x[1],m.y[1]};
+}
+static inline LuodePair pair_tick(const Coef *c,PairMemory *m,LuodePair x) {
+    const LuodePair v=pair_scale(x,c->s2)-pair_scale(m->y,c->k2);
+    const LuodePair out=pair_scale(x,c->b0)+pair_scale(m->x,c->h1)+pair_scale(m->y,c->h2);
+    m->y=pair_scale(v,c->k1)+pair_scale(m->x,c->s1);
+    m->x=pair_scale(v,c->s1)-pair_scale(m->x,c->k1);
+    return out;
+}
+#endif
+
 static inline void steady_filter(Filter *f,SamplePair *restrict z,unsigned n,int mode) {
+#if defined(LUODE_PAIR_DSP) && !defined(LUODE_SCALAR_BANDS)
+    if(mode==0) {
+        PairMemory state=pair_memory(f);
+        for(unsigned j=0;j<n;j++) {
+            const LuodePair dry=z[j].lanes;
+            const LuodePair wet=pair_tick(&f->c,&state,dry);
+            // The scalar mix rounds twice, even at full wet.
+            z[j].lanes=dry+(wet-dry);
+        }
+        store_filter_pair(f,state);
+        return;
+    }
+#endif
     Memory x=f->m[0],y=f->m[1];
     const Coef c=f->c;
     for(unsigned j=0;j<n;j++) {
@@ -265,6 +317,22 @@ static inline void steady_filter(Filter *f,SamplePair *restrict z,unsigned n,int
 }
 // All three LP stages share the same fade. In steady stereo mode the
 // coefficients are fixed and there is only one mix after the full cascade.
+#if defined(LUODE_PAIR_DSP) && !defined(LUODE_SCALAR_LP)
+// On Cortex-A35, keeping this loop out of the bank lets GCC allocate the
+// three stages independently of the rest of the filters. Preserve the exact
+// multiply/add order and state representation used during automation.
+__attribute__((noinline)) static void steady_lowpass(Filter *eq, SamplePair *restrict z, unsigned n) {
+    PairMemory a=pair_memory(eq),b=pair_memory(eq+1),c=pair_memory(eq+2);
+    for(unsigned j=0;j<n;j++) {
+        const LuodePair dry=z[j].lanes;
+        LuodePair wet=pair_tick(&eq[0].c,&a,dry);
+        wet=pair_tick(&eq[1].c,&b,wet);
+        wet=pair_tick(&eq[2].c,&c,wet);
+        z[j].lanes=dry+(wet-dry);
+    }
+    store_filter_pair(eq,a);store_filter_pair(eq+1,b);store_filter_pair(eq+2,c);
+}
+#else
 static inline void steady_lowpass(Filter *eq, SamplePair *restrict z, unsigned n) {
     Filter *a=&eq[0], *b=&eq[1], *c=&eq[2];
     Memory am=a->m[0], bm=b->m[0], cm=c->m[0];
@@ -281,6 +349,21 @@ static inline void steady_lowpass(Filter *eq, SamplePair *restrict z, unsigned n
     b->m[0]=bm;b->m[1]=bs;
     c->m[0]=cm;c->m[1]=cs;
 }
+#endif
+
+// Only active, settled sections reach steady(). Keep the unselected lane
+// completely untouched and mix once after all three stages.
+static inline void steady_lp_one(Filter *eq, SamplePair *restrict z, unsigned n, unsigned k) {
+    Memory a=eq[0].m[k],b=eq[1].m[k],c=eq[2].m[k];
+    for(unsigned j=0;j<n;++j) {
+        double *p=k?&z[j].d:&z[j].m;
+        double w=tick(&eq[0].c,&a,*p);
+        w=tick(&eq[1].c,&b,w);
+        w=tick(&eq[2].c,&c,w);
+        *p+=w-*p;
+    }
+    eq[0].m[k]=a;eq[1].m[k]=b;eq[2].m[k]=c;
+}
 
 static inline void steady(Bank *s,SamplePair *z,unsigned n) {
     for(unsigned i=0;i<s->n_eq;i++) {
@@ -289,6 +372,7 @@ static inline void steady(Bank *s,SamplePair *z,unsigned n) {
             if(b->mix[0].v&&b->mix[1].v)steady_filter(b->eq,z,n,0);
             else steady_filter(b->eq,z,n,b->mix[0].v?1:2);
         } else if (b->count==3 && b->mix[0].v && b->mix[1].v)steady_lowpass(b->eq,z,n);
+        else if(b->count==3)steady_lp_one(b->eq,z,n,b->mix[0].v?0:1);
         else for(unsigned j=0;j<n;j++)filter(b,&z[j].m,&z[j].d);
     }
     s->phase+=n;

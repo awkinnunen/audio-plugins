@@ -1,18 +1,20 @@
-# Aallokko Dynamics Shaper 0.3.2
+# Aallokko Dynamics Shaper 0.3.3
 
 A stereo multiband processor for MOD Dwarf, Duo, Duo X and Linux. Split the signal into 1–12 bands. Each band can compress peaks, expand quiet passages or gate a tail. Punch and Sustain let you shape the start and decay of a sound independently.
 
-[Try it in your browser](https://awkinnunen.github.io/audio-plugins/#aallokko) · [Download 0.3.2](https://github.com/awkinnunen/audio-plugins/releases/tag/aallokko-v0.3.2) · [Suomenkielinen ohje](README.fi.md)
+[Try it in your browser](https://awkinnunen.github.io/audio-plugins/#aallokko) · [Download 0.3.3](https://github.com/awkinnunen/audio-plugins/releases/tag/aallokko-v0.3.3) · [Suomenkielinen ohje](README.fi.md)
+
+**New in 0.3.3.** Switch the spectrum to **In+Out** to compare both traces. The analyser now works in the background. **Guard** still starts on, and **Neutral** is a useful starting point for a stereo mix. [Changelog and Dwarf measurements](CHANGELOG.md)
 
 ![Aallokko with three frequency bands and the selected band's controls](lv2/modgui/screenshot.png)
 
 ## Start with a drum loop
 
-1. Open the [player](https://awkinnunen.github.io/audio-plugins/aallokko.html?v=032), lower Monitor and press Play. **Drum Focus** is already selected. Click the lowest band.
+1. Open the [player](https://awkinnunen.github.io/audio-plugins/aallokko.html?v=033), lower Monitor and press Play. **Drum Focus** is already selected. Click the lowest band.
 2. Raise **Punch** for more attack. Turn **Sustain** down to shorten the kick. Use the headphone buttons beside the two controls to hear each part. Press the active button again to return to the mix.
 3. Select **Δ** to hear the difference between the processed and original signal. Raise Trim and watch the Guard shield. It flashes red when the limiter catches a peak.
 
-**Load audio** decodes a file locally. The standard demo and plug-ins offer ±12 dB for Punch and Sustain. The [extended player](https://awkinnunen.github.io/audio-plugins/aallokko-detector.html?v=032) doubles that range to ±24 dB and displays it as a percentage. Both use the same detector.
+**Load audio** decodes a file locally. The standard demo and plug-ins offer ±12 dB for Punch and Sustain. The [extended player](https://awkinnunen.github.io/audio-plugins/aallokko-detector.html?v=033) doubles that range to ±24 dB and displays it as a percentage. Both use the same detector.
 
 ## Set a band
 
@@ -63,7 +65,7 @@ With two active compressors and an inactive third band set to 20:1, the Dwarf bu
 
 ## Install
 
-Get the files from the [release](https://github.com/awkinnunen/audio-plugins/releases/tag/aallokko-v0.3.2). Verify your download against SHA256SUMS.
+Get the files from the [release](https://github.com/awkinnunen/audio-plugins/releases/tag/aallokko-v0.3.3). Verify your download against SHA256SUMS.
 
 - **MOD** — Save the board and turn down monitoring. Open [Install on MOD](https://awkinnunen.github.io/audio-plugins/#aallokko) and choose Aallokko, or upload the matching Dwarf, Duo or Duo-X archive through the MOD SDK. For an update, first open a board that does not use Aallokko. Refresh the browser after installation.
 - **First Dwarf install from Linux** — Run the optional Python 3 `.pyz` with `--check` to check the embedded package, `--status` to inspect the connected unit, or `--install` for a new installation over USB. It will not replace an existing instance.
@@ -74,12 +76,12 @@ Aallokko has two inputs and two outputs. For mono instruments feed both inputs. 
 
 ## Build and compatibility
 
-The LV2 URI is `urn:plugarikehitys:aallokko-dynamics-shaper`. LV2 8.0 preserves the original 247 port indices and defaults from 0.3.1. The two optional ports are Guard (247) and Guard active (248). Hosts that leave Guard disconnected retain the unprotected output. Unconnected Sensitivity and Length inputs still use 50%. VST3 preserves all 201 original automation IDs and appends 12 Makeup cut switches and Guard. ZaMultiCompX2 Extended and Luode EQ remain separate plug-ins.
+The LV2 URI is `urn:plugarikehitys:aallokko-dynamics-shaper`. LV2 8.2 preserves all 249 port indices and defaults from 0.3.2. The two optional ports are Guard (247) and Guard active (248). Hosts that leave Guard disconnected retain the unprotected output. Unconnected Sensitivity and Length inputs still use 50%. VST3 preserves all 201 original automation IDs and appends 12 Makeup cut switches and Guard. ZaMultiCompX2 Extended and Luode EQ remain separate plug-ins.
 
 From this directory, set `CC_ARM` to your AArch64 GCC and `ZIG` to Zig 0.17.1. Use Python 3.9+, GNU tar, gzip, GCC and a Linux shell.
 
 ```sh
-./tools/build-mod-variants.sh
+LV2_GLIBC=2.29 ./tools/build-mod-variants.sh
 ./desktop/build.sh
 ./preview/build.sh
 ```

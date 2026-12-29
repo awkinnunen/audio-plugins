@@ -10,7 +10,8 @@ const {makeProcessor,MonitorWorklet,analyserWorker}=Function('globalThis',code+'
 }});
 const cfg=new Float32Array(201);cfg.fill(50,177);
 cfg.set([3,1,1,0,-1.5,3,0,160,-22,2.5,18,120,2,2,-2,3,1,0,1,1400,-27,3,10,80,2,2,4,2,1,0,2,20000,-38,3,4,62,1.5,1.5,-5,0,1,0,3]);
-const sync=makeProcessor(mod),live=new MonitorWorklet({processorOptions:{module:mod,cfg:cfg.slice()}});
+const scalar=new WebAssembly.Module(fs.readFileSync('build/model-scalar.wasm'));
+const sync=makeProcessor(scalar),live=new MonitorWorklet({processorOptions:{module:mod,cfg:cfg.slice()}});
 const guards=[];
 live.port.postMessage=data=>guards.push(data);
 const l=new Float32Array(128),r=l.slice(),a=l.slice(),b=l.slice();

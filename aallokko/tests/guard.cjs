@@ -44,7 +44,7 @@ async function check(browser,suffix){
         await q('.demo option:checked').filter({hasText:file.name}).waitFor({state:'attached'});
         await q('.listen:enabled').waitFor();
     };
-    await page.goto(pathToFileURL('dist/Aallokko-Dynamics-Shaper-0.3.2'+suffix+'.html').href);
+    await page.goto(pathToFileURL('dist/Aallokko-Dynamics-Shaper-0.3.3'+suffix+'.html').href);
     await q('.demo:enabled').waitFor();
     await q('.peak strong').filter({hasText:/[0-9]/}).waitFor();
     assert(await badge.isVisible());assert(!await active.count());

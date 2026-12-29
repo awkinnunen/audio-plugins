@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 cmake_minimum_required(VERSION 3.20)
-project(LuodeEQ VERSION 0.9.1 LANGUAGES C CXX)
+project(LuodeEQ VERSION 0.9.4 LANGUAGES C CXX)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_C_VISIBILITY_PRESET hidden)
@@ -55,5 +55,19 @@ foreach(t editor luode LuodeEQ-dsp LuodeEQ-ui LuodeEQ-vst3 dgl-cairo)
 endforeach()
 # The embedded MOD build keeps the original 31-band analyser.
 foreach(t luode LuodeEQ-dsp)
-  target_compile_definitions(${t} PRIVATE LUODE_DETAIL)
+  target_compile_definitions(${t} PRIVATE LUODE_DETAIL MOD_ASYNC_SCOPE)
 endforeach()
+find_package(Threads REQUIRED)
+target_link_libraries(luode PRIVATE Threads::Threads)
+target_link_libraries(LuodeEQ-vst3 PRIVATE Threads::Threads)
+
+# Only the C LV2 module links here. The X11 editor and VST3 use C++.
+# Keep pthread symbols compatible with the original Linux LV2 release.
+if(DEFINED ENV{LV2_GLIBC} AND NOT "$ENV{LV2_GLIBC}" STREQUAL "")
+  set(zig "$ENV{ZIG}")
+  if(NOT zig)
+    set(zig zig)
+  endif()
+  set(CMAKE_C_CREATE_SHARED_MODULE
+      "\"${zig}\" cc -target x86_64-linux-gnu.$ENV{LV2_GLIBC} -mcpu=baseline -shared -pthread <LINK_FLAGS> -o <TARGET> <OBJECTS> <LINK_LIBRARIES>")
+endif()

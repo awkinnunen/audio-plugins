@@ -29,6 +29,7 @@ def preset(name):
 patches=[preset(tag) for tag in ('bass','five','single','default','drum','groove')]
 js=js.replace('@@presets@@',json.dumps(patches))
 model=Path('build/model.wasm')
+js=js.replace('@@fallback@@',b64(Path('build/model-scalar.wasm')))
 js=js.replace('@@wasm@@',b64(model)).replace('@@bass@@',b64(preview/'bass.wav')).replace('@@groove@@',b64(preview/'funky-groove.mp3'))
 js=js.replace('@@audition@@',(src/'audition.js').read_text())
 js=js.replace('@@wrapper@@',"""(() => {
@@ -41,7 +42,7 @@ page=(preview/'page.html').read_text()
 guide=(preview/'tuning-help.html').read_text()
 if tuning:
     panel=panel.replace('id="aallokko-demo"','id="aallokko-demo" data-percent-gain')
-    page=page.replace('· 0.3.2</title>','· ±24 dB · 0.3.2</title>')
+    page=page.replace('· 0.3.3</title>','· ±24 dB · 0.3.3</title>')
     page=page.replace('· Selainversio','· Laajennettu säätövara')
     guide=guide.replace('säätövara on ±12 dB.', '<b>±100 %</b> vastaa tässä kokeilussa ±24 dB:n säätövaraa.')
 page=page.replace('<footer class="help">','<footer class="help">\n'+guide)
@@ -50,4 +51,4 @@ assert '@@' not in html
 notices='\n\n'.join(p.read_text() for p in (base/'CREDITS.md',base/'LV2-NOTICE.txt',base/'COPYING',base/'preview/NOTICES.txt'))
 page=page.replace('@@panel@@',html).replace('@@notes@@',escape(notices))
 suffix='-Detector' if tuning else ''
-Path('dist/Aallokko-Dynamics-Shaper-0.3.2'+suffix+'.html').write_text(page)
+Path('dist/Aallokko-Dynamics-Shaper-0.3.3'+suffix+'.html').write_text(page)

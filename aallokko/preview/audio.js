@@ -14,7 +14,8 @@ function makeProcessor(module){
 @@live@@
 let generation=0;
 const bufferFrom=str=>Uint8Array.from(atob(str),ch=>ch.charCodeAt(0)).buffer;
-const module=new WebAssembly.Module(bufferFrom('@@wasm@@'));
+const simd=bufferFrom('@@wasm@@');
+const module=new WebAssembly.Module(WebAssembly.validate(simd)?simd:bufferFrom('@@fallback@@'));
 const offline=makeProcessor(module);
 let ctxAudio,monitor,worklet,track,started,channels,previewTimer,busy=false;
 let visible=true;

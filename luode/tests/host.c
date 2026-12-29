@@ -201,21 +201,42 @@ static void notify_test(void) {
     union { LV2_Atom_Sequence seq; uint32_t words[90]; } payload;
     d->connect_port(h,P_DISPLAY_REQUEST,&msg);
     d->connect_port(h,P_DISPLAY_NOTIFY,&payload);
+    float single[2][17][FFT_BANDS];
     for(int mode=0;mode<=3;mode++) {
         reset();
         p[P_SPECTRUM]=mode;p[P_LEVEL]=-4;
+        // A side-only cut forces the 32-frame steady path without changing
+        // the mono tone. All 32 input samples must reach the paired display.
+        p[P_LP_ON]=1;p[P_LP_TARGET]=2;p[P_LP_FREQ]=1200;
         int frames=0;
         for(int j=0;j<320;j++) {
             for(int i=0;i<256;i++)l[i]=r[i]=(float)(.1*sin(TAU*1000*(j*256+i)/sr));
             msg=request(j==0);
             memset(payload.words,0x55,sizeof(payload));
-            // First 64 blocks deliberately provide too little space.
-            payload.seq.atom.size=j<64?328:336;
+            // The first complete frame deliberately has too little space.
+            // End the short buffer before frame 2, including delayed replies.
+            payload.seq.atom.size=j<63?328:336;
             run(256,0);
             uint32_t *w=payload.words;
+            if(mode&&j==31) {
+                for(int wait=0;p[P_FFT16]==-100&&wait<200;wait++) {
+                    nanosleep(&(struct timespec){0,1000000},NULL);
+                    payload.seq.atom.size=328;
+                    run(0,0);
+                }
+                assert(p[P_FFT16]>-30);
+            }
+            if(mode&&j>=63&&j%16==15) {
+                // In a synchronous build the frame is already present.
+                for(int wait=0;w[0]==8&&wait<200;wait++) {
+                    nanosleep(&(struct timespec){0,1000000},NULL);
+                    payload.seq.atom.size=336;
+                    run(0,0);
+                }
+            }
             assert(w[1]==1 && !w[2] && !w[3]);
             assert(w[86]==0x55555555);
-            if(j<64)assert(w[0]==8 && w[4]==0x55555555);
+            if(j<63)assert(w[0]==8 && w[4]==0x55555555);
             if(w[0]==8)continue;
             assert(mode && w[0]==336 && w[4]==0 && w[5]==0);
             assert(w[6]==312 && w[7]==2 && w[8]==0 && w[9]==7);
@@ -228,10 +249,16 @@ static void notify_test(void) {
                 assert(vals[i+2]==p[i?P_FFT0+i-1:P_FFT_20HZ]);
                 assert(vals[i+33]==p[i?P_POST0+i-1:P_POST_20HZ]);
             }
-            if(mode==3)assert(fabsf(vals[19]-vals[50]-4.f)<.01f);
+            assert(frames<17);
+            if(mode==1||mode==2)memcpy(single[mode-1][frames],vals+2,sizeof(single[0][0]));
+            if(mode==3) {
+                assert(!memcmp(single[0][frames],vals+2,sizeof(single[0][0])));
+                assert(!memcmp(single[1][frames],vals+33,sizeof(single[0][0])));
+                assert(fabsf(vals[19]-vals[50]-4.f)<.01f);
+            }
             frames++;
         }
-        assert(frames==(mode?16:0));
+        assert(frames==(mode?17:0));
         msg=request(0);p[P_SPECTRUM]=0;
         payload.seq.atom.size=336;run(1,0);assert(payload.words[0]==8);
     }
@@ -281,6 +308,12 @@ static void display_test(void) {
         for(unsigned j=0;j<n;j++)l[j]=r[j]=(float)(.2*sin(TAU*1000*(elapsed+j)/sr));
         msg=request(!elapsed);
         run(n,0);d->run(other,n);
+        if(elapsed==8192) {
+            for(int wait=0;p[P_FFT16]==-100&&wait<200;wait++) {
+                nanosleep(&(struct timespec){0,1000000},NULL);
+                run(0,0);
+            }
+        }
         assert(!memcmp(a,out[0],n*sizeof(float))&&!memcmp(b,out[1],n*sizeof(float)));
         assert(p[P_DELTA3]==q[P_DELTA3]&&p[P_FAST3]==q[P_FAST3]);
         assert(q[P_FFT16]==-100&&q[P_POST16]==-100);

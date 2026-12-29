@@ -8,6 +8,9 @@
 _Static_assert(P_GUARD==247&&P_GUARD_ACTIVE==248,"optional guard ports");
 #endif
 #include <stdlib.h>
+#ifdef MOD_ASYNC_SCOPE
+#include "async_scope.h"
+#endif
 
 _Static_assert((int)B_STRIDE==(int)STRIDE,"slot layout");
 _Static_assert(P_B1_POSITION-P_B1_END==11,"slot order");
@@ -20,6 +23,9 @@ typedef struct {
     Engine engine;
     bool started,reset_down;
     SpectrumPlan plan;
+#ifdef MOD_ASYNC_SCOPE
+    Scope *scope;
+#endif
     Spectrum main,post;
     DisplayIDs ids;
     const LV2_Atom_Sequence *events;
@@ -33,6 +39,9 @@ typedef struct {
 
 static void reset(LV2_Handle handle) {
     Plugin *x=handle;
+#ifdef MOD_ASYNC_SCOPE
+    scope_reset(x->scope,0);
+#endif
     engine_init(&x->engine,x->engine.rate);
     x->started=x->reset_down=false;
     x->held=0;x->display_left=0;
@@ -52,6 +61,9 @@ static LV2_Handle create(const LV2_Descriptor *d,double rate,const char *path,co
         x->engine.rate=rate;
         display_map(&x->ids,features);
         analyser_init(&x->plan,&x->main,&x->post,rate);
+#ifdef MOD_ASYNC_SCOPE
+        if(x->ids.sequence)x->scope=scope_create(&x->plan);
+#endif
         reset(x);
     }
     return x;
@@ -108,6 +120,12 @@ static void configure(Plugin *x,float *cfg){
 static inline float input(const float *p,unsigned i){
     return p&&fabsf(p[i])<=1.e12f?zap(p[i]):0;
 }
+static inline void analyse_stream(Plugin *x,int post,float l,float r) {
+#ifdef MOD_ASYNC_SCOPE
+    if(x->scope){scope_push(x->scope,post,l,r);return;}
+#endif
+    analyse(post?&x->post:&x->main,l,r);
+}
 static void run(LV2_Handle h,uint32_t n){
     Plugin *x=h;
     Engine *e=&x->engine;
@@ -130,6 +148,9 @@ static void run(LV2_Handle h,uint32_t n){
     const int mode=x->display_left?(int)x->cached[5]:0;
     x->display_left=x->display_left>n?x->display_left-n:0;
     if(mode!=x->main.source){
+#ifdef MOD_ASYNC_SCOPE
+        scope_reset(x->scope,mode);
+#endif
         analyser_reset(&x->main,mode);
         analyser_reset(&x->post,mode==3?2:0);
     }
@@ -156,7 +177,7 @@ static void run(LV2_Handle h,uint32_t n){
         for(uint32_t i=0;i<n;++i){
             float a=input(il,i),b=input(ir,i);
             inpeak=fmaxf(inpeak,fmaxf(fabsf(a),fabsf(b)));
-            if(mode&1)analyse(&x->main,a,b);
+            if(mode&1)analyse_stream(x,0,a,b);
             engine_tick(e,&a,&b);
             if(!isfinite(a)||!isfinite(b)){a=0;b=0;}
             float peak=fmaxf(fabsf(a),fabsf(b));
@@ -165,8 +186,8 @@ static void run(LV2_Handle h,uint32_t n){
             peak=guard_process(&x->guard,&a,&b,peak);
 #endif
             outpeak=fmaxf(outpeak,peak);
-            if(mode==2)analyse(&x->main,a,b);
-            else if(mode==3)analyse(&x->post,a,b);
+            if(mode==2)analyse_stream(x,0,a,b);
+            else if(mode==3)analyse_stream(x,1,a,b);
             if(ol)ol[i]=a;
             if(or)or[i]=b;
         }
@@ -212,12 +233,21 @@ static void run(LV2_Handle h,uint32_t n){
         x->levels[i]=-100;x->gr[i]=0;
         output(x,P_GR1+3*i,0);output(x,P_SHAPE1+3*i,0);output(x,P_LEVEL1+3*i,-100);
     }
+#ifdef MOD_ASYNC_SCOPE
+    scope_take(x->scope,&x->main,&x->post);
+#endif
     const bool frame=mode&&x->main.updated&&(mode!=3||x->post.updated);
     display_send(&x->ids,x->notify,frame?(unsigned)mode:0,x->main.db,x->post.db,FFT_BANDS);
     x->main.updated=x->post.updated=false;
     output(x,P_LATENCY,0);
 }
+static void cleanup(LV2_Handle handle) {
+#ifdef MOD_ASYNC_SCOPE
+    scope_destroy(((Plugin *)handle)->scope);
+#endif
+    free(handle);
+}
 LV2_SYMBOL_EXPORT const LV2_Descriptor *lv2_descriptor(uint32_t i){
-    static const LV2_Descriptor d={AALLOKKO_URI,create,connect_port,reset,run,reset,free,NULL};
+    static const LV2_Descriptor d={AALLOKKO_URI,create,connect_port,reset,run,reset,cleanup,NULL};
     return i==0?&d:NULL;
 }

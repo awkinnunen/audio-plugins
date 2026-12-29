@@ -40,7 +40,7 @@
     ] ;
     doap:license <https://spdx.org/licenses/GPL-2.0-or-later.html> ;
     mod:brand "awkinnunen" ; mod:label "Aallokko" ;
-    lv2:minorVersion 8 ; lv2:microVersion 0 ;
+    lv2:minorVersion 8 ; lv2:microVersion 2 ;
     lv2:optionalFeature lv2:hardRTCapable, urid:map ;
     patch:readable <urn:plugarikehitys:aallokko-dynamics-shaper#spectrumFrame> ;
     rdfs:comment "Aallokko is a stereo multiband compressor and transient designer. You can adjust compression, Punch and Sustain independently in up to twelve bands. Turning up Punch in the mids brings out the crack of a snare while leaving the low end alone." ;

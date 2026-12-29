@@ -1,3 +1,7 @@
+# Aallokko Dynamics Shaper 0.3.3 · testit 28.12.2026
+
+Kaikki 249 porttia ja esiasetukset säilyivät. Dwarf-paketti on sama kuin aiemmassa laitekoonnissa. ARMv7- ja ARM64-paketit testattiin QEMUssa, mukaan lukien suodatuksen ja näyttösäikeen tarkistukset. Molempien Linux-formaattien natiivieditorit avautuivat REAPERissa, ja tallennetut Sensitivity- ja Length-arvot palautuivat. Molempien selainversioiden Guard-testeissä tarkistettiin toisto ja pysäytyskuva. WebAssemblyn vektori- ja skalaariversioiden ääntä ja spektrejä verrattiin [äänisäikeen testissä](tests/worklet.cjs).
+
 # Aallokko Dynamics Shaper 0.3.2 · testit 26.12.2026
 
 ## Guard 0 dBFS

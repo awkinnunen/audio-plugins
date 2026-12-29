@@ -18,5 +18,41 @@ float* luode_init(void) {
 }
 void luode_display(void) {request_display(&plugin);}
 float* luode_bins(unsigned post) {return plugin.detail[!!post].db;}
-int luode_frame(void) {return plugin.high?plugin.spectrum.source:0;}
-void luode_run(unsigned n) {if(n<=128)run(&plugin,n);}
+// The worklet can relinquish the spectrum to a second instance without
+// changing the meter lease, audio processing or saved spectrum setting.
+static int split;
+void luode_split(int enabled) {split=enabled;}
+int luode_frame(void) {
+    if(split)return plugin.meter_left?choice(io[P_SPECTRUM]):0;
+    return plugin.high?plugin.spectrum.source:0;
+}
+void luode_run(unsigned n) {
+    if(n>128)return;
+    const float mode=io[P_SPECTRUM];
+    if(split)io[P_SPECTRUM]=0;
+    run(&plugin,n);
+    io[P_SPECTRUM]=mode;
+}
+// Only the display worker uses this memory. It never writes to the
+// worklet's module instance. Each hop is exactly 1024 samples at 48 kHz.
+enum { HOP=1024 };
+static float samples[4][HOP];
+float *luode_samples(void){return samples[0];}
+float *luode_coarse(int post){return (post?&plugin.post:&plugin.spectrum)->db;}
+int luode_analyse(int mode,int restart) {
+    if(mode<1||mode>3)return 0;
+    if(restart||mode!=plugin.spectrum.source) {
+        analyser_reset(&plugin.spectrum,mode);
+        analyser_reset(&plugin.post,mode==3?2:0);
+        detail_reset(plugin.detail);
+        detail_reset(plugin.detail+1);
+    }
+    const int first=mode==2?2:0;
+    for(int j=0;j<HOP;j++) {
+        detail_sample(plugin.detail,&plugin.resolution,&plugin.spectrum,samples[first][j],samples[first+1][j]);
+        if(mode==3)detail_sample(plugin.detail+1,&plugin.resolution,&plugin.post,samples[2][j],samples[3][j]);
+    }
+    const int ready=plugin.spectrum.updated&&(mode!=3||plugin.post.updated);
+    plugin.spectrum.updated=plugin.post.updated=false;
+    return ready;
+}

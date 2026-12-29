@@ -7,7 +7,12 @@ void luode_editor_request(LV2_Handle handle) {
     request_display(x);
 }
 void luode_desktop_mode(LV2_Handle handle) {
-    ((Plugin *)handle)->preview=true;
+    Plugin *x=handle;
+    x->preview=true;
+#ifdef MOD_ASYNC_SCOPE
+    // VST3 has no LV2 URID map. Start the worker during instantiation.
+    if(!x->scope)x->scope=scope_create(&x->plan);
+#endif
 }
 #ifdef LUODE_DETAIL
 unsigned luode_detail(LV2_Handle handle,unsigned *serial,float *bins) {

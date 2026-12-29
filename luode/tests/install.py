@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 import zipfile
 
-archive = Path("dist/Luode-EQ-0.9.1-Dwarf.pyz")
+archive = Path("dist/Luode-EQ-0.9.4-Dwarf.pyz")
 with zipfile.ZipFile(archive) as z:
     data = z.read('bundle.tar.gz')
     assert data == Path(str(archive)[:-4]+'.tar.gz').read_bytes()
@@ -40,7 +40,7 @@ class FakeUSB:
         elif path == "/effect/list":
             self.payload = current
         elif path.startswith('/effect/get?uri='):
-            self.payload = dict(installed, minorVersion=16, microVersion=2,
+            self.payload = dict(installed, minorVersion=16, microVersion=12,
                                 gui=dict(iconTemplate=True,stylesheet=True,javascript=True),
                                 ports={"audio":{"input":[{},{}],"output":[{},{}]},
                                        "control":{"input":[{"symbol":k} for k in code["PORTS"]],
@@ -62,6 +62,21 @@ def blocked():
     except RuntimeError:
         return
     raise AssertionError("Should have blocked installation")
+
+# USB descriptors differ between firmware versions. The route and
+# the hardware identity still have to match before any SDK operation.
+for product in ("Dwarf Ethernet", "MOD Dwarf", "Other"):
+    route = json.dumps([dict(dev="usb0",prefsrc="192.168.51.92")]).encode()
+    with patch.object(Path, "iterdir", return_value=[Path("usb0")]), \
+         patch.object(Path, "read_text", return_value=product+"\n"), \
+         patch("subprocess.check_output", return_value=route):
+        if product=="Other":
+            try:
+                code["usb_source"]()
+            except RuntimeError:
+                continue
+            raise AssertionError("Unexpected USB product")
+        assert code["usb_source"]()=="192.168.51.92"
 
 code['usb_source'] = lambda: "192.168.51.2"
 with patch('http.client.HTTPConnection',FakeUSB), patch('time.sleep'), contextlib.redirect_stdout(io.StringIO()):

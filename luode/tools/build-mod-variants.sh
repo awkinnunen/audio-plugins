@@ -16,9 +16,9 @@ for platform in Duo Duo-X; do
     else
         compiler=("${CC_ARM:-$cross}" -mcpu=cortex-a53)
     fi
-    "${compiler[@]}" -std=c11 -O3 -fno-math-errno -ffp-contract=off -Iinclude -Isrc -fPIC -shared \
+    "${compiler[@]}" -std=c11 -O3 -DMOD_ASYNC_SCOPE -pthread -fno-math-errno -ffp-contract=off -Iinclude -Isrc -fPIC -shared \
         -fvisibility=hidden -Wl,--no-undefined,-z,now,-z,relro -s src/plugin.c -lm -o "$work/LuodeEQ.lv2/luode.so"
-    archive=dist/Luode-EQ-0.9.1-$platform.tar.gz
+    archive=dist/Luode-EQ-0.9.4-$platform.tar.gz
     tar --sort=name --owner=0 --group=0 --mtime=@0 --mode='u+rwX,go+rX,go-w' \
         -C "$work" -cf - LuodeEQ.lv2 | gzip -n >"$work/bundle.tar.gz"
     mv "$work/bundle.tar.gz" "$archive"

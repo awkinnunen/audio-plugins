@@ -14,12 +14,16 @@ export PYTHONPATH="${PYTHONPATH:-}:$PWD/../.audio-tools/py"
 export OPENBLAS_NUM_THREADS=1
 checker=${BUNDLE_CHECKER:-$HOME/.codex/skills/mod-dwarf/scripts/check_bundle.py}
 bin=AallokkoDynamicsShaper.lv2/aallokko.so
-prefix=dist/Aallokko-Dynamics-Shaper-0.3.2
+prefix=dist/Aallokko-Dynamics-Shaper-0.3.3
 ./build.sh
 mkdir -p build/unpacked build/unpacked-linux
 tar -xzf "$prefix-Dwarf.tar.gz" -C build/unpacked
 tar -xzf "$prefix-Linux-x86_64.tar.gz" -C build/unpacked-linux
 flags=(-Iinclude -Isrc -std=c11 -Wall -Wextra -Werror)
+"$cc" "${flags[@]}" -O2 -ffp-contract=off tests/async_scope.c -pthread -lm -o build/async-scope
+build/async-scope
+"$arm" "${flags[@]}" -O3 -mcpu=cortex-a35 -ffp-contract=off tests/async_scope.c -pthread -lm -o build/async-scope-arm
+"$qemu" -L "$sysroot" build/async-scope-arm
 "$cc" "${flags[@]}" -O3 tests/host.c -ldl -lm -o build/host
 "$arm" "${flags[@]}" -O3 -mcpu=cortex-a35 tests/host.c -ldl -lm -o build/host-arm
 levels=(-O3 -fno-math-errno -ffp-contract=off -DAALLOKKO_TABLE_MATH)
@@ -58,7 +62,7 @@ report=json.loads(Path("build/compatibility.json").read_text())
 expected={f"b{i}_makeup minimum ['0'] → ['-30']" for i in range(1,13)}
 expected.update({'Uusi valinnainen portti guard','Uusi valinnainen portti guard_active'})
 assert set(report["review"])==expected,report["review"]
-assert report["lv2"]==[8,0] and report["previous"]["lv2"] in ([6,2],[6,4])
+assert report["lv2"]==[8,2] and report["previous"]["lv2"] in ([6,2],[6,4])
 assert len(report["ports"])==249
 print("PASS 247 stable port indices and defaults, 12 Makeup lower bounds extended, Guard and Guard active appended")
 CHECK

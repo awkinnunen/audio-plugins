@@ -1,4 +1,6 @@
-# Aallokko Dynamics Shaper 0.3.2 for Linux x86-64
+# Aallokko Dynamics Shaper 0.3.3 for Linux x86-64
+
+Version 0.3.3 moves the input and output spectra to a background thread. The two traces use the same audio interval. If the editor falls behind, the display can skip frames while audio continues. Both Linux formats process stereo crossover channels together with SSE2.
 
 **Guard** is on by default. This stereo-linked limiter catches sample peaks above 0 dBFS with no lookahead. Its shield flashes red on a hit. **Peak Pre** holds the level before limiting. **Out** and the output spectrum show the limited signal. Click the shield to bypass Guard. This also lets peaks above 0 dBFS through. Changing presets leaves the switch alone.
 
@@ -21,6 +23,6 @@ Select a band in the graph or the strip. Move crossover lines horizontally and u
 
 Gray IDLE controls remain editable. Change Punch or Sustain to wake a band. The headphone buttons audition full bands, attacks, sustain, all attacks, all sustain or the output minus the input. Click the selected monitor again to return to the mix. Click the peak readout to reset the held value. Use the spectrum buttons to enable analysis. The visualizer automatically expires when the host stops polling the editor.
 
-Install the extracted bundles in ~/.lv2 and ~/.vst3 respectively. The LV2 desktop ZIP includes a native X11 editor. The original Linux LV2 tarball is the base DSP and MOD panel. Use a single copy per format. Refresh the host's plugin list after installation.
+Install the extracted bundles in ~/.lv2 and ~/.vst3 respectively. The LV2 desktop ZIP includes a native X11 editor. The packaged builds use glibc 2.29 or newer for LV2 and 2.34 or newer for VST3. The original Linux LV2 tarball is the base DSP and MOD panel. Use a single copy per format. Refresh the host's plugin list after installation.
 
 To build after the standard Linux LV2 package, run `DPF_DIR=/path/to/DPF ./desktop/build.sh`. The build needs CMake, GCC with C11 and C++17, GNU tar, binutils, Python 3, pkg-config, X11, Xext, Xrandr, Xcursor and Cairo development files. The desktop adapters are adapted from the local Luode EQ desktop sources under GPL-2.0-or-later. The VST3 bundle uses DPF with Pugl. See the accompanying notices.

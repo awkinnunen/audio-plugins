@@ -48,7 +48,7 @@ code{font:inherit}
 <div id="stage">@@panel@@</div>
 <div id="progress"><div id="bar"></div></div>
 <footer><span>⛶ expands the editor. Press Esc to return. Double-click the graph to add a band.</span>
-<span>Browser demo &nbsp; / &nbsp; 0.9.1</span></footer>
+<span>Browser demo &nbsp; / &nbsp; 0.9.4</span></footer>
 <details><summary>Playing tips and licenses</summary>
 <p>Turn your monitoring level down before pressing Play. The built-in bass riff has a quiet delayed layer to give the Side channel some signal. You can also load an audio file. Processing stays in your browser.</p>
 <p>The demo opens with Five bands · Auto and both spectrum traces active. Band 3 cuts up to 12 dB at 540 Hz. Switch between Cut and Static to hear the difference. The plug-in starts flat with the analyser off. Drag a node to adjust frequency and gain. Hover over the graph to compare input and output levels. The Low cut knob reaches 5 Hz even though the graph starts at 20 Hz.</p>
@@ -56,7 +56,7 @@ code{font:inherit}
 <p>Try <b>Tilt · Balance</b>. Band 3 pivots at 145 Hz. Cut balances the low and high sides. Boost exaggerates their contrast. Drag the node horizontally to change the pivot, or vertically for a fixed tilt. The label shows the closest note and cents from it at A4 = 440 Hz.</p>
 <p>The thin line above Out holds each peak for 650 ms, then falls by 24 dB per second. The narrow In and Out bars show the louder sample peak of the two channels. Click Peak to clear held maxima.</p>
 <p>Keep the peak below 0 dBFS. Monitor adjusts the browser volume after the EQ. Only this browser demo has an output safety clipper.</p>
-<p><a style="color:#82e5d7" href="https://github.com/awkinnunen/audio-plugins/releases/download/luode-eq-v0.9.1/Luode-EQ-0.9.1-Source.zip">Complete source code</a></p>
+<p><a style="color:#82e5d7" href="Luode-EQ-0.9.4-Source.zip">Complete source code</a></p>
 <pre id="credits"></pre></details>
 </main>
 <script>
@@ -128,15 +128,21 @@ if(embedded){
 function bytes(x){return Uint8Array.from(atob(x),c=>c.charCodeAt(0));}
 function gain(){if(volume)volume.gain.setTargetAtTime(vol.value**2,ctx.currentTime,.01);}
 vol.oninput=gain;
+@@worker@@
 async function setup(){
     if(!ctx)ctx=new AudioContext({sampleRate:48000});
     await ctx.resume();
     if(engine)return;
     if(!ctx.audioWorklet)throw Error('Use HTTPS or open the HTML file locally in a recent Chromium or Firefox browser.');
     await ctx.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent(@@processor@@));
-    const module=await WebAssembly.compile(bytes('@@wasm@@'));
+    let module;
+    try{module=await WebAssembly.compile(bytes('@@wasm@@'));}
+    catch(error){module=await WebAssembly.compile(bytes('@@fallback@@'));}
+    const scopePorts=['fft','post'].flatMap(prefix=>[keys.indexOf(prefix+'_20hz'),
+        ...Array.from({length:30},(_,i)=>keys.indexOf(prefix+i))]);
     engine=new AudioWorkletNode(ctx,'luode-preview',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],
-        processorOptions:{module,count:keys.length,inputPorts,bands,outputPorts:Object.keys(schema.meters).map(k=>keys.indexOf(k)),inputs:inputs(),reset:keys.indexOf('reset_peak')}});
+        processorOptions:{module,scopePorts,count:keys.length,inputPorts,bands,outputPorts:Object.keys(schema.meters).map(k=>keys.indexOf(k)),inputs:inputs(),reset:keys.indexOf('reset_peak')}});
+    startAnalyser(module,engine);
     engine.onprocessorerror=()=>{stop();byId('error').textContent='The audio processor stopped. Reload this page.';};
     const meters=Object.keys(schema.meters);
     engine.port.onmessage=e=>{

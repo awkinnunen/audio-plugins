@@ -1,8 +1,10 @@
-# Luode EQ 0.9.1
+# Luode EQ 0.9.4
 
 A stereo dynamic equalizer for Linux and MOD devices. Start with five bands, then add up to twelve. Each band can work on Stereo, Mid or Side. Low cut and high cut stay at the ends of the strip.
 
-[Download 0.9.1](https://github.com/awkinnunen/audio-plugins/releases/tag/luode-eq-v0.9.1) · [Install on MOD](https://awkinnunen.github.io/audio-plugins/#luode) · [Try it in the browser](https://awkinnunen.github.io/audio-plugins/luode.html)
+[Download 0.9.4](https://github.com/awkinnunen/audio-plugins/releases/tag/luode-eq-v0.9.4) · [Install on MOD](https://awkinnunen.github.io/audio-plugins/#luode) · [Try it in the browser](https://awkinnunen.github.io/audio-plugins/luode.html?v=094)
+
+**New in 0.9.4.** Try **In+Out** to compare the signal before and after the EQ. The analyser now works in the background. The high cut also has a faster path when you apply it to just Mid or Side. [Changelog and Dwarf measurements](CHANGELOG.md)
 
 ## Make room for the spectrum
 
@@ -30,7 +32,7 @@ The thin line holds the highest output level at each frequency for 650 ms, then 
 
 Press **+** for a neutral bell at 0 dB in the widest gap on the graph. Double-click empty space to set the frequency and gain of a new bell. Click any node to bring its card into view, or drag the bar under the cards. **Off** keeps a band's settings. **−** frees its slot without moving other bands' automation to a different parameter. The host stores both the order and the switch settings. The three sound presets still load six bands.
 
-[MOD Dwarf CPU measurements](docs/dwarf.md)
+[Dwarf measurements for 0.9.4](CHANGELOG.md#dwarf-measurements) · [Earlier tests on 0.9.0](docs/dwarf.md)
 
 ## Faster recovery on bass
 
@@ -69,7 +71,7 @@ Use **Install on MOD** on the [Luode page](https://awkinnunen.github.io/audio-pl
 
 Save your pedalboard and reduce the monitoring level before installing a bundle with the MOD SDK. Use the archive for your own device. The Dwarf build was tested on hardware. The Duo and Duo X builds have only been tested under emulation.
 
-Version 0.9.1 uses LV2 16.2. It retains the URI `urn:plugarikehitys:luode-eq-stereo`, all 324 ports and all 204 control indices. The Dwarf DSP binary is identical to 0.9.0. The [Dwarf measurements](docs/dwarf.md) were taken with 0.9.0. The new view changes drawing in the browser.
+Version 0.9.4 uses LV2 16.12. It retains the URI `urn:plugarikehitys:luode-eq-stereo`, all 324 ports and all 204 control indices. The beta-store recipe can use the bundled metadata directly.
 
 Refresh the MOD editor after installing. Some MOD firmware versions flag the board as modified when the visible panel requests meters, even when the spectrum is off. These requests leave EQ settings unchanged.
 

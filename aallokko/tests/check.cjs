@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const filename=process.cwd()+'/dist/Aallokko-Dynamics-Shaper-0.3.2.html';
+const filename=process.cwd()+'/dist/Aallokko-Dynamics-Shaper-0.3.3.html';
 const ua=process.env.BROWSER_BIN||'/opt/brave.com/brave/brave';
 (async()=>{
  const browser=await chromium.launch({executablePath:ua,headless:true,args:['--mute-audio']});

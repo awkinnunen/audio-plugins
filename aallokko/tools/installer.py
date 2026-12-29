@@ -22,7 +22,7 @@ def usb_source():
     devices = []
     for dev in Path("/sys/class/net").iterdir():
         try:
-            if (dev / "device/../product").read_text().strip() == "Dwarf Ethernet":
+            if (dev / "device/../product").read_text().strip() in {"Dwarf Ethernet", "MOD Dwarf"}:
                 devices.append(dev.name)
         except OSError:
             continue
@@ -68,7 +68,7 @@ def verify(guard):
     if guard and not ("guard" in {x["symbol"] for x in p["control"]["input"]} and
                       "guard_active" in {x["symbol"] for x in p["control"]["output"]}):
         return False
-    return (meta["name"] == NAME and version == ((8,0) if guard else (6,6))
+    return (meta["name"] == NAME and version == ((8,2) if guard else (6,6))
             and len(p["audio"]["input"]) == len(p["audio"]["output"]) == 2
             and PORTS <= {port["symbol"] for port in p["control"]["input"]}
             and {"gr1","shape1","level1","level12","gr12","shape12","peak","in_meter","out_meter"} <= {port["symbol"] for port in p["control"]["output"]}
@@ -107,7 +107,7 @@ def install(data, write, guard):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Aallokko Dynamics Shaper 0.3.2, MOD Dwarf")
+    parser = argparse.ArgumentParser(description="Aallokko Dynamics Shaper 0.3.3, MOD Dwarf")
     options = parser.add_mutually_exclusive_group()
     options.add_argument("--check", action="store_true", help="Tarkista paketti paikallisesti (oletus).")
     options.add_argument("--status", action="store_true", help="Tarkista USB-yhteys ja asennuksen tila.")
@@ -118,7 +118,7 @@ def main():
         data = z.read("bundle.tar.gz")
         if hashlib.sha256(data).hexdigest() != z.read("SHA256").decode():
             raise RuntimeError("Paketin tarkistussumma ei täsmää.")
-    print("Aallokko Dynamics Shaper 0.3.2, Dwarf. Paketti OK.", flush=True)
+    print("Aallokko Dynamics Shaper 0.3.3, Dwarf. Paketti OK.", flush=True)
     if args.status or args.install:
         install(data, args.install, guard)
 

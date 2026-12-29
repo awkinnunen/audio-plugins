@@ -92,6 +92,10 @@ if (old/'luode.so').exists() and (old/'host').exists():
     saved=json.loads((old/'schema.json').read_text())
     assert profile['keys'][:len(saved['keys'])]==saved['keys']
     for a,b in zip(saved['inputs'],profile['inputs']):
+        # Tilt was appended after the three legacy shapes. Old indices and
+        # labels must still match, and no other range change is expected.
+        if a['symbol'].endswith('_shape'):
+            a=a | {'items':a['items']+['Tilt'], 'hi':a['hi']+1}
         assert a | {'default':b['default']} == b
     legacy={p['symbol']:p['default'] for p in saved['inputs']}
     manual={f'b{i}_auto':0 for i in range(1,7)}

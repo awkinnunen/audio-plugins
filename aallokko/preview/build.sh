@@ -20,6 +20,7 @@ build_model() {
  -Wl,--export=analysis_input -Wl,--export=analyse_frame -Wl,--export=init -Wl,--export=meters -Wl,--export=configure -Wl,--export=run -Wl,--export=clear_levels \
  preview/bridge.c -o "$output"
 }
-build_model build/model.wasm
+build_model build/model.wasm -msimd128
+build_model build/model-scalar.wasm
 python3 -B preview/pack.py
 python3 -B preview/pack.py --tuning

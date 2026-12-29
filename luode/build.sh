@@ -12,7 +12,7 @@ trap 'rm -rf -- "$stage"' EXIT
 bundle=LuodeEQ.lv2
 for platform in native dwarf; do
     cc=("${CC:-gcc}")
-    if [[ $platform == dwarf ]]; then cc=("${CC_ARM:-$cross}" -mcpu=cortex-a35); fi
+    if [[ $platform == dwarf ]]; then cc=("${CC_ARM:-$cross}" -mcpu=cortex-a35 -DMOD_ASYNC_SCOPE -pthread); fi
     dir="$stage/$platform/$bundle"
     mkdir -p "$dir/modgui" "build/$platform"
     flags=(-std=c11 -O3 -Wall -Wextra -Werror -fno-math-errno -ffp-contract=off -Iinclude -Isrc)
@@ -24,7 +24,7 @@ for platform in native dwarf; do
     rm -rf -- "build/$platform/$bundle"
     mv "$dir" "build/$platform/"
 done
-file=dist/Luode-EQ-0.9.1-Dwarf.tar.gz
+file=dist/Luode-EQ-0.9.4-Dwarf.tar.gz
 tar --sort=name --owner=0 --group=0 --mtime=@0 --mode='u+rwX,go+rX,go-w' \
     -C build/dwarf -cf - "$bundle" | gzip -n >"$stage/bundle.tar.gz"
 mv "$stage/bundle.tar.gz" "$file"

@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "lv2.h"
+#include "spectrum.h"
 #include "engine.h"
 #include "display.h"
 #include <stdlib.h>
+#ifdef MOD_ASYNC_SCOPE
+#include "async_scope.h"
+#endif
 #ifdef LUODE_DETAIL
 #include "detail.h"
 #endif
@@ -15,6 +19,9 @@ typedef struct {
     Ramp wet;
     Bank bank;
     SpectrumPlan plan;
+#ifdef MOD_ASYNC_SCOPE
+    Scope *scope;
+#endif
     Spectrum spectrum,post;
     DisplayIDs ids;
     const LV2_Atom_Sequence *events;
@@ -33,6 +40,9 @@ typedef struct {
 
 static void reset(LV2_Handle handle) {
     Plugin *x=handle;
+#ifdef MOD_ASYNC_SCOPE
+    scope_reset(x->scope,0);
+#endif
     x->started=false;
     x->sync_spectrum=true;
     x->held=0;
@@ -53,6 +63,9 @@ static LV2_Handle create(const LV2_Descriptor *d,double rate,const char *path,co
         x->rate=rate;
         display_map(&x->ids,features);
         analyser_init(&x->plan,&x->spectrum,&x->post,rate);
+#ifdef MOD_ASYNC_SCOPE
+        if(x->ids.sequence)x->scope=scope_create(&x->plan);
+#endif
 #ifdef LUODE_DETAIL
         detail_init(&x->resolution,rate);
 #endif
@@ -95,6 +108,9 @@ static double stereo_peak(float *l,float *r,unsigned n,double last,double rate) 
 }
 static inline void analyse_stream(Plugin *x,int post,float l,float r) {
     Spectrum *s=post?&x->post:&x->spectrum;
+#ifdef MOD_ASYNC_SCOPE
+    if(x->scope){scope_push(x->scope,post,l,r);return;}
+#endif
 #ifdef LUODE_DETAIL
     if(x->high) {
         detail_sample(x->detail+post,&x->resolution,s,l,r);
@@ -165,6 +181,15 @@ static void run(LV2_Handle h,uint32_t n) {
     if(reset_analyser) {
         x->sync_spectrum=true;
         // Reset both at the same sample, even if one analyser was running.
+#ifdef MOD_ASYNC_SCOPE
+        scope_reset(x->scope,source);
+#ifdef LUODE_DETAIL
+        if(x->scope&&high) {
+            x->scope->resolution=&x->resolution;
+            x->scope->output=x->detail;
+        }
+#endif
+#endif
         analyser_reset(&x->spectrum,source);
         analyser_reset(&x->post,source==3?2:0);
     }
@@ -184,8 +209,8 @@ static void run(LV2_Handle h,uint32_t n) {
             if(count>n-pos)count=n-pos;
             for(unsigned j=0;j<count;j++) {
                 double l=sample(il,pos+j),r=sample(ir,pos+j);
-                z[j]=(SamplePair){(l+r)*.5,(l-r)*.5};
-                if(source&1)analyse_stream(x,0,l,r);
+                z[j]=(SamplePair){.m=(l+r)*.5,.d=(l-r)*.5};
+                if(source==1)analyse_stream(x,0,l,r);
             }
             steady(&x->bank,z,count);
             for(unsigned j=0;j<count;j++) {
@@ -195,7 +220,12 @@ static void run(LV2_Handle h,uint32_t n) {
                 if(fabs(a)>x->held)x->held=fabs(a);
                 if(fabs(b)>x->held)x->held=fabs(b);
                 if(source==2)analyse_stream(x,0,a,b);
-                if(source==3)analyse_stream(x,1,a,b);
+                if(source==3) {
+                    // The steady path reads a whole quantum before filtering.
+                    // Queue each pair together, before writing in-place outputs.
+                    analyse_stream(x,0,sample(il,pos+j),sample(ir,pos+j));
+                    analyse_stream(x,1,a,b);
+                }
                 if(ol)ol[pos+j]=(float)a;
                 if(oright)oright[pos+j]=(float)b;
             }
@@ -234,6 +264,9 @@ static void run(LV2_Handle h,uint32_t n) {
     meter(x,P_IN_METER,x->levels[0]);
     meter(x,P_OUT_METER,x->levels[1]);
     meter(x,P_PEAK,limit(db(x->held),-100,48));
+#ifdef MOD_ASYNC_SCOPE
+    scope_take(x->scope,&x->spectrum,&x->post);
+#endif
     const bool frame=source&&x->spectrum.updated&&(source!=3||x->post.updated);
 #ifdef LUODE_DETAIL
     if(x->high) {
@@ -256,7 +289,13 @@ static void run(LV2_Handle h,uint32_t n) {
     }
     meter(x,P_LATENCY,0);
 }
+static void cleanup(LV2_Handle handle) {
+#ifdef MOD_ASYNC_SCOPE
+    scope_destroy(((Plugin *)handle)->scope);
+#endif
+    free(handle);
+}
 LV2_SYMBOL_EXPORT const LV2_Descriptor *lv2_descriptor(uint32_t i) {
-    static const LV2_Descriptor d={LUODE_URI,create,connect_port,reset,run,reset,free,NULL};
+    static const LV2_Descriptor d={LUODE_URI,create,connect_port,reset,run,reset,cleanup,NULL};
     return i==0?&d:NULL;
 }

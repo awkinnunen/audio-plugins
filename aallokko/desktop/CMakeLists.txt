@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 cmake_minimum_required(VERSION 3.20)
-project(AallokkoDynamicsShaper VERSION 0.3.2 LANGUAGES C CXX)
+project(AallokkoDynamicsShaper VERSION 0.3.3 LANGUAGES C CXX)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_C_VISIBILITY_PRESET hidden)
@@ -53,4 +53,6 @@ foreach(t editor AallokkoDynamicsShaper-dsp AallokkoDynamicsShaper-ui AallokkoDy
     "-ffile-prefix-map=${project_dir}=."
     "-ffile-prefix-map=${framework_dir}=dpf")
 endforeach()
-target_compile_definitions(AallokkoDynamicsShaper-dsp PRIVATE AALLOKKO_BASE2_MATH)
+target_compile_definitions(AallokkoDynamicsShaper-dsp PRIVATE AALLOKKO_BASE2_MATH MOD_ASYNC_SCOPE)
+find_package(Threads REQUIRED)
+target_link_libraries(AallokkoDynamicsShaper-vst3 PRIVATE Threads::Threads)

@@ -179,20 +179,27 @@ controls['display_notify']=f"""[ a lv2:OutputPort, atom:AtomPort ;
         lv2:portProperty lv2:connectionOptional ; atom:bufferType atom:Sequence ;
         atom:supports patch:Message ]"""
 ports.extend(controls[k] for k in allkeys[len(audio):])
-spec=prefix+''.join(f'<{uri}#{g}> a pg:InputGroup ; lv2:index {i} ; lv2:name "{n}" ; lv2:symbol "{g}" .\n' for i,(g,n) in enumerate(groups.items()))
+spec=prefix+'@prefix foaf: <http://xmlns.com/foaf/0.1/> .\n'
+spec+=''.join(f'<{uri}#{g}> a pg:InputGroup ; lv2:index {i} ; lv2:name "{n}" ; lv2:symbol "{g}" .\n' for i,(g,n) in enumerate(groups.items()))
 spec+=f"""
 <{uri}#spectrumFrame> a rdf:Property ;
     rdfs:label "Spectrum frame" ; rdfs:range atom:Vector ;
     rdfs:comment "A targeted Get enables spectrum frames. Each vector contains version, mode and two sets of 31 dB values." .
 
-<{uri}> a lv2:Plugin, lv2:ParaEQPlugin ;
+<{uri}> a lv2:Plugin, lv2:ParaEQPlugin, doap:Project ;
     doap:name "Luode EQ" ;
+    doap:homepage <https://awkinnunen.github.io/audio-plugins/#luode> ;
+    doap:maintainer [
+        a foaf:Person ;
+        foaf:name "awkinnunen" ;
+        foaf:homepage <https://awkinnunen.github.io/audio-plugins/#luode>
+    ] ;
     doap:license <https://spdx.org/licenses/GPL-2.0-or-later.html> ;
-    mod:brand "Plugarikehitys" ; mod:label "Luode EQ" ;
-    lv2:minorVersion 16 ; lv2:microVersion 2 ;
+    mod:brand "awkinnunen" ; mod:label "Luode EQ" ;
+    lv2:minorVersion 16 ; lv2:microVersion 12 ;
     lv2:optionalFeature lv2:hardRTCapable, urid:map ;
     patch:readable <{uri}#spectrumFrame> ;
-    rdfs:comment "Stereo dynamic EQ based on x42 fil4. Five initial bands, expandable to twelve bell or shelf bands with linked stereo, mid or side processing. Cut and Boost use automatic dynamics by default. Choose Manual for fixed timing and threshold. Tilt pivots around the band frequency. Dynamic Cut balances lows and highs, Boost increases contrast. Independent low and high cuts. Drag nodes and scroll for width. Overlay 20 Hz to 20 kHz input and output spectra with extended bass resolution or disable analysis to save DSP." ;
+    rdfs:comment "Luode is a dynamic parametric EQ with up to twelve bands. Each band can process the full stereo signal, the Mid or the Side. Choose a fixed cut or boost, let Auto follow your playing, or set the threshold, ratio, attack and release yourself." ;
     lv2:port
     """+',\n    '.join(ports)+' .\n'
 (lv2/'luode.ttl').write_text(spec)
@@ -204,7 +211,7 @@ spec+=f"""
     modgui:javascript <modgui/editor.js> ;
     modgui:screenshot <modgui/screenshot.png> ;
     modgui:thumbnail <modgui/thumbnail.png> ;
-    modgui:brand "Plugarikehitys" ; modgui:label "Luode EQ" ;
+    modgui:brand "awkinnunen" ; modgui:label "Luode EQ" ;
     modgui:monitoredOutputs """+',\n        '.join('[ lv2:symbol "'+p['symbol']+'" ]' for p in outputs if not p['symbol'].startswith(('fft','post')))+' ] .\n')
 presets={
     'default':('Default',{}),

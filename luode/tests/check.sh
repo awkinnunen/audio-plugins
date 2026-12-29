@@ -15,7 +15,7 @@ checker=${BUNDLE_CHECKER:-$HOME/.codex/skills/mod-dwarf/scripts/check_bundle.py}
 bin=LuodeEQ.lv2/luode.so
 ./build.sh
 python3 -B tests/install.py
-archive=dist/Luode-EQ-0.9.1-Dwarf.tar.gz
+archive=dist/Luode-EQ-0.9.4-Dwarf.tar.gz
 python3 -B "$checker" --sdk --json "$archive" >build/bundle.json
 mkdir -p build/unpacked
 rm -rf build/unpacked/LuodeEQ.lv2
@@ -28,6 +28,16 @@ echo "PASS bundle and LV2 discovery, 324 ports"
 "${CXX:-g++}" -Isrc -std=gnu++17 -O2 tests/reference.cpp -o build/ref
 build/ref
 flags=(-Iinclude -Isrc -std=c11 -Wall -Wextra -Werror)
+"$cc" "${flags[@]}" -O3 -ffp-contract=off tests/steady.c -lm -o build/steady
+build/steady
+"$arm" "${flags[@]}" -O3 -mcpu=cortex-a35 -ffp-contract=off tests/steady.c -lm -o build/steady-arm
+"$QEMU" -L "$SYSROOT" build/steady-arm
+"$arm" "${flags[@]}" -O3 -mcpu=cortex-a35 -ffp-contract=off -DLUODE_SCALAR_LP tests/steady.c -lm -o build/steady-scalar-arm
+"$QEMU" -L "$SYSROOT" build/steady-scalar-arm
+"$cc" "${flags[@]}" -O2 -ffp-contract=off tests/async_scope.c -pthread -lm -o build/async-scope
+build/async-scope
+"$arm" "${flags[@]}" -O3 -mcpu=cortex-a35 -ffp-contract=off tests/async_scope.c -pthread -lm -o build/async-scope-arm
+"$QEMU" -L "$SYSROOT" build/async-scope-arm
 san=(-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all)
 "$cc" "${flags[@]}" "${san[@]}" -shared -fPIC src/plugin.c -lm -o build/san.so
 "$cc" "${flags[@]}" "${san[@]}" tests/host.c -no-pie -ldl -lm -o build/san-test
@@ -44,7 +54,9 @@ python3 -B tests/tilt.py "build/native/$bin" "build/unpacked/$bin"
 python3 -B tests/bands.py "build/native/$bin" "build/unpacked/$bin"
 "$cc" "${flags[@]}" -O3 tests/spectrum_bench.c -ldl -lm -o build/spectrum-bench
 python3 -B tests/spectrum.py "build/native/$bin" "build/unpacked/$bin"
-prior=build/previous/0.8.0
+prior=build/previous/0.9.3
+if [[ ! -d "$prior" ]]; then prior=build/previous/0.9.2; fi
+if [[ ! -d "$prior" ]]; then prior=build/previous/0.8.0; fi
 if [[ ! -d "$prior" ]]; then prior=build/previous/0.7.1; fi
 if [[ ! -d "$prior" ]]; then prior=build/previous/0.7.0; fi
 if [[ ! -d "$prior" ]]; then prior=build/previous/0.6.0; fi
@@ -69,5 +81,6 @@ node tests/scope.cjs
 node tests/gui.cjs build/unpacked/LuodeEQ.lv2
 if [[ -n ${ZIG:-} || -x ../a-stretch/build/toolchain/zig-x86_64-linux-0.17.1/zig ]] || command -v zig >/dev/null; then
     ./preview/build.sh
+    node tests/worklet.cjs
     node tests/preview.cjs
 fi

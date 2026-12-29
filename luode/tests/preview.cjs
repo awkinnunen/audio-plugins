@@ -14,7 +14,7 @@ async function main(){
         page.on('pageerror',e=>{errors.push(e.message);console.error(e);});
         page.on('console',m=>{if(m.type()==='error')console.error(m.text());});
         page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url());});
-        await page.goto(pathToFileURL(path.resolve('dist/Luode-EQ-0.9.1.html')).href);
+        await page.goto(pathToFileURL(path.resolve('dist/Luode-EQ-0.9.4.html')).href);
         async function checkDemoPreset() {
             assert.equal(await page.locator('#preset').inputValue(),'five');
             assert.equal(await page.locator('[data-band=b3] span').textContent(),'540 Hz');
@@ -127,7 +127,7 @@ async function main(){
         assert.deepEqual(errors,[]);
         console.log('PASS offline AudioWorklet, stereo bass, meters, bypass, presets, own file, reduced width and no network');
     }finally{await browser.close();}
-    const html=fs.readFileSync('dist/Luode-EQ-0.9.1.html','utf8');
+    const html=fs.readFileSync('dist/Luode-EQ-0.9.4.html','utf8');
     const mod=new WebAssembly.Module(Buffer.from(html.match(/compile\(bytes\('([a-zA-Z0-9+/=]+)'\)/)[1],'base64'));
     const api=new WebAssembly.Instance(mod).exports;api._initialize();
     const N=schema.keys.length,io=new Float32Array(api.memory.buffer,api.luode_init(),N+256);

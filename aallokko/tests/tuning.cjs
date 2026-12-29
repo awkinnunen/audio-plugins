@@ -92,7 +92,7 @@ console.log('PASS loud +24 dB Punch and Sustain reach the guard ceiling');
         const field=k=>q('[data-key='+k+'] .value');
         async function set(k,v){const t=field(k);await t.fill(String(v));await t.press('Enter');}
         const params=()=>page.evaluate(()=>window.params);
-        await page.goto(pathToFileURL('dist/Aallokko-Dynamics-Shaper-0.3.2-Detector.html').href);
+        await page.goto(pathToFileURL('dist/Aallokko-Dynamics-Shaper-0.3.3-Detector.html').href);
         await q('.demo:enabled').waitFor();
         assert.equal(await q('.dial').count(),11);
         assert.equal(await field('punch').inputValue(),'+29.6%');

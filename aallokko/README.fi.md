@@ -1,4 +1,6 @@
-# Aallokko Dynamics Shaper 0.3.2
+# Aallokko Dynamics Shaper
+
+**Aallokko Dynamics Shaper 0.3.3 (LV2 8.2).** Tulo- ja lähtöspektrit lasketaan taustasäikeessä samoista ajanhetkistä. Näkyvä editori pitää laskennan käynnissä. Jos näyttö jää jälkeen, se voi ohittaa kehyksiä ääntä keskeyttämättä. Dwarfin jakosuodin kokoaa vasemman ja oikean kanavan arvot suoraan NEON-rekisteriin. Kaikki 249 porttia, tehdasasetukset ja Guardin toiminta säilyivät. Koonnit kattavat MOD Dwarfin, Duon, Duo X:n, Linux x86-64:n molemmat formaatit sekä kaksi selainversiota.
 
 Aallokko on stereofoninen monikaistakompressori, ekspanderi, gate ja transienttimuokkain MOD Dwarfille, Duolle, Duo X:lle ja Linuxin LV2- ja VST3-isännille. Jokaisessa 1–12 kaistassa on oma kompressori, Punch ja Sustain. Valitun kaistan säätimet ovat aina samassa paikassa. Luode EQ:sta tuttu spektrinäyttö näyttää tulon, lähdön tai molemmat.
 
@@ -8,7 +10,7 @@ Aallokko on stereofoninen monikaistakompressori, ekspanderi, gate ja transientti
 
 **Drum Focus** on oletus selaimessa, Linuxissa ja MODissa. Kaikissa versioissa on kaistakohtaiset **Sensitivity**- ja **Length**-säätimet. Molempien keskiasento 50 % vastaa aiempaa tunnistusta.
 
-Tavallisen version Punch ja Sustain toimivat välillä ±12 dB. Erillinen `Aallokko-Dynamics-Shaper-0.3.2-Detector.html` tarjoaa prosenttiasteikon ja ±24 dB:n säätövaran. Molemmissa selainversioissa on kuusi kuuntelutilaa ja erillinen säie elävän spektrin laskentaan.
+Tavallisen version Punch ja Sustain toimivat välillä ±12 dB. Erillinen `Aallokko-Dynamics-Shaper-0.3.3-Detector.html` tarjoaa prosenttiasteikon ja ±24 dB:n säätövaran. Molemmissa selainversioissa on kuusi kuuntelutilaa ja erillinen säie elävän spektrin laskentaan.
 
 ## Guard kaikissa versioissa
 
@@ -20,7 +22,7 @@ Selaimessa sama käsittely toimii pysäytyskuvassa ja toistossa. Erillinen kuunt
 
 ## Kokeile ensin
 
-Avaa kokeilu tai perusversio `Aallokko-Dynamics-Shaper-0.3.2.html` paikallisesti ajantasaisessa Firefoxissa tai Chromium-pohjaisessa selaimessa. Siinä on mukana äänenkäsittely, esimerkit ja käyttöohje. Omia äänitiedostoja käsitellään vain selaimessa.
+Avaa kokeilu tai perusversio `Aallokko-Dynamics-Shaper-0.3.3.html` paikallisesti ajantasaisessa Firefoxissa tai Chromium-pohjaisessa selaimessa. Siinä on mukana äänenkäsittely, esimerkit ja käyttöohje. Omia äänitiedostoja käsitellään vain selaimessa.
 
 1. Paina **Play**. **Drum Focus** on valmiiksi valittuna. Oletusraita on code_boxin [Funky Groove](https://freesound.org/people/code_box/sounds/566952/). Sen kesto on noin 49 sekuntia. Lähdevalikosta saa myös bassonäytteen.
 2. Valitse ensimmäinen kaista. Pienennä **Sustain**-arvoa lyhentääksesi bassorummun jälkisointia ja nosta **Punch**-arvoa vahvistaaksesi alkua. Kuuntele myös ylintä kaistaa. Kokeile siinä pienempää Punch-arvoa peltien iskujen pehmentämiseen.
@@ -107,9 +109,9 @@ Jako on pehmeä. Iskuosuus seuraa käsittelemättömästä kaistasta mitattua no
 
 ## LV2 ja MOD
 
-Versio 0.3.2 käyttää nimeä **Aallokko Dynamics Shaper**, tunnistetta `urn:plugarikehitys:aallokko-dynamics-shaper` ja LV2-versiota 8.0. Sen kaksi uutta valinnaista porttia ovat `guard` (247, oletus 1) ja `guard_active` (248, merkkivalo). Jos vanha isäntä jättää Guard-ohjausportin kytkemättä, alkuperäinen ääni säilyy. Aiemmat 247 porttia säilyttävät version 0.3.1 indeksit ja alkuarvot. Oletusasetus on Drum Focus. Tunniste säilyy samana kuin versioissa 0.1.0, 0.2.0 ja 0.2.1. ZA Multicomp ja Luode ovat erillisiä plugineja. Siinä on kaksi tuloa ja kaksi lähtöä. Yksikanavaisen lähteen voi kytkeä kumpaankin tuloon.
+Versio 0.3.3 käyttää nimeä **Aallokko Dynamics Shaper**, tunnistetta `urn:plugarikehitys:aallokko-dynamics-shaper` ja LV2-versiota 8.2. Versiossa 0.3.2 lisätyt valinnaiset portit ovat `guard` (247, oletus 1) ja `guard_active` (248, merkkivalo). Jos vanha isäntä jättää Guard-ohjausportin kytkemättä, alkuperäinen ääni säilyy. Aiemmat 247 porttia säilyttävät version 0.3.1 indeksit ja alkuarvot. Oletusasetus on Drum Focus. Tunniste säilyy samana kuin versioissa 0.1.0, 0.2.0 ja 0.2.1. ZA Multicomp ja Luode ovat erillisiä plugineja. Siinä on kaksi tuloa ja kaksi lähtöä. Yksikanavaisen lähteen voi kytkeä kumpaankin tuloon.
 
-- Dwarfin ARM64-paketti on `Aallokko-Dynamics-Shaper-0.3.2-Dwarf.tar.gz`. Erillinen Linuxin Python 3 -asennin `Aallokko-Dynamics-Shaper-0.3.2-Dwarf.pyz` sisältää saman paketin. Oletustoiminto ja `--check` tarkistavat vain paikallisen paketin. `--status` lukee kytketyn Dwarfin tiedot ja `--install` yrittää ensiasennusta suoran USB-verkkoyhteyden yli. Se kieltäytyy korvaamasta aiempaa asennusta. [Testiraportti](TESTIT.md) sisältää Dwarfin laitemittaukset ja Linuxin yhteensopivuuskokeet.
+- Dwarfin ARM64-paketti on `Aallokko-Dynamics-Shaper-0.3.3-Dwarf.tar.gz`. Erillinen Linuxin Python 3 -asennin `Aallokko-Dynamics-Shaper-0.3.3-Dwarf.pyz` sisältää saman paketin. Oletustoiminto ja `--check` tarkistavat vain paikallisen paketin. `--status` lukee kytketyn Dwarfin tiedot ja `--install` yrittää ensiasennusta suoran USB-verkkoyhteyden yli. Se kieltäytyy korvaamasta aiempaa asennusta. [Testiraportti](TESTIT.md) sisältää Dwarfin laitemittaukset ja Linuxin yhteensopivuuskokeet.
 - Linux x86-64 -työpöytäversioissa on oma skaalautuva X11-paneeli. Pura `-Linux-x86_64-LV2.zip` kansioon `~/.lv2/` ja `-Linux-x86_64-VST3.zip` kansioon `~/.vst3/`. Päivitä tarvittaessa isännän pluginluettelo. Erillinen `-Linux-x86_64.tar.gz` sisältää saman LV2-tunnisteen ja MOD-paneelin ilman X11-editoria. Valitse vain yksi LV2-paketti. [Työpöytäversion ohje](desktop/README.md)
 - Säätimien nimet ovat muotoa `b2_punch`. Numero tarkoittaa pysyvää ohjauspaikkaa. Kaistan järjestys taajuusakselilla näkyy parametrissa `b2_position`. Nolla jättää paikan käyttämättä. `b2_end` määrää yläjakotaajuuden, paitsi ylimmällä kaistalla. Kaikkien paikkojen ollessa nollassa prosessori käyttää paikkaa 1. Näyttöalueen 20 Hz ja 20 kHz ulkopuoliset signaalit kuuluvat reunakaistoihin.
 - LV2- ja MOD-versioissa kaistan Makeup-portin alaraja on −30 dB. VST3:n automaatiossa aiempi Makeup säilyttää asteikkonsa 0…30 dB. Kunkin kaistan uusi **Makeup cut** vaihtaa sen vaimennukseksi. Nämä 12 kytkintä ovat parametriluettelon lopussa. Aallokon omassa käyttöliittymässä yksi nuppi ja sama katkoviiva hoitavat molemmat suunnat.
@@ -118,15 +120,16 @@ Versio 0.3.2 käyttää nimeä **Aallokko Dynamics Shaper**, tunnistetta `urn:pl
 
 ## Laskennan optimointi
 
-Yhteinen C-koodi laskee jakosuodinten kertoimet uudelleen jakotaajuuden muuttuessa ja lopettaa asetusten tasoituksen niiden vakiinnuttua. Stereojako käyttää ARM64:llä NEONia ja x86-64:llä SSE2:ta. Dwarfin ja selaimen näytekohtaiset tasomuunnokset käyttävät pientä taulukkoa ja polynomeja. Linux x86-64 käyttää kirjaston funktioita `exp2f` ja `log2f`. Pienet numeeriset erot versioon 0.2.0 ovat mahdollisia. [Mittaukset ja vertailut](profilointi/math/README.md) erottavat lepotilan hyödyn muista optimoinneista.
+Yhteinen C-koodi laskee jakosuodinten kertoimet uudelleen jakotaajuuden muuttuessa ja lopettaa asetusten tasoituksen niiden vakiinnuttua. Stereojako käyttää ARM64:llä NEONia ja x86-64:llä SSE2:ta. Selaimessa käytetään WebAssemblyn SIMD-käskyjä, jos selain tukee niitä. Kumpikin HTML-tiedosto sisältää myös tavallisen varaversion. Dwarfin ja selaimen näytekohtaiset tasomuunnokset käyttävät pientä taulukkoa ja polynomeja. Linux x86-64 käyttää kirjaston funktioita `exp2f` ja `log2f`. Pienet numeeriset erot versioon 0.2.0 ovat mahdollisia. [Mittaukset ja vertailut](profilointi/math/README.md) erottavat lepotilan hyödyn muista optimoinneista.
 
 ## Rakentaminen ja testit
 
 Aja komennot projektin juuresta Linux x86-64 -koneella. Lähdepaketti sisältää myös generoidut metatiedot, MOD-resurssit ja näyttökuvat.
 
 - `./build.sh` rakentaa Dwarfin ja Linuxin LV2-paketit ja Python-asentimen hakemistoon `dist/`. Tarvitaan Python 3.9+, GNU tar, gzip, gcc ja AArch64-ristikääntäjä. Aseta `CC_ARM` osoittamaan MODin Cortex-A35-työkaluketjun gcc-ohjelmaan. `DWARF_TOOLS` voi vaihtoehtoisesti osoittaa työkaluketjun sisältävään kansioon. Komento `./tools/build-mod-variants.sh` rakentaa lisäksi Duo- ja Duo X -versiot. Aseta `ZIG` osoittamaan Zig 0.17.1 -ohjelmaan.
+- `./tools/build-mod-variants.sh` rakentaa lisäksi Duon ARMv7-paketin Zigillä ja Duo X:n ARM64-paketin. Linuxin jaeltavassa LV2-paketissa käytetään komentoa `LV2_GLIBC=2.29 ./build.sh`. Zig linkittää taustasäikeen vanhemman glibc-version kanssa.
 - `DPF_DIR=/polku/DPF ./desktop/build.sh` rakentaa Linuxin LV2- ja VST3-paketit editoreineen LV2-koonnin jälkeen. DPF tarvitsee myös Pugl-alimoduulin. Jos paikallista kopiota ei löydy, CMake hakee määritetyn version.
-- `ZIG=/polku/zig ./preview/build.sh` tekee molemmat offline-HTML-tiedostot. Kummassakin on sama WebAssembly-moduuli. Kehityksessä käytettiin Zig 0.17.1:tä. Sama `src/engine.h` käännetään LV2:lle ja WebAssemblylle.
+- `ZIG=/polku/zig ./preview/build.sh` tekee molemmat offline-HTML-tiedostot. Molemmissa käytetään samaa signaalinkäsittelyä. Kehityksessä käytettiin Zig 0.17.1:tä. Sama `src/engine.h` käännetään LV2:lle ja WebAssemblylle.
 - Vertailua varten `DWARF_MATH=libm NATIVE_MATH=libm ./build.sh` ja `WASM_MATH=libm ./preview/build.sh` palauttavat alkuperäiset tasomuunnokset. Nämä komennot kirjoittavat vastaavat paketit uudelleen. Tavallinen koonti palauttaa optimoidun version.
 - `tests/check.sh` testaa puretut paketit. Tarkistusympäristössä tarvitaan lisäksi QEMU AArch64, kohteen sysroot, LV2-tarkistin, lv2info, MODin metatietolukija ja MOD UI, Node ja Playwright, Brave tai Chromium, NumPy, SciPy ja MP3-tuellinen libsndfile. Työkalujen sijainnit voi määrittää muuttujilla `QEMU`, `SYSROOT`, `BUNDLE_CHECKER`, `LV2INFO`, `MOD_SCAN_PATH`, `MOD_UI_HTML`, `NODE_PATH` ja `BROWSER_BIN`. Asetus `RENDER=1` luo MOD-paneelin näyttökuvat uudelleen oikeasta mittausdatasta.
 - `python3 tools/source.py` tekee version lähdepaketin. `tests/rebuild.sh` rakentaa siitä uudelleen kaksi LV2-peruspakettia, Dwarf-asentimen ja selainversiot sekä vertaa niitä tavuittain. Erikseen rakennettavat työpöytäversiot ovat mukana lähdepaketissa. [Mittaustulokset](TESTIT.md) kertovat mitä on testattu.
